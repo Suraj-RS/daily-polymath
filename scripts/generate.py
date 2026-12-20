@@ -237,7 +237,25 @@ def candidate_models(client):
     return DEFAULT_MODELS
 
 
+BILLING_GATE = "eligible paid billing account"
+GATE_WAITS = [60, 120, 240]  # seconds; refused calls are not billed
+
+
 def call_model(client, model, system_prompt, contents, search=False, max_tokens=65536, label="writing"):
+    """Returns (text, finish_reason, info). Retries Google's intermittent 403 billing-gate refusal,
+    which some India/APAC projects get on Gemini 4 models even with working billing."""
+    import time
+    for wait in GATE_WAITS + [None]:
+        try:
+            return _call_model_once(client, model, system_prompt, contents, search, max_tokens, label)
+        except Exception as exc:
+            if wait is None or BILLING_GATE not in str(exc):
+                raise
+            print(f"  Google refused the call (403 billing gate, a known intermittent issue); retrying in {wait}s...")
+            time.sleep(wait)
+
+
+def _call_model_once(client, model, system_prompt, contents, search, max_tokens, label):
     """Returns (text, finish_reason, info). info holds the searches run, the sources found, and token use."""
     from google.genai import types
 
