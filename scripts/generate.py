@@ -149,19 +149,23 @@ def build_research_request(domain, tracker):
 
 
 def build_request(day, date, domain, tracker, recall, brief=None):
-    covered = covered_topics(tracker)
+    topic = os.environ.get("TOPIC", "").strip()
     lines = [
         "PIPELINE MODE",
         f"Today is Day {day}, {date}.",
         f"Domain for today (already chosen; do not change it): {domain['name']}.",
-        *([f"Topic for today (already chosen; do not change it): {os.environ['TOPIC'].strip()}."]
-          if os.environ.get("TOPIC", "").strip() else []),
-        "Possible angles (optional; choose a different mechanism in this domain if it fits the rules better): "
-        + "; ".join(domain.get("seed_angles", [])),
-        "Topics already covered (do not repeat any of them):",
-        *covered,
-        "",
     ]
+    if topic:
+        # A fixed topic overrides the covered-topics rule (tests may deliberately repeat a topic).
+        lines += [f"Topic for today (already chosen; use exactly this topic even if it was covered before): {topic}.", ""]
+    else:
+        lines += [
+            "Possible angles (optional; choose a different mechanism in this domain if it fits the rules better): "
+            + "; ".join(domain.get("seed_angles", [])),
+            "Topics already covered (do not repeat any of them):",
+            *covered_topics(tracker),
+            "",
+        ]
     if brief:
         lines += [
             "A research brief for today follows, built from verified web sources. Build the packet on the topic and "
