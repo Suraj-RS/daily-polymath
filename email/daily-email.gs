@@ -7,8 +7,11 @@
  *       SITE_URL    https://YOUR-USERNAME.github.io/YOUR-REPO/
  *       RECIPIENTS  friend1@example.com, friend2@example.com
  *  3. Run sendTestToMe once and approve the permissions. Check your inbox.
- *  4. Run installTrigger once. From then on the script checks every hour and
- *     emails each new packet exactly once, as soon as it appears on the site.
+ *  4. Project Settings > Time zone: (GMT+05:30) India Standard Time.
+ *  5. Run installTrigger once. It sends each new packet exactly once, at about
+ *     SEND_AFTER (8:30 a.m. by default), with an hourly backup check in case the
+ *     packet is published late. Nothing is sent before SEND_AFTER.
+ *     Optional script property SEND_AFTER, e.g. 07:45, changes the time.
  *
  * Recipients are sent as BCC, so friends do not see each other's addresses.
  * Consumer Gmail scripts can email about 100 recipients a day.
@@ -18,8 +21,26 @@ function installTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'checkAndSend') ScriptApp.deleteTrigger(t);
   });
+  var t = sendAfter_();
+  // Daily trigger close to the send time (Apps Script runs it within about 15 minutes).
+  ScriptApp.newTrigger('checkAndSend').timeBased().everyDays(1).atHour(t.h).nearMinute(t.m).create();
+  // Hourly backup in case the packet is published after the daily trigger fires.
   ScriptApp.newTrigger('checkAndSend').timeBased().everyHours(1).create();
-  Logger.log('Hourly trigger installed.');
+  Logger.log('Triggers installed: daily near ' + t.text + ' (' + Session.getScriptTimeZone() + ') plus an hourly backup.');
+}
+
+function sendAfter_() {
+  var text = PropertiesService.getScriptProperties().getProperty('SEND_AFTER') || '08:30';
+  var m = text.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) throw new Error('SEND_AFTER must look like 08:30');
+  return { h: Number(m[1]), m: Number(m[2]), text: text };
+}
+
+function isBeforeSendTime_() {
+  var t = sendAfter_();
+  var now = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'H:m').split(':');
+  // Allow the daily trigger's early edge (up to 15 minutes before the set time).
+  return Number(now[0]) * 60 + Number(now[1]) < t.h * 60 + t.m - 15;
 }
 
 function checkAndSend() {
@@ -29,6 +50,7 @@ function checkAndSend() {
 
   var lastSent = Number(props.getProperty('LAST_SENT_DAY') || 0);
   if (latest.day <= lastSent) return;
+  if (isBeforeSendTime_()) return;
 
   // Do not send a packet that is more than two days old (for example after a long outage).
   var ageDays = (Date.now() - new Date(latest.date + 'T00:00:00Z').getTime()) / 86400000;

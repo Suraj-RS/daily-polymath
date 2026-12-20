@@ -75,7 +75,7 @@ jobs:
           USE_SEARCH: ${{ inputs.use_search }}
           RESEARCH: ${{ inputs.research }}
           REVIEW: ${{ inputs.review }}
-          TIMEZONE: ${{ vars.TIMEZONE }}
+          TIMEZONE: ${{ vars.TIMEZONE || 'Asia/Kolkata' }}
         run: python scripts/generate.py
 
       - name: Save the packet, brief, search log, and report

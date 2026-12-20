@@ -2,10 +2,11 @@ name: Daily packet
 
 on:
   # Paused while the AI output is being tested (see "Test generation").
-  # To turn daily publishing back on, remove the # from the next two lines.
-  # Cron times are UTC; 00:30 UTC every day. Scheduled runs can start a few minutes late.
+  # To go live, remove the "# " from the next two lines.
+  # Cron times are UTC: 01:00 UTC = 6:30 a.m. IST, so the packet is ready well before
+  # the 8:30 a.m. email. Scheduled runs can start some minutes late.
   # schedule:
-  #   - cron: "30 0 * * *"
+  #   - cron: "0 1 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -45,7 +46,7 @@ jobs:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GCP_PROJECT: ${{ vars.GCP_PROJECT }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          TIMEZONE: ${{ vars.TIMEZONE }}
+          TIMEZONE: ${{ vars.TIMEZONE || 'Asia/Kolkata' }}
           FORCE: ${{ inputs.force }}
           RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
         run: python scripts/generate.py --publish
