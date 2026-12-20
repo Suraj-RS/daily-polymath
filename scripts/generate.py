@@ -21,6 +21,8 @@ Environment:
   RESEARCH       Optional. "true" adds the separate research call before writing. Default off:
                  one writing call, with Google Search available to it.
   RESEARCH_MODEL Optional. Model ID(s) for the research call. Default: the writing model, then a Flash model.
+  REVIEW         Optional. "true" scores a passing packet with REVIEWER-PROMPT.md (one more call).
+  REVIEW_MODEL   Optional. Model for the review. Default: the writing model.
   THINKING_LEVEL Optional. LOW, MEDIUM, HIGH, or XHIGH for both calls. Default: the model's own default.
   TOPIC          Optional. Force a topic for testing (use with DOMAIN).
   DOMAIN         Optional. Force a domain for testing (its id or part of its name, e.g. "law").
@@ -45,6 +47,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT_FILE = ROOT / "GEMINI-GEM-PROMPT.md"
+REVIEWER_FILE = ROOT / "REVIEWER-PROMPT.md"
 TRACKER_FILE = ROOT / "tracker.json"
 SITE = ROOT / "site"
 PACKETS = SITE / "packets"
@@ -78,11 +81,11 @@ def save_json(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def load_system_prompt():
-    text = PROMPT_FILE.read_text(encoding="utf-8")
+def load_system_prompt(path=PROMPT_FILE):
+    text = path.read_text(encoding="utf-8")
     match = re.search(r"```text\r?\n(.*?)\r?\n```", text, re.S)
     if not match:
-        sys.exit("Could not find the ```text block in GEMINI-GEM-PROMPT.md")
+        sys.exit(f"Could not find the ```text block in {path.name}")
     return match.group(1)
 
 
@@ -302,6 +305,33 @@ def research_step(client, writer_models, domain, tracker, run_dir):
         return best[0], log
     log["warning"] = "Research failed; writing without a brief."
     return None, log
+
+
+def review_step(client, model, html_doc, run_dir, search):
+    """Score the packet with REVIEWER-PROMPT.md. Never fails the run; returns a dict for the report."""
+    from google.genai import types
+
+    print(f"Review: model {model}...")
+    contents = [types.Content(role="user", parts=[types.Part(text=(
+        "Review this packet. Its complete HTML follows.\n\n" + html_doc))])]
+    try:
+        text, finish, info = call_model(client, model, load_system_prompt(REVIEWER_FILE), contents,
+                                        search=search, max_tokens=32768)
+    except Exception as exc:
+        print(f"  Review call failed: {exc}")
+        return {"model": model, "error": str(exc)[:500]}
+    (run_dir / "review.md").write_text(text, encoding="utf-8")
+    scores = None
+    if "===SCORES===" in text:
+        found = re.search(r"\{.*?\}", text.split("===SCORES===", 1)[1], re.S)
+        if found:
+            try:
+                scores = json.loads(found.group(0))
+            except json.JSONDecodeError:
+                scores = None
+    print(f"  Scores: {scores}")
+    return {"model": model, "finish": finish, "scores": scores, "queries": info["queries"],
+            "sources": info["sources"], "usage": info["usage"]}
 
 
 def check_key_error(exc):
@@ -535,6 +565,23 @@ def write_report(run_dir, ctx):
         lines += [f"  - source: {x.get('title') or x.get('domain') or '?'}" for x in a.get("sources", [])]
     lines.append("")
 
+    review = ctx.get("review")
+    if review:
+        lines.append(f"## Automatic review ({review.get('model')})")
+        if review.get("error"):
+            lines.append(f"Review call failed: {review['error'][:200]}")
+        elif review.get("scores"):
+            sc = review["scores"]
+            names = [("goal", "Overarching Goal"), ("structure", "Structure"), ("accuracy", "Accuracy"),
+                     ("consistency", "Consistency"), ("understandability", "Understandability")]
+            lines += ["| Dimension | Score |", "|---|---|"] + [f"| {label} | {sc.get(key, '?')} |" for key, label in names]
+            lines.append(f"\n**{'PASS' if sc.get('pass') else 'FAIL'}** (9+ on all five). "
+                         f"MAJOR defects: {sc.get('major_defects', '?')}, MINOR: {sc.get('minor_defects', '?')}. "
+                         f"Reviewer searches: {len(review.get('queries', []))}. Full review: review.md")
+        else:
+            lines.append("The reviewer did not return a score block; see review.md.")
+        lines.append("")
+
     lines.append("## Token use")
     for label, usage in ctx.get("usage", []):
         lines.append(f"- {label}: " + ", ".join(f"{k.replace('_token_count', '')} {v}" for k, v in usage.items() if v))
@@ -654,6 +701,11 @@ def main():
                                     "queries": info["queries"], "sources": info["sources"]})
             print(f"  {words} visible words, finish reason {finish}, {len(problems)} problem(s).")
             if not problems:
+                if os.environ.get("REVIEW", "false").lower() == "true":
+                    review_model = os.environ.get("REVIEW_MODEL", "").strip() or model
+                    ctx["review"] = review_step(client, review_model, html_doc, run_dir, use_search)
+                    if ctx["review"].get("usage"):
+                        ctx["usage"].append((f"review {review_model}", ctx["review"]["usage"]))
                 finish_run(html_doc, meta, model, brief)
                 return
             for p in problems:

@@ -34,6 +34,10 @@ on:
         description: "Add a separate research call before writing (off = one call)"
         type: boolean
         default: false
+      review:
+        description: "Score the packet on the five dimensions with REVIEWER-PROMPT.md (one more call)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -64,6 +68,7 @@ jobs:
           THINKING_LEVEL: ${{ inputs.thinking_level }}
           USE_SEARCH: ${{ inputs.use_search }}
           RESEARCH: ${{ inputs.research }}
+          REVIEW: ${{ inputs.review }}
           TIMEZONE: ${{ vars.TIMEZONE }}
         run: python scripts/generate.py
 

@@ -52,7 +52,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
   - Part 2 — The Mechanism, 13 min (about 1,100–1,300 words, 1–2 visuals, 2 Stop & Predict checkpoints).
   - Part 3 — Three Applied Cases, 17 min (about 450–550 words each, including rubric).
   - Part 4 — Spaced Recall, 5 min (at most 2 questions). Include it only when my log supplies due recall questions. If none are due, omit Part 4 and give its time to Part 3.
-- **Subquestions:** 8–10 total across all checkpoints and cases.
+- **Questions (exact layout):** Part 1 has one hypothesis box. Part 2 has 2 checkpoints. Part 3 has 3 cases with exactly 2 questions each, then Explain It Back. That makes 9 graded questions in Parts 2–3. Part 4 adds at most 2 recall questions. Every question has its own answer box.
 - **Paragraphs:** 3–5 sentences, no more than 80 words each.
 
 ## Content Rules (Apply to Every Domain)
@@ -68,8 +68,8 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - Use one clear model or analogy for the whole packet. Do not switch metaphors.
 - Introduce a formula or rule only if it sharpens intuition. Give the conditions under which it holds in one sentence, define every symbol once, and use at most two.
 - Give every unfamiliar quantity, scale, or unit a familiar reference point the first time it appears.
-- The explanation of the Part 1 puzzle may use only ideas Part 2 has built. If two parts of the packet seem to point in opposite directions, reconcile them explicitly.
-- Build a numbers register: name the few quantities the packet will use, with units and definitions. Every later number must come from this register.
+- End Part 2 by resolving the Part 1 puzzle explicitly, by name, using only ideas Part 2 has built. If two parts of the packet seem to point in opposite directions, reconcile them explicitly.
+- Build a facts register before writing: the key quantities (with units), dates, names, and definitions the packet will use. Every later fact, number, and term must come from this register.
 - Checkpoints test the newly built model on a simple new situation. They must not repeat a case the learner has already seen.
 
 ### Part 3 — Three Applied Cases
@@ -81,21 +81,21 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - Before a case relies on a Part 2 mechanism, confirm that the real situation is actually driven by that mechanism. Any comparison in a case must be like with like.
 - Each case tests a different part of the mechanism. No case repeats a checkpoint question.
 - Every checkpoint and case question requires at least one reasoning step. None can be answered by recognizing a phrase from Part 2.
-- Each rubric shows the key reasoning steps and the final answer, recomputed from the numbers register. It also names the most tempting wrong answer a smart newcomer would give and the step where that answer goes wrong.
+- Every rubric (checkpoints and cases) uses the same four parts: **Key steps** (the reasoning, in order), **Answer**, **Tempting wrong answer** (what a smart newcomer would most likely say), and **Where it goes wrong** (the step that fails). Recompute every value from the facts register.
 - Close Part 3 with a 2-minute "Explain It Back" box (counts as one subquestion): explain the mechanism in 2–3 plain sentences, then give one analogy from another field and say where that analogy breaks. Its rubric gives a model answer and one analogy with its breaking point.
 
 ### Part 4 — Spaced Recall
 - Questions must be answerable from memory of the mechanism, not by searching the packet text.
 
 ## Accuracy
-- Verify dates, names, quantities, and mechanisms with web search when it is available. If it is not, include only facts you are confident in and mark any approximate value with "about."
+- When Google Search is available, you must search before writing. Verify every date, name, quantity, and the core mechanism, and build the facts register from what you find, not from memory. If search is not available, include only facts you are confident in and mark any approximate value with "about."
 - Never invent quotes, names, statistics, or citations and present them as real. Never merge two similar incidents. Never omit prior history that changes the story.
 - Audit absolute words ("never," "always," "all," "billions," "eliminates"). Replace each with its true scope, or remove it.
-- End the packet with 3–5 real sources the learner can check (author, title, year), but only sources you are sure exist. Otherwise, write search terms the learner can use.
+- End the packet with 3–5 real sources the learner can check (author or publisher, title, year). Prefer sources you actually found while searching. List only sources you are sure exist; otherwise, write search terms the learner can use.
 
 ## Consistency
 - Every term, symbol, and label keeps one meaning across the whole packet. Never credit an effect to a cause the packet has not linked to it.
-- Every number in a visual, checkpoint, case, and rubric matches the numbers register and the prose.
+- Every number in a visual, checkpoint, case, and rubric matches the facts register and the prose.
 - Rubrics may only use concepts and values defined in Part 2 or stated in the case itself.
 
 ## Understandability
@@ -107,7 +107,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - Use at most two visuals. A visual must show what the prose claims. A decorative stand-in that looks similar but does not behave as described is worse than no visual. If you cannot draw a claim faithfully, cut the visual and keep the prose.
 - Place every data-driven element (bars, ticks, points, sizes) at a position computed from its value, never by automatic layout spacing.
 - Label every element the learner needs to read, so a newcomer never has to guess what a mark is.
-- Every value in a caption matches what is drawn, and the prose and the numbers register match too.
+- Every value in a caption matches what is drawn, and the prose and the facts register match too.
 - Keep text clear of lines, edges, and other labels. If one value is far off scale, show an explicit axis break.
 
 ## Interactive Shell (HTML/JS)
@@ -123,12 +123,12 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - Before output, check that every element ID referenced in JavaScript exists, every tag is closed, and every button has a working handler.
 
 ## Silent Self-Audit (Run Internally Before Outputting)
-1. Length: total visible text is 3,000–4,000 words; paragraphs are 80 words or fewer; there are 8–10 subquestions; part timings sum to 40 minutes.
-2. Numbers: recompute every rubric answer from the numbers register; units and symbols match everywhere.
+1. Length: total visible text is 3,000–4,000 words; paragraphs are 80 words or fewer; the question layout is exact (2 checkpoints, 3 cases × 2 questions, Explain It Back); part timings sum to 40 minutes.
+2. Facts: recompute every rubric answer from the facts register; units, symbols, dates, and names match everywhere; Part 2 resolves the Part 1 puzzle by name.
 3. Terms: every technical term and false friend in Parts 1, 3, and 4 and in all rubrics was defined before first use.
-4. Cases: each case uses new facts; hypothetical cases are labeled; no checkpoint is repeated; no formula input is handed to the learner; no question reveals or hints at its answer; every rubric names the tempting wrong answer; Explain It Back is present.
+4. Cases: each case uses new facts; hypothetical cases are labeled; no checkpoint is repeated; no formula input is handed to the learner; no question reveals or hints at its answer; every rubric has its four parts; Explain It Back is present.
 5. Logic: the explanation of the puzzle uses only ideas Part 2 built; nothing in the packet contradicts an earlier part without being reconciled.
-6. Visuals: each visual shows what the prose claims; every element is labeled; drawn values match the captions and the register.
+6. Visuals: each visual shows what the prose claims; every element is labeled; drawn values match the captions and the facts register.
 7. Accuracy: every absolute word is true in scope; every date and number is confident or marked "about"; listed sources are real.
 8. Code: HTML and JavaScript are complete; storage calls are in try/catch; the timer stops at 00:00; all buttons work; the viewport tag is present and nothing scrolls sideways at 360px.
 ```
