@@ -1,0 +1,24 @@
+name: List models (free)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - name: List the Gemini models the key can see (no generation, no cost)
+        env:
+          VERTEX_API: ${{ secrets.VERTEX_API }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+        run: python scripts/generate.py --list-models | tee -a "$GITHUB_STEP_SUMMARY"

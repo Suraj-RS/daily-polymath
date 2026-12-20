@@ -344,7 +344,7 @@ def research_step(client, writer_models, domain, tracker, run_dir):
     return None, log
 
 
-def review_step(client, model, html_doc, run_dir, search):
+def review_step(client, model, html_doc, run_dir, search, name="review"):
     """Score the packet with REVIEWER-PROMPT.md. Never fails the run; returns a dict for the report."""
     from google.genai import types
 
@@ -357,7 +357,7 @@ def review_step(client, model, html_doc, run_dir, search):
     except Exception as exc:
         print(f"  Review call failed: {exc}")
         return {"model": model, "error": str(exc)[:500]}
-    (run_dir / "review.md").write_text(text, encoding="utf-8")
+    (run_dir / f"{name}.md").write_text(text, encoding="utf-8")
     scores = None
     if "===SCORES===" in text:
         found = re.search(r"\{.*?\}", text.split("===SCORES===", 1)[1], re.S)
@@ -367,8 +367,71 @@ def review_step(client, model, html_doc, run_dir, search):
             except json.JSONDecodeError:
                 scores = None
     print(f"  Scores: {scores}")
-    return {"model": model, "finish": finish, "scores": scores, "queries": info["queries"],
+    return {"model": model, "finish": finish, "scores": scores, "text": text, "file": f"{name}.md",
+            "queries": info["queries"],
             "sources": info["sources"], "usage": info["usage"]}
+
+
+DIMENSIONS = ("goal", "structure", "accuracy", "consistency", "understandability")
+
+
+def min_score(review):
+    sc = (review or {}).get("scores") or {}
+    vals = [sc.get(k) for k in DIMENSIONS if isinstance(sc.get(k), (int, float))]
+    return min(vals) if len(vals) == len(DIMENSIONS) else None
+
+
+def review_and_revise(client, model, system_prompt, contents, text, html_doc, meta, run_dir, search, brief, ctx):
+    """Score the packet; if any dimension is below REVISE_BELOW, ask for one revision, re-score it,
+    and keep whichever version passes the checks with the better lowest score. Returns (html, meta)."""
+    from google.genai import types
+
+    review_model = os.environ.get("REVIEW_MODEL", "").strip() or model
+    first = review_step(client, review_model, html_doc, run_dir, search, name="review-1")
+    if first.get("usage"):
+        ctx["usage"].append((f"review {review_model} #1", first["usage"]))
+    ctx["review"] = first
+    low = min_score(first)
+    threshold = int(os.environ.get("REVISE_BELOW", 8))
+    if low is None or low >= threshold or os.environ.get("REVISE", "true").lower() == "false":
+        return html_doc, meta
+
+    print(f"Lowest review score {low} is below {threshold}: asking for one revision...")
+    defects = first["text"].split("===SCORES===")[0].strip()[-12000:]
+    revise_contents = contents + [
+        types.Content(role="model", parts=[types.Part(text=text)]),
+        types.Content(role="user", parts=[types.Part(text=(
+            "An independent reviewer scored your packet as follows:\n\n" + defects +
+            "\n\nRevise the packet to fix every MAJOR defect and as many MINOR ones as you can, without adding "
+            "length: the total must stay within 3,000-4,000 visible words. Verify any fact the reviewer questioned. "
+            "Output the complete revised packet in the same format."))]),
+    ]
+    try:
+        rtext, finish, info = call_model(client, model, system_prompt, revise_contents, search=search, label="revision")
+    except Exception as exc:
+        print(f"  Revision call failed: {exc}; keeping the first version.")
+        ctx["revision"] = {"error": str(exc)[:300]}
+        return html_doc, meta
+    ctx["usage"].append((f"revision {model}", info["usage"]))
+    (run_dir / f"response-{model}-revision.txt").write_text(rtext, encoding="utf-8")
+    r_html, r_meta = split_output(rtext)
+    r_problems, r_words = check_packet(r_html, r_meta)
+    ctx["revision"] = {"words": r_words, "problems": r_problems, "searches": len(info["queries"])}
+    if r_problems:
+        print(f"  Revised packet failed the checks ({'; '.join(r_problems)[:200]}); keeping the first version.")
+        (run_dir / "packet-revision-FAILED.html").write_text(r_html or "", encoding="utf-8")
+        return html_doc, meta
+    second = review_step(client, review_model, r_html, run_dir, search, name="review-2")
+    if second.get("usage"):
+        ctx["usage"].append((f"review {review_model} #2", second["usage"]))
+    ctx["review_2"] = second
+    low2 = min_score(second)
+    if low2 is not None and low2 >= low:
+        print(f"  Keeping the revision (lowest score {low} -> {low2}).")
+        ctx["revision"]["kept"] = True
+        return r_html, r_meta
+    print(f"  Revision did not improve the lowest score ({low} -> {low2}); keeping the first version.")
+    return html_doc, meta
 
 
 def check_key_error(exc):
@@ -675,9 +738,17 @@ def write_report(run_dir, ctx):
         lines += [f"  - source: {x.get('title') or x.get('domain') or '?'}" for x in a.get("sources", [])]
     lines.append("")
 
-    review = ctx.get("review")
-    if review:
-        lines.append(f"## Automatic review ({review.get('model')})")
+    if ctx.get("revision"):
+        rv = ctx["revision"]
+        lines.append("## Revision after review")
+        if rv.get("error"):
+            lines.append(f"Revision call failed: {rv['error'][:200]}")
+        else:
+            lines.append(f"- Revised packet: {rv.get('words')} words, {len(rv.get('problems', []))} check problem(s); "
+                         f"{'**kept**' if rv.get('kept') else 'not kept (first version published)'}")
+        lines.append("")
+    for review in [r for r in (ctx.get("review"), ctx.get("review_2")) if r]:
+        lines.append(f"## Automatic review: {review.get('file', 'review.md')} ({review.get('model')})")
         if review.get("error"):
             lines.append(f"Review call failed: {review['error'][:200]}")
         elif review.get("scores"):
@@ -687,9 +758,9 @@ def write_report(run_dir, ctx):
             lines += ["| Dimension | Score |", "|---|---|"] + [f"| {label} | {sc.get(key, '?')} |" for key, label in names]
             lines.append(f"\n**{'PASS' if sc.get('pass') else 'FAIL'}** (9+ on all five). "
                          f"MAJOR defects: {sc.get('major_defects', '?')}, MINOR: {sc.get('minor_defects', '?')}. "
-                         f"Reviewer searches: {len(review.get('queries', []))}. Full review: review.md")
+                         f"Reviewer searches: {len(review.get('queries', []))}. Full review: {review.get('file', 'review.md')}")
         else:
-            lines.append("The reviewer did not return a score block; see review.md.")
+            lines.append(f"The reviewer did not return a score block; see {review.get('file', 'review.md')}.")
         lines.append("")
 
     budget = load_budget()
@@ -723,8 +794,15 @@ def main():
                     help="Publish a passing packet to site/ and update tracker.json. Without it, output goes to out/ only.")
     ap.add_argument("--from-file", help="Use a saved model response instead of calling the API (for testing).")
     ap.add_argument("--check-only", help="Only run the HTML checks on this file and print the result.")
+    ap.add_argument("--list-models", action="store_true", help="Print the Gemini models this key can see (free) and exit.")
     args = ap.parse_args()
 
+    if args.list_models:
+        from google import genai
+        client = make_client(genai)
+        names = sorted(m.name.split("/")[-1] for m in client.models.list())
+        print("\n".join(n for n in names if n.startswith("gemini")))
+        return
     if args.check_only:
         html_doc = Path(args.check_only).read_text(encoding="utf-8")
         problems, words = check_packet(html_doc, {"topic": "x", "recall": [{"question": "q", "answer_key": "a"}] * 2})
@@ -828,10 +906,8 @@ def main():
             print(f"  {words} visible words, finish reason {finish}, {len(problems)} problem(s).")
             if not problems:
                 if os.environ.get("REVIEW", "false").lower() == "true":
-                    review_model = os.environ.get("REVIEW_MODEL", "").strip() or model
-                    ctx["review"] = review_step(client, review_model, html_doc, run_dir, use_search)
-                    if ctx["review"].get("usage"):
-                        ctx["usage"].append((f"review {review_model}", ctx["review"]["usage"]))
+                    html_doc, meta = review_and_revise(client, model, system_prompt, contents, text,
+                                                       html_doc, meta, run_dir, use_search, brief, ctx)
                 finish_run(html_doc, meta, model, brief)
                 return
             for p in problems:
