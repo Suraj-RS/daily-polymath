@@ -249,21 +249,29 @@ def call_model(client, model, system_prompt, contents, search=False, max_tokens=
                          if os.environ.get("THINKING_LEVEL", "").strip().lower() not in ("", "default") else None),
         http_options=types.HttpOptions(timeout=15 * 60 * 1000),
     )
-    response = client.models.generate_content(model=model, contents=contents, config=config)
-    candidate = response.candidates[0] if response.candidates else None
-    finish = str(getattr(candidate, "finish_reason", "")) if candidate else "NO_CANDIDATE"
-    text = "".join(p.text or "" for p in (candidate.content.parts if candidate and candidate.content else [])
-                   if not getattr(p, "thought", False))
+    # Stream the response: long HIGH-thinking calls sit silent for minutes, and an idle
+    # non-streamed connection can be cut ("Server disconnected without sending a response").
+    parts_text, queries, sources, finish, usage = [], [], [], "NO_CANDIDATE", None
+    for chunk in client.models.generate_content_stream(model=model, contents=contents, config=config):
+        if getattr(chunk, "usage_metadata", None):
+            usage = chunk.usage_metadata
+        candidate = chunk.candidates[0] if chunk.candidates else None
+        if not candidate:
+            continue
+        if getattr(candidate, "finish_reason", None):
+            finish = str(candidate.finish_reason)
+        if candidate.content and candidate.content.parts:
+            parts_text += [p.text or "" for p in candidate.content.parts if not getattr(p, "thought", False)]
+        gm = getattr(candidate, "grounding_metadata", None)
+        if gm:
+            queries += [q for q in (gm.web_search_queries or []) if q and q.strip() and q not in queries]
+            for gc in gm.grounding_chunks or []:
+                web = getattr(gc, "web", None)
+                if web and web.uri not in [x["uri"] for x in sources]:
+                    sources.append({"title": web.title, "uri": web.uri, "domain": getattr(web, "domain", None)})
+    text = "".join(parts_text)
 
-    info = {"model": model, "search_enabled": search, "queries": [], "sources": [], "usage": {}}
-    gm = getattr(candidate, "grounding_metadata", None) if candidate else None
-    if gm:
-        info["queries"] = [q for q in (gm.web_search_queries or []) if q and q.strip()]
-        for chunk in gm.grounding_chunks or []:
-            web = getattr(chunk, "web", None)
-            if web:
-                info["sources"].append({"title": web.title, "uri": web.uri, "domain": getattr(web, "domain", None)})
-    usage = getattr(response, "usage_metadata", None)
+    info = {"model": model, "search_enabled": search, "queries": queries, "sources": sources, "usage": {}}
     if usage:
         info["usage"] = {k: getattr(usage, k, None) for k in
                          ("prompt_token_count", "candidates_token_count", "thoughts_token_count",
