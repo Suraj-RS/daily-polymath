@@ -27,9 +27,13 @@ on:
         required: false
         default: ""
       use_search:
-        description: "Run the research call with Google Search"
+        description: "Give the model Google Search"
         type: boolean
         default: true
+      research:
+        description: "Add a separate research call before writing (off = one call)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +63,7 @@ jobs:
           TOPIC: ${{ inputs.topic }}
           THINKING_LEVEL: ${{ inputs.thinking_level }}
           USE_SEARCH: ${{ inputs.use_search }}
+          RESEARCH: ${{ inputs.research }}
           TIMEZONE: ${{ vars.TIMEZONE }}
         run: python scripts/generate.py
 

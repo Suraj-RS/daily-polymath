@@ -17,7 +17,9 @@ Environment:
   TIMEZONE       Optional. IANA name such as "Asia/Kolkata". Defaults to UTC.
   FORCE          Optional. "true" generates a new day even if one exists for today.
   MAX_ATTEMPTS   Optional. Generation attempts before giving up. Default 2.
-  USE_SEARCH     Optional. "false" skips the research call (no Google Search). Default on.
+  USE_SEARCH     Optional. "false" turns Google Search off entirely. Default on.
+  RESEARCH       Optional. "true" adds the separate research call before writing. Default off:
+                 one writing call, with Google Search available to it.
   RESEARCH_MODEL Optional. Model ID(s) for the research call. Default: the writing model, then a Flash model.
   THINKING_LEVEL Optional. LOW, MEDIUM, HIGH, or XHIGH for both calls. Default: the model's own default.
   TOPIC          Optional. Force a topic for testing (use with DOMAIN).
@@ -502,7 +504,7 @@ def write_report(run_dir, ctx):
     research = ctx.get("research") or {}
     lines.append("## Google Search (research call)")
     if research.get("skipped"):
-        lines.append("Skipped (USE_SEARCH=false).")
+        lines.append("No separate research call (single-call mode). See the writing call below.")
     else:
         for a in research.get("attempts", []):
             if "error" in a:
@@ -524,9 +526,13 @@ def write_report(run_dir, ctx):
         if "error" in a:
             lines.append(f"- {a['model']} attempt {a['attempt']}: call failed ({a['error'][:200]})")
             continue
+        search_note = (f"search on, **{len(a.get('queries', []))} searches**, {len(a.get('sources', []))} sources"
+                       if a.get("search_enabled") else "search off")
         lines.append(f"- {a['model']} attempt {a['attempt']}: {a['words']} words, finish {a['finish']}, "
-                     f"{len(a['problems'])} problem(s)")
+                     f"{search_note}, {len(a['problems'])} problem(s)")
         lines += [f"  - {p}" for p in a["problems"]]
+        lines += [f"  - searched: {q}" for q in a.get("queries", [])]
+        lines += [f"  - source: {x.get('title') or x.get('domain') or '?'}" for x in a.get("sources", [])]
     lines.append("")
 
     lines.append("## Token use")
@@ -609,7 +615,8 @@ def main():
     writer_models = candidate_models(client)
     print("Writing model(s): " + ", ".join(writer_models))
 
-    if os.environ.get("USE_SEARCH", "true").lower() == "false":
+    use_search = os.environ.get("USE_SEARCH", "true").lower() != "false"
+    if os.environ.get("RESEARCH", "false").lower() != "true" or not use_search:
         brief, research_log = None, {"skipped": True}
     else:
         brief, research_log = research_step(client, writer_models, domain, tracker, run_dir)
@@ -627,7 +634,8 @@ def main():
         for attempt in range(1, attempts + 1):
             print(f"Writing: model {model}, attempt {attempt}...")
             try:
-                text, finish, info = call_model(client, model, system_prompt, contents)
+                text, finish, info = call_model(client, model, system_prompt, contents,
+                                                search=use_search and brief is None)
             except Exception as exc:
                 print(f"  Call failed: {exc}")
                 check_key_error(exc)
@@ -642,7 +650,8 @@ def main():
             if "MAX_TOKENS" in finish:
                 problems.insert(0, "The output was cut off before the end. Keep CSS and JavaScript compact.")
             ctx["attempts"].append({"model": model, "attempt": attempt, "words": words, "finish": finish,
-                                    "problems": problems})
+                                    "problems": problems, "search_enabled": info["search_enabled"],
+                                    "queries": info["queries"], "sources": info["sources"]})
             print(f"  {words} visible words, finish reason {finish}, {len(problems)} problem(s).")
             if not problems:
                 finish_run(html_doc, meta, model, brief)
