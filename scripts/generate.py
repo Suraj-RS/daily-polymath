@@ -186,8 +186,9 @@ def build_request(day, date, domain, tracker, recall, brief=None):
         lines.append("No spaced recall is due today. Omit Part 4.")
     lines += [
         "",
-        "Length: the whole packet must be 3,000-4,000 visible words. Your drafts usually come out at 5,000+ words, "
-        "and anything over 4,300 is rejected automatically. Aim for about 3,500, count, and cut before you output.",
+        "Length: the whole packet must be 3,000-4,000 visible words; anything over 4,300 is rejected automatically. "
+        "Your drafts consistently come out about 50% longer than you intend (aiming at 3,500 gave 5,200-5,900), "
+        "so aim for about 2,600 words of your own estimate. Be brief in rubrics and captions.",
         "",
         "Output format (follow exactly):",
         "1. The complete HTML document, starting with <!DOCTYPE html> and ending with </html>. No markdown fences and no text before it.",

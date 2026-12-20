@@ -1,12 +1,10 @@
 name: Daily packet
 
 on:
-  # Paused while the AI output is being tested (see "Test generation").
-  # To go live, remove the "# " from the next two lines.
-  # Cron times are UTC: 01:00 UTC = 6:30 a.m. IST, so the packet is ready well before
-  # the 8:30 a.m. email. Scheduled runs can start some minutes late.
-  # schedule:
-  #   - cron: "0 1 * * *"
+  # Cron times are UTC: 00:47 UTC = 6:17 a.m. IST, so the packet is ready well before the
+  # 8:30 a.m. email (off the top of the hour, when GitHub's scheduler is busiest and late).
+  schedule:
+    - cron: "47 0 * * *"
   workflow_dispatch:
     inputs:
       force:
