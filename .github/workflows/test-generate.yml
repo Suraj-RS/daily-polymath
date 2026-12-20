@@ -9,6 +9,10 @@ on:
         description: "Force a domain (id or part of its name, e.g. law, music). Blank = normal rotation."
         required: false
         default: ""
+      topic:
+        description: "Force a topic (use with domain). Blank = the research call chooses."
+        required: false
+        default: ""
       model:
         description: "Writing model ID(s), comma-separated. Blank = the GEMINI_MODEL variable or auto."
         required: false
@@ -47,6 +51,7 @@ jobs:
           GEMINI_MODEL: ${{ inputs.model || vars.GEMINI_MODEL }}
           RESEARCH_MODEL: ${{ inputs.research_model }}
           DOMAIN: ${{ inputs.domain }}
+          TOPIC: ${{ inputs.topic }}
           USE_SEARCH: ${{ inputs.use_search }}
           TIMEZONE: ${{ vars.TIMEZONE }}
         run: python scripts/generate.py

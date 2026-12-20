@@ -19,6 +19,7 @@ Environment:
   MAX_ATTEMPTS   Optional. Generation attempts before giving up. Default 2.
   USE_SEARCH     Optional. "false" skips the research call (no Google Search). Default on.
   RESEARCH_MODEL Optional. Model ID(s) for the research call. Default: the writing model, then a Flash model.
+  TOPIC          Optional. Force a topic for testing (use with DOMAIN).
   DOMAIN         Optional. Force a domain for testing (its id or part of its name, e.g. "law").
 
 Local testing without the API:
@@ -117,9 +118,10 @@ def build_research_request(domain, tracker):
         "Topics already covered (do not choose any of them):",
         *covered_topics(tracker),
         "",
-        "Choose ONE central mechanism in this domain that (a) produces a result a newcomer would predict wrongly, "
-        "(b) can be explained in no more than three causal links, and (c) rests on well-documented facts. "
-        "Then search to verify the facts a 40-minute teaching packet on it would need.",
+        (f"The topic is fixed: {os.environ['TOPIC'].strip()}. Use it. " if os.environ.get("TOPIC", "").strip() else
+         "Choose ONE central mechanism in this domain that (a) produces a result a newcomer would predict wrongly, "
+         "(b) can be explained in no more than three causal links, and (c) rests on well-documented facts. ")
+        + "Then search to verify the facts a 40-minute teaching packet on it would need.",
         "",
         "Write the brief in Markdown with these sections:",
         "## Topic — a short title.",
@@ -141,6 +143,8 @@ def build_request(day, date, domain, tracker, recall, brief=None):
         "PIPELINE MODE",
         f"Today is Day {day}, {date}.",
         f"Domain for today (already chosen; do not change it): {domain['name']}.",
+        *([f"Topic for today (already chosen; do not change it): {os.environ['TOPIC'].strip()}."]
+          if os.environ.get("TOPIC", "").strip() else []),
         "Possible angles (optional; choose a different mechanism in this domain if it fits the rules better): "
         + "; ".join(domain.get("seed_angles", [])),
         "Topics already covered (do not repeat any of them):",
