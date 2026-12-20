@@ -8,11 +8,11 @@ on:
       domain:
         description: "Force a domain (id or part of its name, e.g. law, music). Blank = normal rotation."
         required: false
-        default: "materials"
+        default: ""
       topic:
-        description: "Force a topic (use with domain). Blank = the research call chooses."
+        description: "Force a topic (use with domain). Blank = the model chooses."
         required: false
-        default: "Stress concentration and metal fatigue"
+        default: ""
       model:
         description: "Writing model ID(s), comma-separated. Blank = the GEMINI_MODEL variable or auto."
         required: false
