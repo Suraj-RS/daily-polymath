@@ -10,3 +10,4 @@ time_utc,run,kind,call,model,input_tokens,output_tokens,searches,usd,inr,note
 2026-12-20 19:56,50671349948,test,writing,gemini-4-neon,3940,34240,11,0.6794,65.56,estimate
 2026-12-20 19:56,50671349948,test,writing,gemini-4-neon,23742,21343,0,0.3914,37.77,estimate
 2026-12-20 19:56,50671349948,test,review,gemini-4-neon,18135,14180,17,0.5051,48.74,estimate
+2026-12-20 20:19,50672707225,test,writing,gemini-4-neon,4007,44204,8,0.7871,75.95,estimate
