@@ -3,12 +3,21 @@
     "target_minutes": "35-40",
     "mode": "hybrid",
     "packet_format": "html",
-    "primary_rigor": ["applied_mini_cases", "decision_puzzles"],
+    "primary_rigor": [
+      "applied_mini_cases",
+      "decision_puzzles"
+    ],
     "domain_cooldown_days": 10,
-    "spaced_review_intervals_days": [3, 14],
+    "spaced_review_intervals_days": [
+      3,
+      14
+    ],
     "learner_profile": {
       "background": "Finance",
-      "interests": ["AI", "broad cross-disciplinary exploration"],
+      "interests": [
+        "AI",
+        "broad cross-disciplinary exploration"
+      ],
       "goal": "Build rigorous, zero-prerequisite mental models across genuinely random domains without passive skimming."
     }
   },
@@ -18,119 +27,204 @@
       "name": "Materials Science & Structural Engineering",
       "last_used": "2026-12-20",
       "count": 1,
-      "seed_angles": ["stress concentration & fatigue", "creep & thermal expansion", "prestressed concrete", "buckling vs yielding"]
+      "seed_angles": [
+        "stress concentration & fatigue",
+        "creep & thermal expansion",
+        "prestressed concrete",
+        "buckling vs yielding"
+      ]
     },
     {
       "id": "evolutionary_biology",
       "name": "Evolutionary Biology & Ecology",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["Red Queen hypothesis", "Hamilton's rule & kin selection", "trophic cascades", "evolutionary traps"]
+      "seed_angles": [
+        "Red Queen hypothesis",
+        "Hamilton's rule & kin selection",
+        "trophic cascades",
+        "evolutionary traps"
+      ]
     },
     {
       "id": "urban_systems",
       "name": "Urban Planning & Infrastructure Systems",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["Braess's paradox", "induced demand", "water hammer in municipal pipes", "zoning & urban heat islands"]
+      "seed_angles": [
+        "Braess's paradox",
+        "induced demand",
+        "water hammer in municipal pipes",
+        "zoning & urban heat islands"
+      ]
     },
     {
       "id": "linguistics_semiotics",
       "name": "Linguistics & Historical Language Change",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["Zipf's law & efficiency", "grammaticalization", "Great Vowel Shift mechanics", "evidentiality in languages"]
+      "seed_angles": [
+        "Zipf's law & efficiency",
+        "grammaticalization",
+        "Great Vowel Shift mechanics",
+        "evidentiality in languages"
+      ]
     },
     {
       "id": "neuroscience_perception",
       "name": "Cognitive Neuroscience & Perception",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["predictive processing & efference copy", "split-brain confabulation", "color constancy", "vestibular illusions"]
+      "seed_angles": [
+        "predictive processing & efference copy",
+        "split-brain confabulation",
+        "color constancy",
+        "vestibular illusions"
+      ]
     },
     {
       "id": "law_institutions",
       "name": "Comparative, Maritime & Institutional Law",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["General Average (Lex Rhodia)", "Coase theorem in nuisance law", "strict liability vs negligence", "Ostrom's commons governance"]
+      "seed_angles": [
+        "General Average (Lex Rhodia)",
+        "Coase theorem in nuisance law",
+        "strict liability vs negligence",
+        "Ostrom's commons governance"
+      ]
     },
     {
       "id": "epidemiology_public_health",
       "name": "Epidemiology & Disease Dynamics",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["herd immunity thresholds & heterogeneity", "Berkson's collider bias", "lead-time bias in screening", "vector control tradeoffs"]
+      "seed_angles": [
+        "herd immunity thresholds & heterogeneity",
+        "Berkson's collider bias",
+        "lead-time bias in screening",
+        "vector control tradeoffs"
+      ]
     },
     {
       "id": "thermodynamics_energy",
       "name": "Thermodynamics & Heat Transfer",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["Carnot efficiency & why heat pumps beat heaters", "phase-change latent heat", "radiative cooling to space", "entropy & Maxwell's demon"]
+      "seed_angles": [
+        "Carnot efficiency & why heat pumps beat heaters",
+        "phase-change latent heat",
+        "radiative cooling to space",
+        "entropy & Maxwell's demon"
+      ]
     },
     {
       "id": "music_acoustics",
       "name": "Music Theory & Psychoacoustics",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["Pythagorean comma & equal temperament", "harmonic series & timbre", "missing fundamental illusion", "concert hall reverberation"]
+      "seed_angles": [
+        "Pythagorean comma & equal temperament",
+        "harmonic series & timbre",
+        "missing fundamental illusion",
+        "concert hall reverberation"
+      ]
     },
     {
       "id": "immunology_cellular",
       "name": "Immunology & Cellular Systems",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["self vs non-self clonal deletion", "cytokine storms & feedback loops", "original antigenic sin", "phage-bacteria arms race"]
+      "seed_angles": [
+        "self vs non-self clonal deletion",
+        "cytokine storms & feedback loops",
+        "original antigenic sin",
+        "phage-bacteria arms race"
+      ]
     },
     {
       "id": "geopolitics_logistics",
       "name": "Geopolitics, Trade & Maritime Logistics",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["containerization & port bottlenecks", "chokepoints & insurance pricing", "river basins vs maritime empires", "submarine cable topology"]
+      "seed_angles": [
+        "containerization & port bottlenecks",
+        "chokepoints & insurance pricing",
+        "river basins vs maritime empires",
+        "submarine cable topology"
+      ]
     },
     {
       "id": "philosophy_of_science",
       "name": "Philosophy of Science & Epistemology",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["Duhem-Quine underdetermination", "Kuhn's paradigm anomalies", "p-hacking & garden of forking paths", "mechanistic vs statistical explanation"]
+      "seed_angles": [
+        "Duhem-Quine underdetermination",
+        "Kuhn's paradigm anomalies",
+        "p-hacking & garden of forking paths",
+        "mechanistic vs statistical explanation"
+      ]
     },
     {
       "id": "agronomy_food_systems",
       "name": "Agronomy, Soil Science & Food Chemistry",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["Haber-Bosch & nitrogen runoff", "Maillard reaction vs caramelization", "monoculture vulnerability", "mycorrhizal networks"]
+      "seed_angles": [
+        "Haber-Bosch & nitrogen runoff",
+        "Maillard reaction vs caramelization",
+        "monoculture vulnerability",
+        "mycorrhizal networks"
+      ]
     },
     {
       "id": "optics_art_conservation",
       "name": "Optics, Color Physics & Art Conservation",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["structural color vs pigments", "metamerism under different light", "infrared reflectography & underdrawings", "fresco carbonation chemistry"]
+      "seed_angles": [
+        "structural color vs pigments",
+        "metamerism under different light",
+        "infrared reflectography & underdrawings",
+        "fresco carbonation chemistry"
+      ]
     },
     {
       "id": "anthropology_sociology",
       "name": "Anthropology & Informal Institutions",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["gift economies & status debt", "legibility & Seeing Like a State", "ritual as costly signaling", "kinship networks as risk-pooling"]
+      "seed_angles": [
+        "gift economies & status debt",
+        "legibility & Seeing Like a State",
+        "ritual as costly signaling",
+        "kinship networks as risk-pooling"
+      ]
     },
     {
       "id": "history_archaeology",
       "name": "History & Archaeology",
       "last_used": null,
       "count": 0,
-      "seed_angles": ["radiocarbon dating & calibration", "survivorship bias in the archaeological record", "why the printing press spread unevenly", "stratigraphy & relative dating"]
+      "seed_angles": [
+        "radiocarbon dating & calibration",
+        "survivorship bias in the archaeological record",
+        "why the printing press spread unevenly",
+        "stratigraphy & relative dating"
+      ]
     },
     {
       "id": "earth_planetary",
       "name": "Earth & Planetary Science",
-      "last_used": null,
-      "count": 0,
-      "seed_angles": ["isostasy & rebounding land", "why the ocean is salty", "plate tectonics evidence from magnetic stripes", "Milankovitch cycles & ice ages"]
+      "last_used": "2026-12-21",
+      "count": 1,
+      "seed_angles": [
+        "isostasy & rebounding land",
+        "why the ocean is salty",
+        "plate tectonics evidence from magnetic stripes",
+        "Milankovitch cycles & ice ages"
+      ]
     }
   ],
   "sessions": [
@@ -157,6 +251,33 @@
           "reviewed": false,
           "question": "You examine a fatigue-fractured steel shaft and see smooth concentric 'beach marks' covering 80% of the cross-section and a rough crystalline fracture zone covering only 20%. Was the shaft operating under high nominal stress or relatively low nominal stress, and how do you know?",
           "answer_key": "Relatively low nominal stress. The shaft stayed intact until 80% of its cross-section had been eaten away by gradual fatigue crack growth, meaning the remaining 20% was still enough to carry the peak operating load until the very end."
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "date": "2026-12-21",
+      "domain_id": "earth_planetary",
+      "domain_name": "Earth & Planetary Science",
+      "topic": "Isostasy & Rebounding Land",
+      "core_mechanism": "Earth's rigid lithosphere floats buoyantly on denser, ultra-viscous mantle rock that oozes sideways under thick loads to form an outer forebulge and takes tens of thousands of years to creep back after unloading—causing former ice centers to rebound while outer forebulges collapse.",
+      "packet_file": "site/packets/day-002.html",
+      "model": "gemini-4-neon",
+      "status": "published",
+      "review_questions": [
+        {
+          "interval_days": 3,
+          "due_day": 5,
+          "reviewed": false,
+          "question": "Why does removing a 1-kilometer layer of rock from a broad mountain range by erosion lower the mountain surface by far less than 1 kilometer—and roughly what fraction of the eroded thickness does the ground rebound?",
+          "answer_key": "Because continental crust (~2,800 kg/m3) floats buoyantly on denser mantle rock (~3,300 kg/m3), unloading lightens the crustal raft and lets mantle flow inward to lift the root back up by rho_crust / rho_mantle (~85% of the removed thickness), so net elevation drops by only ~15%."
+        },
+        {
+          "interval_days": 14,
+          "due_day": 16,
+          "reviewed": false,
+          "question": "Two identical continental ice sheets vanish at the same time—one over cold, stiff mantle (high viscosity) and one over hotter, weaker mantle (10x lower viscosity). Ten thousand years later, which former ice center is rising faster, and what is happening to coastlines just outside the former ice margin?",
+          "answer_key": "The high-viscosity region is rising faster 10,000 years later, because the low-viscosity region rebounded rapidly early on and already reached equilibrium, leaving little remaining depression to drive flow. Outside the former ice margin, the displaced mantle that formed the peripheral forebulge slowly drains back inward, causing the coast to sink (forebulge collapse)."
         }
       ]
     }

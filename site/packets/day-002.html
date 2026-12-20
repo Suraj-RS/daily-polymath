@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 — Isostasy &amp; Rebounding Land</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --ink: #1f1e1b;
+    --muted: #5a574f;
+    --border: #ddd8cc;
+    --accent: #2c5545;
+    --accent-soft: #eef4f1;
+    --warn: #8a4b14;
+    --warn-bg: #fdf5ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.62;
+    -webkit-text-size-adjust: 100%;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 249, 246, 0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(4px);
+  }
+  .topbar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .meta-compact {
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .meta-compact strong {
+    display: block;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meta-compact span {
+    color: var(--muted);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #timerDisplay {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 52px;
+    text-align: right;
+    color: var(--accent);
+  }
+  #timerDisplay.ended { color: var(--warn); }
+  .btn-sm {
+    min-height: 44px;
+    padding: 0 9px;
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .btn-sm:hover { background: var(--accent-soft); border-color: var(--accent); }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 56px;
+  }
+  .packet-head {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 26px;
+  }
+  .kicker {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: clamp(25px, 5vw, 33px);
+    line-height: 1.2;
+    margin: 0 0 8px;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  section.part { margin-bottom: 34px; }
+  h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin: 28px 0 14px;
+  }
+  .part-time {
+    font-size: 14px;
+    font-weight: normal;
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  h3 {
+    font-size: 18px;
+    line-height: 1.3;
+    margin: 22px 0 10px;
+    color: var(--accent);
+  }
+  p { margin: 0 0 14px; }
+  ul.obs {
+    margin: 0 0 16px;
+    padding-left: 20px;
+  }
+  ul.obs li { margin-bottom: 8px; }
+  .formula-box {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 12px 14px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .formula-eq {
+    font-size: 19px;
+    font-weight: 700;
+    text-align: center;
+    margin: 6px 0;
+    letter-spacing: 0.02em;
+  }
+  figure.visual {
+    margin: 18px 0;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  figure.visual svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin: 18px 0;
+  }
+  .q-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: #fcfbf9;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    resize: vertical;
+    margin-top: 8px;
+  }
+  textarea:focus {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+  }
+  .q-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 15px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn.secondary {
+    background: var(--card);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn.danger {
+    background: var(--card);
+    color: #8c2620;
+    border-color: #d7b2af;
+  }
+  .btn:hover { opacity: 0.92; }
+  .nudge {
+    display: none;
+    font-size: 14px;
+    color: var(--warn);
+    background: var(--warn-bg);
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-top: 8px;
+  }
+  .rubric {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f5f4ef;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    font-size: 15px;
+  }
+  .rubric p { margin: 0 0 8px; }
+  .rubric p:last-child { margin-bottom: 0; }
+  .case-block {
+    border-top: 2px solid var(--border);
+    padding-top: 14px;
+    margin-top: 24px;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+  #actionStatus {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--accent);
+    min-height: 20px;
+  }
+  .sources {
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .sources ul { padding-left: 18px; margin: 8px 0 0; }
+  .sources li { margin-bottom: 6px; }
+  @media (max-width: 520px) {
+    .topbar-inner { padding: 6px 10px; gap: 6px; }
+    .meta-compact strong { font-size: 13px; }
+    .meta-compact span { font-size: 11px; }
+    .btn-sm { padding: 0 7px; font-size: 12px; }
+    #timerDisplay { font-size: 14px; min-width: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="meta-compact">
+      <strong>Day 2: Isostasy &amp; Rebounding Land</strong>
+      <span>Earth &amp; Planetary Science · Target 40 min</span>
+    </div>
+    <div class="timer-box">
+      <span id="timerDisplay" aria-live="polite">40:00</span>
+      <button type="button" class="btn-sm" id="btnStart">Start</button>
+      <button type="button" class="btn-sm" id="btnPause">Pause</button>
+      <button type="button" class="btn-sm" id="btnReset">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="packet-head">
+    <p class="kicker">Day 2 · Earth &amp; Planetary Science · 40-Minute Study Packet</p>
+    <h1>Isostasy &amp; Rebounding Land</h1>
+    <p class="subtitle">Why harbors in northern Sweden are stranded inland while Virginia's coastline sinks into a rising sea.</p>
+  </div>
+
+  <!-- PART 1 -->
+  <section class="part" id="part1">
+    <h2>Part 1 — The Puzzle <span class="part-time">5 min</span></h2>
+
+    <p>In 1649, the Swedish port town of Luleå packed up and moved roughly 10 kilometers closer to the Baltic Sea. Its original harbor around the medieval church at Gammelstad had grown too shallow for merchant ships. Today, that former waterfront sits dry and miles inland.</p>
+
+    <p>A century later, in 1731, the Swedish astronomer Anders Celsius had a horizontal mean waterline chiseled into a coastal boulder on Lövgrund Island, where local hunters tracked seals basking on flat rocks. When the geologist Charles Lyell inspected Celsius's mark in 1834, the Baltic Sea sat about 855 millimeters below the line—an apparent drop of roughly 8.3 millimeters per year. Meanwhile, on Sweden's High Coast, an ancient wave-scoured beach at Skuleberget now perches 286 meters above the water.</p>
+
+    <p>Modern instruments deepen the puzzle. Global oceans have risen at roughly 3 millimeters per year over recent decades, yet tide gauges along northern Sweden's Gulf of Bothnia still record local sea level falling by 7 to 9 millimeters per year. Continuous GPS receivers bolted to Swedish bedrock near Umeå show the land itself moving upward at about 10 millimeters per year.</p>
+
+    <p>Cross the Atlantic to Chesapeake Bay in Maryland and Virginia, and the opposite occurs. There, local sea level is climbing roughly twice as fast as the global ocean average, because the bedrock beneath the Mid-Atlantic coast is sinking. No major fault lines are actively ripping open northern Sweden or Virginia today. How can "solid" ground rise steadily in one region and sink in another thousands of years after any visible trigger vanished?</p>
+
+    <div class="q-card" data-q="q0">
+      <div class="q-label">Opening Hypothesis (Ungraded)</div>
+      <p>Before reading Part 2, propose a physical mechanism that could make northern Sweden rise out of a rising ocean while Virginia sinks into it—and explain why that motion has lasted for thousands of years.</p>
+      <textarea id="q0" placeholder="Write your initial hypothesis here..."></textarea>
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="part" id="part2">
+    <h2>Part 2 — The Mechanism <span class="part-time">13 min</span></h2>
+
+    <p>Picture a broad wooden raft floating on a deep vat of cold, sluggish honey. Step onto the center of the raft, and it sinks until the honey pushed aside weighs as much as you and the raft combined. Step back off, and the raft rises—not instantly, as it would on water, but slowly, because cold honey resists flowing back underneath. Earth's outer shell behaves like that raft, and the rock below behaves like extraordinarily stiff honey.</p>
+
+    <h3>Link 1 — Buoyant Equilibrium (Isostasy)</h3>
+
+    <p>Earth's rigid outer shell is the <strong>lithosphere</strong>: the chemically distinct outer <strong>crust</strong> (about 35 kilometers thick on continents) fused to the stiff uppermost layer of the underlying mantle. Below it lies the <strong>asthenosphere</strong>, a hotter, denser zone of mantle rock. Despite being solid crystalline rock rather than liquid magma, the asthenosphere creeps and flows slowly under sustained pressure over thousands of years.</p>
+
+    <p>Continental crust has a density of about 2,800 kilograms per cubic meter (2.8 times the density of liquid water), while the asthenosphere below is denser at about 3,300 kilograms per cubic meter. Because the raft is lighter than the honey beneath it, it floats in <strong>isostatic equilibrium</strong>—the balance state where the downward weight of the crust plus any surface <strong>load</strong> (a large added mass such as ice, water, or rock) equals the upward buoyant push of displaced mantle. Just as an iceberg extends deep underwater, high mountain ranges stay elevated because they have deep crustal <strong>roots</strong> projecting down into the denser mantle.</p>
+
+    <div class="formula-box">
+      <p style="margin:0 0 4px;"><strong>Broad-Load Buoyancy Rule (Airy Isostasy)</strong></p>
+      <p style="margin:0 0 6px; font-size:15px;">Condition: holds when a surface load is wide enough—hundreds of kilometers across—that the lithosphere bends freely rather than bridging the weight.</p>
+      <div class="formula-eq">&Delta;z = H &times; (&rho;<sub>load</sub> / &rho;<sub>mantle</sub>)</div>
+      <p style="margin:6px 0 0; font-size:15px;">Where <strong>&Delta;z</strong> is equilibrium vertical sinking (or rebound when removed), <strong>H</strong> is load thickness, <strong>&rho;<sub>load</sub></strong> is load density (ice: 917 kg/m&sup3;; liquid water: 1,000 kg/m&sup3;; continental crust: 2,800 kg/m&sup3;), and <strong>&rho;<sub>mantle</sub></strong> is asthenosphere density (3,300 kg/m&sup3;).</p>
+    </div>
+
+    <p>Apply this rule to an ice sheet. At the peak of the last Ice Age roughly 20,000 years ago, the Fennoscandian Ice Sheet stood about 3,000 meters (3 kilometers) thick over northern Sweden. Substituting ice density (917 kg/m&sup3;) and mantle density (3,300 kg/m&sup3;) gives &Delta;z = 3,000 &times; (917 / 3,300) &approx; 830 meters. To support 3 kilometers of ice, the raft had to sink roughly 830 meters into the mantle.</p>
+
+    <div class="q-card" data-q="q1">
+      <div class="q-label">Stop &amp; Predict — Checkpoint 1</div>
+      <p class="q-prompt">Imagine a wide inland lake 330 meters deep (water density 1,000 kg/m&sup3;) that dries up completely over a few thousand years, sitting above mantle rock of density 3,300 kg/m&sup3;. Once full isostatic equilibrium is reached, how many meters will the dry lake floor have risen—and why does it not rise by the full 330 meters?</p>
+      <textarea id="q1" placeholder="Calculate the rebound and explain the physical reason..."></textarea>
+      <div class="q-actions">
+        <button type="button" class="btn reveal-btn" data-target="r1" data-input="q1">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="n-q1">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+      <div class="rubric" id="r1">
+        <p><strong>Key steps:</strong> Removing water removes a surface load of thickness H = 330 m and density 1,000 kg/m&sup3;. Using &Delta;z = H &times; (&rho;<sub>load</sub> / &rho;<sub>mantle</sub>), equilibrium rebound is 330 &times; (1,000 / 3,300) = 100 m. Buoyancy balances mass per unit area, not thickness.</p>
+        <p><strong>Answer:</strong> The dry basin floor rises 100 meters. Because asthenosphere rock is 3.3 times denser than water, displacing 100 m of mantle originally balanced the entire 330 m column of water.</p>
+        <p><strong>Tempting wrong answer:</strong> 330 meters, assuming the crust rises by the same thickness as the removed water.</p>
+        <p><strong>Where it goes wrong:</strong> It matches volume rather than weight, ignoring that the displaced mantle is much denser than the water load.</p>
+      </div>
+    </div>
+
+    <h3>Link 2 — Sideways Mantle Flow and the Forebulge</h3>
+
+    <p>When a 3-kilometer ice sheet pushes the raft down by 830 meters, the displaced mantle rock cannot compress into nothing—it must move out of the way. Over thousands of years, the ice load squeezes asthenosphere rock sideways from beneath the ice center toward the edges. That displaced mantle heaps up just outside the ice margin, lifting a broad outer ring of ground called a <strong>forebulge</strong>.</p>
+
+    <p>During the last Ice Age, the Laurentide Ice Sheet covered Canada and the northern United States down to New York and Pennsylvania. Just south of that ice edge, displaced mantle lifted Maryland, Delaware, and Virginia into a prominent forebulge. Even areas that glaciers never touched were pushed upward out of their normal elevation by mantle rock borrowed from beneath the ice.</p>
+
+    <figure class="visual">
+      <svg viewBox="0 0 540 285" role="img" aria-label="Cross section of lithosphere and asthenosphere under an ice load and after ice melt">
+        <rect x="0" y="0" width="540" height="285" fill="#ffffff"/>
+        <!-- Stage 1 -->
+        <text x="14" y="22" font-size="15" font-weight="bold" fill="#1f1e1b">Stage 1: Peak Ice Sheet (~20,000 years ago)</text>
+        <!-- Equilibrium dashed line -->
+        <line x1="14" y1="68" x2="526" y2="68" stroke="#999" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <!-- Asthenosphere stage 1 -->
+        <path d="M 14 96 L 14 134 L 526 134 L 526 96 Q 430 82 365 96 Q 270 124 175 96 Q 110 82 14 96 Z" fill="#ecd0b3" stroke="#b5885c" stroke-width="1"/>
+        <!-- Lithosphere stage 1 -->
+        <path d="M 14 72 Q 110 56 175 72 Q 270 100 365 72 Q 430 56 526 72 L 526 96 Q 430 82 365 96 Q 270 124 175 96 Q 110 82 14 96 Z" fill="#d8d1c5" stroke="#6f675a" stroke-width="1.5"/>
+        <!-- Ice sheet dome -->
+        <path d="M 178 72 Q 270 18 362 72 Q 270 98 178 72 Z" fill="#d7ebf7" stroke="#4d84ad" stroke-width="1.5"/>
+        <!-- Arrows stage 1 -->
+        <line x1="270" y1="64" x2="270" y2="85" stroke="#2c5545" stroke-width="2"/>
+        <polygon points="265,83 275,83 270,91" fill="#2c5545"/>
+        <line x1="230" y1="115" x2="145" y2="115" stroke="#8a4b14" stroke-width="2"/>
+        <polygon points="148,110 148,120 138,115" fill="#8a4b14"/>
+        <line x1="310" y1="115" x2="395" y2="115" stroke="#8a4b14" stroke-width="2"/>
+        <polygon points="392,110 392,120 402,115" fill="#8a4b14"/>
+        <!-- Labels stage 1 -->
+        <text x="270" y="54" font-size="14" text-anchor="middle" fill="#1d496b" font-weight="bold">3 km ice load</text>
+        <text x="92" y="50" font-size="14" text-anchor="middle" fill="#8a4b14" font-weight="bold">Forebulge</text>
+        <text x="448" y="50" font-size="14" text-anchor="middle" fill="#8a4b14" font-weight="bold">Forebulge</text>
+        <text x="270" y="129" font-size="14" text-anchor="middle" fill="#5e3a18">Asthenosphere: pushed outward (~830 m center dip)</text>
+
+        <!-- Divider -->
+        <line x1="14" y1="148" x2="526" y2="148" stroke="#ddd8cc" stroke-width="1"/>
+
+        <!-- Stage 2 -->
+        <text x="14" y="170" font-size="15" font-weight="bold" fill="#1f1e1b">Stage 2: Today (~10,000 years after ice melt)</text>
+        <!-- Equilibrium dashed line -->
+        <line x1="14" y1="210" x2="526" y2="210" stroke="#999" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <!-- Asthenosphere stage 2 -->
+        <path d="M 14 236 L 14 275 L 526 275 L 526 236 Q 430 231 365 236 Q 270 248 175 236 Q 110 231 14 236 Z" fill="#ecd0b3" stroke="#b5885c" stroke-width="1"/>
+        <!-- Lithosphere stage 2 -->
+        <path d="M 14 212 Q 110 205 175 212 Q 270 225 365 212 Q 430 205 526 212 L 526 236 Q 430 231 365 236 Q 270 248 175 236 Q 110 231 14 236 Z" fill="#d8d1c5" stroke="#6f675a" stroke-width="1.5"/>
+        <!-- Arrows stage 2 -->
+        <!-- Center rebound up -->
+        <line x1="270" y1="218" x2="270" y2="195" stroke="#2c5545" stroke-width="2.2"/>
+        <polygon points="265,198 275,198 270,189" fill="#2c5545"/>
+        <!-- Forebulge collapse down -->
+        <line x1="92" y1="191" x2="92" y2="207" stroke="#8c2620" stroke-width="2.2"/>
+        <polygon points="87,204 97,204 92,213" fill="#8c2620"/>
+        <line x1="448" y1="191" x2="448" y2="207" stroke="#8c2620" stroke-width="2.2"/>
+        <polygon points="443,204 453,204 448,213" fill="#8c2620"/>
+        <!-- Return flow arrows -->
+        <line x1="140" y1="256" x2="225" y2="256" stroke="#2c5545" stroke-width="2"/>
+        <polygon points="222,251 222,261 232,256" fill="#2c5545"/>
+        <line x1="400" y1="256" x2="315" y2="256" stroke="#2c5545" stroke-width="2"/>
+        <polygon points="318,251 318,261 308,256" fill="#2c5545"/>
+        <!-- Labels stage 2 -->
+        <text x="270" y="185" font-size="14" text-anchor="middle" fill="#2c5545" font-weight="bold">Rebound (~10 mm/yr)</text>
+        <text x="92" y="186" font-size="14" text-anchor="middle" fill="#8c2620" font-weight="bold">Sinking (~1.5 mm/yr)</text>
+        <text x="448" y="186" font-size="14" text-anchor="middle" fill="#8c2620" font-weight="bold">Sinking (~1.5 mm/yr)</text>
+        <text x="270" y="271" font-size="14" text-anchor="middle" fill="#2c5545">Asthenosphere: creeping back inward (~100 m left)</text>
+      </svg>
+      <figcaption>Figure 1. Schematic cross-section of glacial isostatic adjustment (vertical relief exaggerated). Displaced mantle lifts a peripheral forebulge under peak ice (top) and drains back slowly after melt, driving simultaneous center uplift and flank sinking (bottom).</figcaption>
+    </figure>
+
+    <h3>Link 3 — Viscous Delay (The Honey Clock)</h3>
+
+    <p>Why did the raft not snap back as soon as the Ice Age ended? The answer is <strong>viscosity</strong>—a material's internal resistance to flowing, measured in pascal-seconds (Pa&middot;s). Liquid water has a viscosity around 0.001 Pa&middot;s, and thick honey around 10 Pa&middot;s. Beneath Scandinavia, the upper mantle has a viscosity around 3&times;10<sup>20</sup> to 10<sup>21</sup> Pa&middot;s—roughly 10<sup>19</sup> times more sluggish than honey.</p>
+
+    <p>When continental ice sheets melted in only a few thousand years, the mantle lagged far behind. Once unloaded, the raft begins rising rapidly because the remaining depression—the imbalance driving return flow—is huge: right after ice cleared Sweden's High Coast around 9,600 years ago, the ground rose at roughly 100 millimeters per year. As mantle rock creeps back and the imbalance shrinks, uplift slows exponentially toward zero, taking tens of thousands of years to finish. Simultaneously, as mantle rock drains out from beneath the outer ring, the forebulge undergoes slow <strong>subsidence</strong> (downward sinking of the ground surface).</p>
+
+    <p>This vertical ground motion controls <strong>relative sea level</strong>—the height of the sea measured against the local shoreline. Relative sea level depends on global ocean height <em>minus</em> vertical land motion. Where land rises faster than the ocean, the shoreline retreats; where land sinks, local flooding outpaces global ocean rise.</p>
+
+    <figure class="visual">
+      <svg viewBox="0 0 540 230" role="img" aria-label="Horizontal bar chart comparing vertical land motion at Umea, Stockholm, and Chesapeake Bay against recent global ocean rise">
+        <rect x="0" y="0" width="540" height="230" fill="#ffffff"/>
+        <text x="14" y="22" font-size="15" font-weight="bold" fill="#1f1e1b">Vertical Land Motion vs. Recent Global Ocean Rise (mm/yr)</text>
+
+        <!-- Zero line at x=255, scale = 21 px per mm/yr -->
+        <!-- Ocean rise +3.0 mm/yr at x=318 -->
+        <line x1="255" y1="48" x2="255" y2="184" stroke="#333" stroke-width="1.5"/>
+        <line x1="318" y1="48" x2="318" y2="184" stroke="#2c5f8a" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <text x="318" y="42" font-size="14" text-anchor="middle" fill="#2c5f8a" font-weight="bold">Ocean rise (+3.0)</text>
+
+        <!-- Row 1: Umea (+10.0) -> width 210 -->
+        <text x="14" y="76" font-size="14" fill="#1f1e1b" font-weight="bold">Umeå, Sweden</text>
+        <text x="14" y="92" font-size="13" fill="#5a574f">Former ice center</text>
+        <rect x="255" y="64" width="210" height="26" fill="#2c5545" rx="3"/>
+        <text x="472" y="82" font-size="14" fill="#2c5545" font-weight="bold">+10.0</text>
+
+        <!-- Row 2: Stockholm (+5.0) -> width 105 -->
+        <text x="14" y="122" font-size="14" fill="#1f1e1b" font-weight="bold">Stockholm, Sweden</text>
+        <text x="14" y="138" font-size="13" fill="#5a574f">Inner ice flank</text>
+        <rect x="255" y="110" width="105" height="26" fill="#568270" rx="3"/>
+        <text x="367" y="128" font-size="14" fill="#2c5545" font-weight="bold">+5.0</text>
+
+        <!-- Row 3: Chesapeake Bay (-1.5) -> x=223.5, width=31.5 -->
+        <text x="14" y="168" font-size="14" fill="#1f1e1b" font-weight="bold">Chesapeake Bay, US</text>
+        <text x="14" y="184" font-size="13" fill="#5a574f">Forebulge (GIA only)</text>
+        <rect x="223.5" y="156" width="31.5" height="26" fill="#a63c35" rx="3"/>
+        <text x="216" y="174" font-size="14" text-anchor="end" fill="#a63c35" font-weight="bold">&minus;1.5</text>
+
+        <!-- Axis line and ticks -->
+        <line x1="192" y1="184" x2="495" y2="184" stroke="#888" stroke-width="1"/>
+        <line x1="213" y1="184" x2="213" y2="190" stroke="#888"/>
+        <text x="213" y="205" font-size="14" text-anchor="middle" fill="#5a574f">&minus;2</text>
+        <line x1="255" y1="184" x2="255" y2="190" stroke="#333"/>
+        <text x="255" y="205" font-size="14" text-anchor="middle" fill="#1f1e1b">0</text>
+        <line x1="360" y1="184" x2="360" y2="190" stroke="#888"/>
+        <text x="360" y="205" font-size="14" text-anchor="middle" fill="#5a574f">+5</text>
+        <line x1="465" y1="184" x2="465" y2="190" stroke="#888"/>
+        <text x="465" y="205" font-size="14" text-anchor="middle" fill="#5a574f">+10</text>
+        <text x="350" y="223" font-size="14" text-anchor="middle" fill="#5a574f">Absolute land motion (mm/yr; + rising, &minus; sinking)</text>
+      </svg>
+      <figcaption>Figure 2. Approximate absolute vertical land motion at Umeå (+10 mm/yr), Stockholm (+5 mm/yr), and Chesapeake Bay's glacial forebulge component (&minus;1.5 mm/yr) compared against recent global ocean rise (+3 mm/yr). Where a bar extends right of the dashed line, local sea level falls; where it lies left, local sea level rises.</figcaption>
+    </figure>
+
+    <div class="q-card" data-q="q2">
+      <div class="q-label">Stop &amp; Predict — Checkpoint 2</div>
+      <p class="q-prompt">Suppose two identical ice sheets melt completely at the exact same moment. Region A sits over cold, stiff continental mantle (high viscosity, like Scandinavia), while Region B sits over hotter mantle with 10 times lower viscosity (like the western United States). Measured 10,000 years after both ice sheets disappear, which region is rising <em>faster</em> today—and why?</p>
+      <textarea id="q2" placeholder="Predict which region rises faster at 10,000 years and trace the causal link..."></textarea>
+      <div class="q-actions">
+        <button type="button" class="btn reveal-btn" data-target="r2" data-input="q2">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="n-q2">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+      <div class="rubric" id="r2">
+        <p><strong>Key steps:</strong> Rebound speed depends on both how easily the mantle flows (low viscosity flows faster) and how much unrecovered depression still drives the flow. Lower-viscosity Region B rebounds furiously right after melt and rapidly exhausts its depression, reaching equilibrium within a few thousand years. High-viscosity Region A moves slowly at first, so 10,000 years later it still retains a large unrecovered depression driving active uplift.</p>
+        <p><strong>Answer:</strong> Region A (higher viscosity) is rising faster today, because Region B already finished almost all of its rebound millennia ago.</p>
+        <p><strong>Tempting wrong answer:</strong> Region B, because lower viscosity always means faster flow.</p>
+        <p><strong>Where it goes wrong:</strong> It forgets that flow speed shrinks as the remaining depression vanishes—faster early recovery leaves almost no driving imbalance 10,000 years later.</p>
+      </div>
+    </div>
+
+    <h3>Resolving the Part 1 Puzzle</h3>
+
+    <p>Every piece of the opening puzzle now fits together. Northern Sweden sat directly under the thickest 3-kilometer dome of the Fennoscandian Ice Sheet, which depressed the lithosphere by roughly 830 meters. Much of that rebound occurred while the ice was thinning; after the ice finally cleared the High Coast around 9,600 years ago, the ground rose another 286 meters—lifting the ancient beach at Skuleberget—and still has roughly 100 meters left to recover.</p>
+
+    <p>Because Scandinavia's cold asthenosphere has enormous viscosity, Umeå is still rising at about 10 millimeters per year, outrunning global ocean rise (~3 mm/yr) and pulling coastlines seaward—the exact motion that stranded Gammelstad's harbor by 1649 and raised Celsius's 1731 mark on Lövgrund Island out of the sea. Meanwhile, Chesapeake Bay sat on the Laurentide Ice Sheet's outer forebulge; as mantle rock slowly drains back northward beneath Canada, the Mid-Atlantic crust sinks by roughly 1.3 to 1.8 millimeters per year, adding directly to global ocean rise.</p>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="part" id="part3">
+    <h2>Part 3 — Three Applied Cases <span class="part-time">22 min</span></h2>
+
+    <!-- CASE 1 -->
+    <div class="case-block">
+      <h3>Case 1 — The Stubborn Mountain Plateau (Diagnosis)</h3>
+
+      <p><strong>A hypothetical:</strong> Geologists survey a broad continental plateau—hundreds of kilometers wide—composed of continental crust (density 2,800 kg/m&sup3;) floating in isostatic equilibrium on asthenosphere mantle (density 3,300 kg/m&sup3;). A preserved volcanic cap on a nearby protected ridge reveals that the plateau stood 3,000 meters above sea level 20 million years ago. Across the broad plateau top today, however, geologists find metamorphic rock layers that originally formed 1,650 meters below that ancient surface, meaning rivers and glaciers have stripped away everything above them and carried the sediment to the distant ocean.</p>
+
+      <div class="q-card" data-q="q3">
+        <div class="q-label">Case 1 · Question 1</div>
+        <p class="q-prompt">Because 20 million years is far longer than the mantle's viscous relaxation clock, the plateau has reached full isostatic equilibrium again. What is the plateau's current elevation above sea level, and what causal link prevented it from dropping by the full thickness of eroded rock?</p>
+        <textarea id="q3" placeholder="Identify the removed load, compute the rebound, and find the new elevation..."></textarea>
+        <div class="q-actions">
+          <button type="button" class="btn reveal-btn" data-target="r3" data-input="q3">Reveal Rubric</button>
+        </div>
+        <div class="nudge" id="n-q3">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+        <div class="rubric" id="r3">
+          <p><strong>Key steps:</strong> Exposing rock buried 1,650 m deep means a crustal slab of thickness H = 1,650 m (&rho; = 2,800 kg/m&sup3;) was removed. Unloading reduces downward weight, so denser mantle (&rho; = 3,300 kg/m&sup3;) flows inward and lifts the crust by &Delta;z = 1,650 &times; (2,800 / 3,300) = 1,400 m. Net elevation drop is 1,650 &minus; 1,400 = 250 m; new elevation = 3,000 &minus; 250 = 2,750 m.</p>
+          <p><strong>Answer:</strong> 2,750 meters above sea level. Stripping surface rock lightens the crustal raft, so denser mantle flows back in and lifts the mountain root upward by 1,400 meters, offsetting about 85% of the erosion.</p>
+          <p><strong>Tempting wrong answer:</strong> 1,350 meters (3,000 &minus; 1,650).</p>
+          <p><strong>Where it goes wrong:</strong> It treats the crust as bolted to a rigid floor instead of floating buoyantly on denser mantle rock.</p>
+        </div>
+      </div>
+
+      <div class="q-card" data-q="q4">
+        <div class="q-label">Case 1 · Question 2</div>
+        <p class="q-prompt">A junior field assistant remarks that once rivers strip away another 2,750 meters of rock, the plateau will finally be worn flat to sea level. Diagnose why that reasoning fails, and calculate the total thickness of rock that must be eroded from the original 3,000-meter plateau to bring its surface down to sea level.</p>
+        <textarea id="q4" placeholder="Diagnose the error and calculate the total rock thickness required..."></textarea>
+        <div class="q-actions">
+          <button type="button" class="btn reveal-btn" data-target="r4" data-input="q4">Reveal Rubric</button>
+        </div>
+        <div class="nudge" id="n-q4">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+        <div class="rubric" id="r4">
+          <p><strong>Key steps:</strong> Each unit of eroded crust causes buoyant rebound of 2,800 / 3,300 (&approx;84.8%), so surface elevation drops by only (3,300 &minus; 2,800) / 3,300 = 500 / 3,300 (&approx;15.15%) of the eroded thickness. To eliminate 3,000 m of height requires eroding H = 3,000 &times; (3,300 / 500) = 3,000 &times; 6.6 = 19,800 m (19.8 km) in total—removing both the mountain and its deep crustal root.</p>
+          <p><strong>Answer:</strong> Eroding another 2,750 m lowers the plateau by only about 417 m because the remaining crustal root keeps rebounding upward. Flattening the original 3,000 m plateau to sea level requires eroding 19,800 meters (19.8 km) of rock in total (18,150 m more beyond the 1,650 m already lost).</p>
+          <p><strong>Tempting wrong answer:</strong> 4,400 meters total (1,650 already eroded + 2,750 remaining height).</p>
+          <p><strong>Where it goes wrong:</strong> It counts rebound only once rather than realizing that every additional layer stripped away triggers fresh buoyant uplift until the entire deep crustal root is gone.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 2 -->
+    <div class="case-block">
+      <h3>Case 2 — The "Untouched Ground" Port Gamble (Why a Better-Looking Choice Fails)</h3>
+
+      <p><strong>A hypothetical:</strong> A maritime authority is siting a 100-year deep-water container terminal along a coastline reshaped by an ice sheet that vanished 10,000 years ago. Two sites compete. <strong>Town North</strong> sits near the former ice center; its bedrock rises at 8 millimeters per year, forcing periodic harbor dredging even as global oceans rise at 3 millimeters per year. <strong>Town South</strong> sits 250 kilometers outside the ice sheet's farthest documented edge. Planners reject Town North's dredging costs and choose Town South, arguing that because glaciers never covered it, its bedrock must be untouched and vertically stable—so they design seawalls solely for a projected 30 centimeters of global ocean rise over the next century.</p>
+
+      <div class="q-card" data-q="q5">
+        <div class="q-label">Case 2 · Question 1</div>
+        <p class="q-prompt">Explain why the planners' assumption that "no past ice cover means stable ground" fails at Town South, and trace the physical consequence for seawalls engineered for 30 centimeters of water rise.</p>
+        <textarea id="q5" placeholder="Trace the mantle mechanism at Town South and its effect on the seawalls..."></textarea>
+        <div class="q-actions">
+          <button type="button" class="btn reveal-btn" data-target="r5" data-input="q5">Reveal Rubric</button>
+        </div>
+        <div class="nudge" id="n-q5">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+        <div class="rubric" id="r5">
+          <p><strong>Key steps:</strong> Sitting 250 km beyond the ice edge places Town South on the ancient peripheral forebulge, where mantle rock squeezed sideways from under the ice sheet originally lifted the crust. Now that the ice has melted, that displaced mantle is slowly draining back northward toward Town North, causing Town South to subside. Because relative sea-level rise equals global ocean rise plus local sinking, water climbs faster than 30 cm.</p>
+          <p><strong>Answer:</strong> Town South is not stable—it is actively sinking from forebulge collapse. Even a modest subsidence rate of 1.5 to 2 mm/yr adds 15 to 20 cm over a century, pushing relative sea-level rise to 45–50 cm and overtopping or prematurely outdating seawalls built only for 30 cm.</p>
+          <p><strong>Tempting wrong answer:</strong> Town South is stable because ice never pressed it down, so 30 cm seawalls are sufficient unless global warming accelerates.</p>
+          <p><strong>Where it goes wrong:</strong> It treats isostatic deformation as strictly vertical directly under the load, omitting Link 2 (lateral mantle flow creating an outer forebulge that later collapses).</p>
+        </div>
+      </div>
+
+      <div class="q-card" data-q="q6">
+        <div class="q-label">Case 2 · Question 2</div>
+        <p class="q-prompt">Back at Town North, a local engineer makes two claims: first, that because the ice melted 10,000 years ago, the ground's 8 mm/yr uplift will likely halt within the next 50 years; second, that as long as the bedrock keeps rising, Town North can never need flood walls. Evaluate both claims using the mechanism.</p>
+        <textarea id="q6" placeholder="Evaluate both claims using viscous timescales and relative sea level..."></textarea>
+        <div class="q-actions">
+          <button type="button" class="btn reveal-btn" data-target="r6" data-input="q6">Reveal Rubric</button>
+        </div>
+        <div class="nudge" id="n-q6">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+        <div class="rubric" id="r6">
+          <p><strong>Key steps:</strong> First, cold continental mantle has huge viscosity, so rebound decays smoothly over thousands of years—over a 50-year human span, the uplift rate barely changes. Second, shoreline flooding depends on relative sea level (global ocean rise minus land uplift), not land motion alone. If global ocean rise accelerates past 8 mm/yr, ocean rise overtakes uplift.</p>
+          <p><strong>Answer:</strong> Both claims fail. Uplift will not stop in 50 years because viscous mantle return operates on a multi-millennium clock. Yet rising land does not guarantee permanent flood immunity: whenever global ocean rise exceeds Town North's 8 mm/yr uplift rate, relative sea level turns upward and flood walls become necessary even while the crust still rises.</p>
+          <p><strong>Tempting wrong answer:</strong> Uplift will slow down soon, and as long as ground rises at all, sea level must fall.</p>
+          <p><strong>Where it goes wrong:</strong> It compresses a multi-thousand-year viscous decay into decades and confuses absolute land motion with relative sea level.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 3 -->
+    <div class="case-block">
+      <h3>Case 3 — Triage on the Virginia Coast (Ruling Out Competing Explanations)</h3>
+
+      <p>Along the lower Chesapeake Bay and Virginia coastal plain, relative sea level is rising sharply—reaching about 4.7 millimeters per year at Norfolk between 1983 and 2013, well above the global ocean average. Three competing explanations are proposed by local stakeholders:</p>
+
+      <ul class="obs">
+        <li><strong>Explanation A (Ocean-Only):</strong> The solid land is motionless; the high local rate comes entirely from global ocean rise plus regional Atlantic currents piling extra water against the Virginia shore.</li>
+        <li><strong>Explanation B (Pure Glacial Forebulge Collapse):</strong> All of Virginia's local ground sinking is caused solely by deep mantle flow collapsing the Laurentide Ice Sheet's ancient forebulge.</li>
+        <li><strong>Explanation C (Forebulge Collapse + Local Aquifer Compaction):</strong> Broad forebulge collapse supplies a steady regional sinking baseline (~1.3 to 1.8 mm/yr), while heavy groundwater pumping from loose coastal-plain sediments compacts shallow aquifers locally, adding 2 to 3+ mm/yr in pumping hotspots.</li>
+      </ul>
+
+      <p>You are handed four real geophysical observations collected across the region (USGS and regional GPS/tide-gauge records):</p>
+
+      <ul class="obs">
+        <li><strong>Observation 1:</strong> Permanent GPS stations mounted on ground monuments measure downward land movement independent of ocean tides: about 1.5 mm/yr across rural eastern-shore sites, jumping to 3.8 mm/yr near West Point and 4.8 mm/yr near Franklin, Virginia—towns only 50 to 100 kilometers apart.</li>
+        <li><strong>Observation 2:</strong> Across the broader U.S. East Coast, GPS shows a smooth continental tilt: land rises north of New York and sinks broadly at roughly 1 to 2 mm/yr across Maryland and Virginia even far from major pumping wells.</li>
+        <li><strong>Observation 3:</strong> Borehole extensometers—steel pipes anchored into deep bedrock to measure whether the shallow sediment layers above are squeezing thinner—record several millimeters per year of shallow sediment compaction near Franklin and Suffolk, tracking decades of industrial groundwater withdrawal.</li>
+        <li><strong>Observation 4:</strong> Virginia tide gauges show relative sea-level rise accelerated noticeably over recent decades, climbing from roughly 2.5 mm/yr (1953–1983) to roughly 4.7 mm/yr (1983–2013).</li>
+      </ul>
+
+      <div class="q-card" data-q="q7">
+        <div class="q-label">Case 3 · Question 1</div>
+        <p class="q-prompt">Commit to one explanation and rule out the other two. For each explanation you reject, cite the specific observation(s) that contradict its physical mechanism.</p>
+        <textarea id="q7" placeholder="State which explanation holds and show how specific observations eliminate the other two..."></textarea>
+        <div class="q-actions">
+          <button type="button" class="btn reveal-btn" data-target="r7" data-input="q7">Reveal Rubric</button>
+        </div>
+        <div class="nudge" id="n-q7">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+        <div class="rubric" id="r7">
+          <p><strong>Key steps:</strong> Rule out A using Observation 1 and 2: GPS measures solid ground sinking directly, independent of ocean height or currents. Rule out B using Observation 1 (sharp 1.5 to 4.8 mm/yr jump over 50–100 km—deep mantle flow bends the rigid lithosphere smoothly over hundreds of kilometers, not in tight local pockets), Observation 3 (extensometers prove shallow sediments are compacting above deep bedrock), and Observation 4 (viscous GIA slows over millennia and cannot abruptly accelerate over 30 years). Observation 2 confirms regional GIA forebulge collapse (~1–2 mm/yr) still operates beneath the local pumping hotspots, leaving Explanation C.</p>
+          <p><strong>Answer:</strong> Explanation C (Forebulge Collapse + Local Aquifer Compaction). Observation 1 eliminates A; Observations 1, 3, and 4 eliminate pure B; Observation 2 confirms the regional forebulge baseline.</p>
+          <p><strong>Tempting wrong answer:</strong> Explanation B, attributing all Virginia subsidence to the Ice Age forebulge because the region lies south of the Laurentide ice margin.</p>
+          <p><strong>Where it goes wrong:</strong> It ignores spatial wavelength and depth—deep asthenosphere flow cannot create a sharp 3 mm/yr spike between towns 50 km apart or squeeze shallow sediments above bedrock.</p>
+        </div>
+      </div>
+
+      <div class="q-card" data-q="q8">
+        <div class="q-label">Case 3 · Question 2</div>
+        <p class="q-prompt">Suppose regional authorities halt all coastal groundwater pumping tomorrow. Based on your triage, what happens to land subsidence around Chesapeake Bay over the next century—does sinking stop completely, stay unchanged, or drop to a persistent non-zero rate? Explain why.</p>
+        <textarea id="q8" placeholder="Predict the post-pumping subsidence behavior and tie it to the two mechanisms..."></textarea>
+        <div class="q-actions">
+          <button type="button" class="btn reveal-btn" data-target="r8" data-input="q8">Reveal Rubric</button>
+        </div>
+        <div class="nudge" id="n-q8">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+        <div class="rubric" id="r8">
+          <p><strong>Key steps:</strong> Halting groundwater extraction removes the drop in pore water pressure that compacts shallow sediments, slowing or stopping the local 2–3+ mm/yr pumping hotspots. However, surface water policy has no effect on deep asthenosphere rock draining back northward beneath Canada. That viscous forebulge collapse operates on a multi-thousand-year clock.</p>
+          <p><strong>Answer:</strong> Sinking drops to a persistent non-zero baseline of roughly 1.3 to 1.8 mm/yr (about 13 to 18 cm per century). Stopping pumping eliminates the local compaction spike, but glacial forebulge collapse continues for millennia.</p>
+          <p><strong>Tempting wrong answer:</strong> Stopping groundwater pumping stops the sinking completely (or alternatively, has no noticeable effect).</p>
+          <p><strong>Where it goes wrong:</strong> It treats a compound two-mechanism problem as driven by a single lever, overlooking that deep mantle relaxation cannot be switched off on human timescales.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPLAIN IT BACK -->
+    <div class="case-block">
+      <h3>Explain It Back <span class="part-time">2 min</span></h3>
+      <div class="q-card" data-q="q9">
+        <div class="q-label">Final Synthesis</div>
+        <p class="q-prompt">In 2–3 plain sentences, explain why Earth's crust still rises in some regions and sinks in others ten thousand years after the last Ice Age ended. Then propose one analogy from a different field (do not use a raft on honey or a mattress) and state specifically where your analogy breaks down.</p>
+        <textarea id="q9" placeholder="Write your 2–3 sentence explanation, your original analogy, and where it breaks..."></textarea>
+        <div class="q-actions">
+          <button type="button" class="btn reveal-btn" data-target="r9" data-input="q9">Reveal Rubric</button>
+        </div>
+        <div class="nudge" id="n-q9">Write a brief attempt first—even two lines sharpen what you catch. Click Reveal Rubric again to open it anyway.</div>
+        <div class="rubric" id="r9">
+          <p><strong>Key steps:</strong> Include all three causal links cleanly: buoyant crust floating on denser mantle, lateral mantle displacement forming a peripheral forebulge under ice, and immense mantle viscosity delaying both central rebound and forebulge collapse for millennia after melt.</p>
+          <p><strong>Answer (model):</strong> Earth's rigid outer shell floats buoyantly on denser, slowly creeping mantle rock. Thick Ice Age glaciers pushed the crust down and squeezed mantle rock sideways into a raised outer ring; because the mantle is extraordinarily viscous, it takes tens of thousands of years to ooze back after the ice melts—so former ice centers still rise while their outer rings sink. <em>Analogy:</em> Pressing a heavy weight onto a thin plastic sheet resting over cold refrigerated butter pushes a ridge up around the edge, and after lifting the weight the dent relaxes slowly. <em>Where it breaks:</em> Cold butter does not rebound upward by buoyant density contrast once unloaded unless something pulls or pushes it back, whereas Earth's denser mantle actively drives buoyant uplift under lighter crust.</p>
+          <p><strong>Tempting wrong answer:</strong> Saying the crust simply "bounces back like a spring" after ice melts, without mentioning mantle flow or the forebulge.</p>
+          <p><strong>Where it goes wrong:</strong> A pure elastic spring snaps back instantly and cannot explain either the 10,000-year delay or why unglaciated neighboring coasts sink.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <button type="button" class="btn" id="btnCopy">Copy for AI Grading</button>
+      <button type="button" class="btn secondary" id="btnDownload">Download Answers (.md)</button>
+      <button type="button" class="btn danger" id="btnClear">Clear Saved Answers</button>
+    </div>
+    <div id="actionStatus" role="status" aria-live="polite"></div>
+
+    <div class="sources">
+      <strong>Sources to Check</strong>
+      <ul>
+        <li>Ekman, M. (2009). <em>The Changing Level of the Baltic Sea during 300 Years: A Clue to Understanding the Earth</em>. Summer Institute for Historical Geophysics, Åland Islands.</li>
+        <li>Poutanen, M., &amp; Steffen, H. (2014). "Land uplift at Kvarken Archipelago / High Coast UNESCO World Heritage area." <em>Geophysica</em>, 50(2), 49–64.</li>
+        <li>DeJong, B. D., Bierman, P. R., Newell, W. L., et al. (2015). "Pleistocene relative sea levels in the Chesapeake Bay region and their implications for the next century." <em>GSA Today</em>, 25(8), 4–10.</li>
+        <li>Eggleston, J., &amp; Pope, J. (2013). <em>Land Subsidence and Relative Sea-Level Rise in the Southern Chesapeake Bay Region</em>. U.S. Geological Survey Circular 1392.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  var DAY_PREFIX = "polymath_day2_";
+  var TOTAL_SECONDS = 40 * 60;
+  var remaining = TOTAL_SECONDS;
+  var timerId = null;
+
+  var timerDisplay = document.getElementById("timerDisplay");
+  var btnStart = document.getElementById("btnStart");
+  var btnPause = document.getElementById("btnPause");
+  var btnReset = document.getElementById("btnReset");
+  var statusEl = document.getElementById("actionStatus");
+
+  function fmtTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function renderTimer() {
+    if (remaining <= 0) {
+      timerDisplay.textContent = "00:00 Done";
+      timerDisplay.classList.add("ended");
+    } else {
+      timerDisplay.textContent = fmtTime(remaining);
+      timerDisplay.classList.remove("ended");
+    }
+  }
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+  btnStart.addEventListener("click", function() {
+    if (timerId !== null || remaining <= 0) return;
+    timerId = setInterval(function() {
+      remaining -= 1;
+      if (remaining <= 0) {
+        remaining = 0;
+        stopTimer();
+      }
+      renderTimer();
+    }, 1000);
+  });
+  btnPause.addEventListener("click", stopTimer);
+  btnReset.addEventListener("click", function() {
+    stopTimer();
+    remaining = TOTAL_SECONDS;
+    renderTimer();
+  });
+  renderTimer();
+
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem(key); return true; } catch (e) { return false; }
+  }
+
+  var textareas = Array.prototype.slice.call(document.querySelectorAll("textarea"));
+  textareas.forEach(function(ta) {
+    var saved = safeGet(DAY_PREFIX + ta.id);
+    if (saved !== null) ta.value = saved;
+    ta.addEventListener("input", function() {
+      safeSet(DAY_PREFIX + ta.id, ta.value);
+    });
+  });
+
+  var nudged = {};
+  var revealBtns = Array.prototype.slice.call(document.querySelectorAll(".reveal-btn"));
+  revealBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var targetId = btn.getAttribute("data-target");
+      var inputId = btn.getAttribute("data-input");
+      var rubric = document.getElementById(targetId);
+      var input = document.getElementById(inputId);
+      var nudge = document.getElementById("n-" + inputId);
+      if (!rubric || !input) return;
+
+      var isVisible = rubric.style.display === "block";
+      if (isVisible) {
+        rubric.style.display = "none";
+        btn.textContent = "Reveal Rubric";
+        return;
+      }
+      if (input.value.trim() === "" && !nudged[inputId]) {
+        nudged[inputId] = true;
+        if (nudge) nudge.style.display = "block";
+        return;
+      }
+      if (nudge) nudge.style.display = "none";
+      rubric.style.display = "block";
+      btn.textContent = "Hide Rubric";
+    });
+  });
+
+  function buildExportText() {
+    var lines = [
+      "Grade my reasoning, not only my answers. Say where my causal logic was sharp, where it skipped a link, and where it leaned on a surface intuition. Then ask me one stress-test question on my weakest link.",
+      "",
+      "Topic: Day 2 — Isostasy & Rebounding Land (Earth & Planetary Science)",
+      ""
+    ];
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".q-card"));
+    cards.forEach(function(card) {
+      var label = card.querySelector(".q-label");
+      var prompt = card.querySelector(".q-prompt") || card.querySelector("p");
+      var ta = card.querySelector("textarea");
+      var rubric = card.querySelector(".rubric");
+      lines.push("## " + (label ? label.textContent.trim() : "Question"));
+      lines.push("Question: " + (prompt ? prompt.textContent.trim() : ""));
+      lines.push("My Answer: " + (ta && ta.value.trim() ? ta.value.trim() : "(no answer written)"));
+      if (rubric) {
+        lines.push("Rubric: " + rubric.textContent.replace(/\s+/g, " ").trim());
+      }
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  document.getElementById("btnCopy").addEventListener("click", function() {
+    var text = buildExportText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        statusEl.textContent = "Copied answers and rubrics to clipboard for AI grading.";
+      }, function() {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    var helper = document.createElement("textarea");
+    helper.value = text;
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(helper);
+    statusEl.textContent = ok
+      ? "Copied answers and rubrics to clipboard for AI grading."
+      : "Copy failed in this browser. Use Download Answers (.md) instead.";
+  }
+
+  document.getElementById("btnDownload").addEventListener("click", function() {
+    try {
+      var blob = new Blob([buildExportText()], { type: "text/markdown;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "day-2-isostasy-answers.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      statusEl.textContent = "Downloaded day-2-isostasy-answers.md.";
+    } catch (e) {
+      statusEl.textContent = "Download failed in this browser.";
+    }
+  });
+
+  document.getElementById("btnClear").addEventListener("click", function() {
+    if (!window.confirm("Clear all saved answers and hide all rubrics for Day 2?")) return;
+    var allCleared = true;
+    textareas.forEach(function(ta) {
+      ta.value = "";
+      if (!safeRemove(DAY_PREFIX + ta.id)) allCleared = false;
+    });
+    revealBtns.forEach(function(btn) {
+      var targetId = btn.getAttribute("data-target");
+      var inputId = btn.getAttribute("data-input");
+      var rubric = document.getElementById(targetId);
+      var nudge = document.getElementById("n-" + inputId);
+      if (rubric) rubric.style.display = "none";
+      if (nudge) nudge.style.display = "none";
+      btn.textContent = "Reveal Rubric";
+    });
+    nudged = {};
+    statusEl.textContent = allCleared
+      ? "Cleared all saved answers, hid rubrics, and reset nudges."
+      : "Cleared on-screen answers and hid rubrics, but browser storage could not be cleared.";
+  });
+})();
+</script>
+</body>
+</html>

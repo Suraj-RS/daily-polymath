@@ -7,6 +7,14 @@
       "topic": "Stress Concentration, Metal Fatigue & Why Cracks Grow",
       "teaser": "Why did the world's first jet airliners break apart in mid-air after passing every strength test?",
       "file": "packets/day-001.html"
+    },
+    {
+      "day": 2,
+      "date": "2026-12-21",
+      "domain": "Earth & Planetary Science",
+      "topic": "Isostasy & Rebounding Land",
+      "teaser": "Global oceans are rising, yet medieval harbors in northern Sweden now sit dry and miles inland while Virginia's coast sinks faster than the sea climbs.",
+      "file": "packets/day-002.html"
     }
   ]
 }
