@@ -8,20 +8,20 @@ on:
       domain:
         description: "Force a domain (id or part of its name, e.g. law, music). Blank = normal rotation."
         required: false
-        default: ""
+        default: "materials"
       topic:
         description: "Force a topic (use with domain). Blank = the research call chooses."
         required: false
-        default: ""
+        default: "Stress concentration and metal fatigue"
       model:
         description: "Writing model ID(s), comma-separated. Blank = the GEMINI_MODEL variable or auto."
         required: false
-        default: ""
+        default: "gemini-4-neon"
       thinking_level:
         description: "Thinking level for both calls"
         type: choice
         options: [default, LOW, MEDIUM, HIGH, XHIGH]
-        default: default
+        default: HIGH
       research_model:
         description: "Research model ID(s). Blank = writing model, then a Flash model."
         required: false
