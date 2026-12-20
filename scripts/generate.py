@@ -188,7 +188,7 @@ def build_request(day, date, domain, tracker, recall, brief=None):
         "",
         "Length: the whole packet must be 3,000-4,000 visible words; anything over 4,300 is rejected automatically. "
         "Your drafts consistently come out about 50% longer than you intend (aiming at 3,500 gave 5,200-5,900), "
-        "so aim for about 2,600 words of your own estimate. Be brief in rubrics and captions.",
+        "so aim for about 2,400 words of your own estimate. Be brief in rubrics and captions.",
         "",
         "Output format (follow exactly):",
         "1. The complete HTML document, starting with <!DOCTYPE html> and ending with </html>. No markdown fences and no text before it.",
@@ -362,18 +362,30 @@ def review_step(client, model, html_doc, run_dir, search, name="review"):
     """Score the packet with REVIEWER-PROMPT.md. Never fails the run; returns a dict for the report."""
     from google.genai import types
 
-    print(f"Review: model {model}...")
     contents = [types.Content(role="user", parts=[types.Part(text=(
         "Review this packet. Its complete HTML follows.\n\n" + html_doc))])]
-    for tries in (1, 2):
-        try:
-            text, finish, info = call_model(client, model, load_system_prompt(REVIEWER_FILE), contents,
-                                            search=search, max_tokens=32768, label="review")
+    # Try the review model, then the backup. A refusal (403) moves straight to the backup;
+    # other failures (such as a timeout) get one more try on the same model first.
+    models = [m for m in [model, os.environ.get("REVIEW_BACKUP", "gemini-3.1-pro-preview").strip()] if m]
+    text = None
+    errors = []
+    for m in dict.fromkeys(models):
+        print(f"Review: model {m}...")
+        for tries in (1, 2):
+            try:
+                text, finish, info = call_model(client, m, load_system_prompt(REVIEWER_FILE), contents,
+                                                search=search, max_tokens=32768, label="review")
+                break
+            except Exception as exc:
+                print(f"  Review call failed ({m}, try {tries}): {exc}")
+                errors.append(f"{m}: {str(exc)[:200]}")
+                if "PERMISSION_DENIED" in str(exc) or "403" in str(exc):
+                    break
+        if text is not None:
+            model = m
             break
-        except Exception as exc:
-            print(f"  Review call failed (try {tries}): {exc}")
-            if tries == 2:
-                return {"model": model, "error": str(exc)[:500]}
+    if text is None:
+        return {"model": model, "error": " | ".join(errors)[:500]}
     (run_dir / f"{name}.md").write_text(text, encoding="utf-8")
     scores = None
     if "===SCORES===" in text:
