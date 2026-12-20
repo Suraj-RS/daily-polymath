@@ -17,6 +17,11 @@ on:
         description: "Writing model ID(s), comma-separated. Blank = the GEMINI_MODEL variable or auto."
         required: false
         default: ""
+      thinking_level:
+        description: "Thinking level for both calls"
+        type: choice
+        options: [default, LOW, MEDIUM, HIGH, XHIGH]
+        default: default
       research_model:
         description: "Research model ID(s). Blank = writing model, then a Flash model."
         required: false
@@ -52,6 +57,7 @@ jobs:
           RESEARCH_MODEL: ${{ inputs.research_model }}
           DOMAIN: ${{ inputs.domain }}
           TOPIC: ${{ inputs.topic }}
+          THINKING_LEVEL: ${{ inputs.thinking_level }}
           USE_SEARCH: ${{ inputs.use_search }}
           TIMEZONE: ${{ vars.TIMEZONE }}
         run: python scripts/generate.py

@@ -19,6 +19,7 @@ Environment:
   MAX_ATTEMPTS   Optional. Generation attempts before giving up. Default 2.
   USE_SEARCH     Optional. "false" skips the research call (no Google Search). Default on.
   RESEARCH_MODEL Optional. Model ID(s) for the research call. Default: the writing model, then a Flash model.
+  THINKING_LEVEL Optional. LOW, MEDIUM, HIGH, or XHIGH for both calls. Default: the model's own default.
   TOPIC          Optional. Force a topic for testing (use with DOMAIN).
   DOMAIN         Optional. Force a domain for testing (its id or part of its name, e.g. "law").
 
@@ -230,6 +231,8 @@ def call_model(client, model, system_prompt, contents, search=False, max_tokens=
         system_instruction=system_prompt,
         max_output_tokens=int(os.environ.get("MAX_OUTPUT_TOKENS", max_tokens)),
         tools=[types.Tool(google_search=types.GoogleSearch())] if search else None,
+        thinking_config=(types.ThinkingConfig(thinking_level=os.environ["THINKING_LEVEL"].strip().upper())
+                         if os.environ.get("THINKING_LEVEL", "").strip().lower() not in ("", "default") else None),
         http_options=types.HttpOptions(timeout=15 * 60 * 1000),
     )
     response = client.models.generate_content(model=model, contents=contents, config=config)
