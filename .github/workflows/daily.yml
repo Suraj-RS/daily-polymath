@@ -26,7 +26,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,11 +45,15 @@ jobs:
           # Optional fallback if the API key is rejected: a service-account JSON key.
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GCP_PROJECT: ${{ vars.GCP_PROJECT }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          # Neon first; gemini-3.1-pro-preview as backup if Neon is refused (Google's intermittent 403).
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-neon,gemini-3.1-pro-preview' }}
+          THINKING_LEVEL: HIGH
+          # Score each packet on the five dimensions; revise once if any score is below 8.
+          REVIEW: "true"
           TIMEZONE: ${{ vars.TIMEZONE || 'Asia/Kolkata' }}
           FORCE: ${{ inputs.force }}
           RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
-        run: python scripts/generate.py --publish
+        run: python -u scripts/generate.py --publish
 
       - name: Save model outputs for debugging
         if: always()

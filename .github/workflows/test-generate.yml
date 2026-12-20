@@ -49,7 +49,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,7 +76,7 @@ jobs:
           RESEARCH: ${{ inputs.research }}
           REVIEW: ${{ inputs.review }}
           TIMEZONE: ${{ vars.TIMEZONE || 'Asia/Kolkata' }}
-        run: python scripts/generate.py
+        run: python -u scripts/generate.py
 
       - name: Save the packet, brief, search log, and report
         if: always()

@@ -186,6 +186,9 @@ def build_request(day, date, domain, tracker, recall, brief=None):
         lines.append("No spaced recall is due today. Omit Part 4.")
     lines += [
         "",
+        "Length: the whole packet must be 3,000-4,000 visible words. Your drafts usually come out at 5,000+ words, "
+        "and anything over 4,300 is rejected automatically. Aim for about 3,500, count, and cut before you output.",
+        "",
         "Output format (follow exactly):",
         "1. The complete HTML document, starting with <!DOCTYPE html> and ending with </html>. No markdown fences and no text before it.",
         f"2. A new line containing only {MARKER}",
@@ -247,12 +250,22 @@ def call_model(client, model, system_prompt, contents, search=False, max_tokens=
     import time
     for wait in GATE_WAITS + [None]:
         try:
-            return _call_model_once(client, model, system_prompt, contents, search, max_tokens, label)
+            started = time.time()
+            result = _call_model_once(client, model, system_prompt, contents, search, max_tokens, label)
+            print(f"  ({label} call took {(time.time() - started) / 60:.1f} min)")
+            return result
         except Exception as exc:
             if wait is None or BILLING_GATE not in str(exc):
                 raise
             print(f"  Google refused the call (403 billing gate, a known intermittent issue); retrying in {wait}s...")
             time.sleep(wait)
+
+
+def thinking_for(label):
+    """Writing and revision use THINKING_LEVEL; the review uses REVIEW_THINKING (default MEDIUM: faster, cheaper)."""
+    if label == "review":
+        return os.environ.get("REVIEW_THINKING", "MEDIUM").strip().lower()
+    return os.environ.get("THINKING_LEVEL", "").strip().lower()
 
 
 def _call_model_once(client, model, system_prompt, contents, search, max_tokens, label):
@@ -263,9 +276,9 @@ def _call_model_once(client, model, system_prompt, contents, search, max_tokens,
         system_instruction=system_prompt,
         max_output_tokens=int(os.environ.get("MAX_OUTPUT_TOKENS", max_tokens)),
         tools=[types.Tool(google_search=types.GoogleSearch())] if search else None,
-        thinking_config=(types.ThinkingConfig(thinking_level=os.environ["THINKING_LEVEL"].strip().upper())
-                         if os.environ.get("THINKING_LEVEL", "").strip().lower() not in ("", "default") else None),
-        http_options=types.HttpOptions(timeout=15 * 60 * 1000),
+        thinking_config=(types.ThinkingConfig(thinking_level=level.upper())
+                         if (level := thinking_for(label)) not in ("", "default") else None),
+        http_options=types.HttpOptions(timeout=25 * 60 * 1000),
     )
     # Stream the response: long HIGH-thinking calls sit silent for minutes, and an idle
     # non-streamed connection can be cut ("Server disconnected without sending a response").
@@ -351,12 +364,15 @@ def review_step(client, model, html_doc, run_dir, search, name="review"):
     print(f"Review: model {model}...")
     contents = [types.Content(role="user", parts=[types.Part(text=(
         "Review this packet. Its complete HTML follows.\n\n" + html_doc))])]
-    try:
-        text, finish, info = call_model(client, model, load_system_prompt(REVIEWER_FILE), contents,
-                                        search=search, max_tokens=32768, label="review")
-    except Exception as exc:
-        print(f"  Review call failed: {exc}")
-        return {"model": model, "error": str(exc)[:500]}
+    for tries in (1, 2):
+        try:
+            text, finish, info = call_model(client, model, load_system_prompt(REVIEWER_FILE), contents,
+                                            search=search, max_tokens=32768, label="review")
+            break
+        except Exception as exc:
+            print(f"  Review call failed (try {tries}): {exc}")
+            if tries == 2:
+                return {"model": model, "error": str(exc)[:500]}
     (run_dir / f"{name}.md").write_text(text, encoding="utf-8")
     scores = None
     if "===SCORES===" in text:
