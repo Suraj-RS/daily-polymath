@@ -54,6 +54,11 @@ PACKETS = SITE / "packets"
 MANIFEST = SITE / "manifest.json"
 OUT = ROOT / "out"
 RESEARCH_DIR = ROOT / "research"
+BUDGET_FILE = ROOT / "costs" / "budget.json"
+LEDGER_FILE = ROOT / "costs" / "ledger.csv"
+LEDGER_FIELDS = ["time_utc", "run", "kind", "call", "model", "input_tokens", "output_tokens", "searches",
+                 "usd", "inr", "note"]
+CALL_LOG = []  # every successful model call in this run, for the cost ledger
 MARKER = "===TRACKER==="
 RESEARCH_FALLBACK = ["gemini-3-flash-preview"]
 
@@ -228,7 +233,7 @@ def candidate_models(client):
     return DEFAULT_MODELS
 
 
-def call_model(client, model, system_prompt, contents, search=False, max_tokens=65536):
+def call_model(client, model, system_prompt, contents, search=False, max_tokens=65536, label="writing"):
     """Returns (text, finish_reason, info). info holds the searches run, the sources found, and token use."""
     from google.genai import types
 
@@ -259,6 +264,7 @@ def call_model(client, model, system_prompt, contents, search=False, max_tokens=
         info["usage"] = {k: getattr(usage, k, None) for k in
                          ("prompt_token_count", "candidates_token_count", "thoughts_token_count",
                           "tool_use_prompt_token_count", "total_token_count")}
+    CALL_LOG.append({"call": label, "model": model, "usage": info["usage"], "searches": len(info["queries"])})
     return text, finish, info
 
 
@@ -276,7 +282,8 @@ def research_step(client, writer_models, domain, tracker, run_dir):
         for attempt in (1, 2):
             print(f"Research: model {model}, attempt {attempt}...")
             try:
-                text, finish, info = call_model(client, model, RESEARCH_SYSTEM, contents, search=True, max_tokens=16384)
+                text, finish, info = call_model(client, model, RESEARCH_SYSTEM, contents, search=True, max_tokens=16384,
+                                                label="research")
             except Exception as exc:
                 print(f"  Research call failed: {exc}")
                 check_key_error(exc)
@@ -316,7 +323,7 @@ def review_step(client, model, html_doc, run_dir, search):
         "Review this packet. Its complete HTML follows.\n\n" + html_doc))])]
     try:
         text, finish, info = call_model(client, model, load_system_prompt(REVIEWER_FILE), contents,
-                                        search=search, max_tokens=32768)
+                                        search=search, max_tokens=32768, label="review")
     except Exception as exc:
         print(f"  Review call failed: {exc}")
         return {"model": model, "error": str(exc)[:500]}
@@ -524,6 +531,79 @@ def publish(day, date, domain, html_doc, meta, recall, tracker, model, brief=Non
 
 # ---------------------------------------------------------------- report
 
+# ---------------------------------------------------------------- budget
+
+def load_budget():
+    return load_json(BUDGET_FILE, None)
+
+
+def call_cost(entry, budget):
+    prices = budget["prices_usd_per_million_tokens"]
+    price = prices.get(entry["model"], prices["default"])
+    u = entry.get("usage") or {}
+    inp = (u.get("prompt_token_count") or 0) + (u.get("tool_use_prompt_token_count") or 0)
+    out = (u.get("candidates_token_count") or 0) + (u.get("thoughts_token_count") or 0)
+    usd = inp / 1e6 * price["input"] + out / 1e6 * price["output"] + entry["searches"] * budget["search_usd_per_query"]
+    return inp, out, usd
+
+
+def ledger_rows():
+    import csv
+    if not LEDGER_FILE.exists():
+        return []
+    with open(LEDGER_FILE, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def spent_inr(budget):
+    rows = [r for r in ledger_rows() if budget["start_date"] <= r["time_utc"][:10] <= budget["end_date"]]
+    return sum(float(r["inr"] or 0) for r in rows)
+
+
+def record_costs(kind, budget):
+    """Append this run's calls to the ledger. Returns (run_inr, rows)."""
+    import csv
+    if not budget or not CALL_LOG:
+        return 0.0, []
+    run = os.environ.get("GITHUB_RUN_ID", "local")
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
+    rows = []
+    for e in CALL_LOG:
+        inp, out, usd = call_cost(e, budget)
+        rows.append({"time_utc": now, "run": run, "kind": kind, "call": e["call"], "model": e["model"],
+                     "input_tokens": inp, "output_tokens": out, "searches": e["searches"],
+                     "usd": f"{usd:.4f}", "inr": f"{usd * budget['usd_to_inr']:.2f}", "note": "estimate"})
+    new_file = not LEDGER_FILE.exists()
+    LEDGER_FILE.parent.mkdir(exist_ok=True)
+    with open(LEDGER_FILE, "a", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=LEDGER_FIELDS)
+        if new_file:
+            writer.writeheader()
+        writer.writerows(rows)
+    CALL_LOG.clear()
+    return sum(float(r["inr"]) for r in rows), rows
+
+
+def budget_lines(budget, run_inr, rows):
+    if not budget:
+        return []
+    total = spent_inr(budget)
+    left = budget["budget_inr"] - total
+    today = dt.datetime.now(dt.timezone.utc).date()
+    end = dt.date.fromisoformat(budget["end_date"])
+    days_left = max((end - today).days + 1, 1)
+    lines = ["## Cost (estimate)"]
+    for r in rows:
+        lines.append(f"- {r['call']} ({r['model']}): {r['input_tokens']} in, {r['output_tokens']} out, "
+                     f"{r['searches']} searches = ₹{float(r['inr']):.0f}")
+    lines += [f"- **This run: ₹{run_inr:.0f}**",
+              f"- **Spent so far: ₹{total:.0f} of ₹{budget['budget_inr']:,}** ({total / budget['budget_inr']:.0%}), "
+              f"₹{left:.0f} left for {days_left} day(s) (about ₹{left / days_left:.0f} a day). Budget ends {end}."]
+    if total >= budget["budget_inr"] * budget.get("warn_at_fraction", 0.8):
+        lines.append("- **Warning: 80% or more of the budget is used.**")
+    return lines + [""]
+
+
 def write_report(run_dir, ctx):
     lines = [f"# {'Published' if ctx.get('published') else 'Test run'}: Day {ctx['day']} ({ctx['date']})", ""]
     lines += [f"- **Domain:** {ctx['domain']}",
@@ -582,6 +662,10 @@ def write_report(run_dir, ctx):
             lines.append("The reviewer did not return a score block; see review.md.")
         lines.append("")
 
+    budget = load_budget()
+    run_inr, rows = record_costs("publish" if ctx.get("published") else "test", budget)
+    lines += budget_lines(budget, run_inr, rows)
+
     lines.append("## Token use")
     for label, usage in ctx.get("usage", []):
         lines.append(f"- {label}: " + ", ".join(f"{k.replace('_token_count', '')} {v}" for k, v in usage.items() if v))
@@ -599,6 +683,11 @@ def write_report(run_dir, ctx):
 # ---------------------------------------------------------------- main
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--publish", action="store_true",
                     help="Publish a passing packet to site/ and update tracker.json. Without it, output goes to out/ only.")
@@ -617,6 +706,13 @@ def main():
     now = dt.datetime.now(tz)
     date = now.date().isoformat()
     tracker = load_json(TRACKER_FILE, None)
+    budget = load_budget()
+    if budget and not args.check_only and not args.from_file:
+        total = spent_inr(budget)
+        print(f"Budget: ₹{total:.0f} of ₹{budget['budget_inr']:,} spent so far (estimate).")
+        if total >= budget["budget_inr"]:
+            sys.exit(f"Budget of ₹{budget['budget_inr']:,} is used up (estimate ₹{total:.0f}). No calls made. "
+                     "Raise budget_inr in costs/budget.json to continue.")
     manifest = load_json(MANIFEST, {"days": []})
     if args.publish and any(d["date"] == date for d in manifest["days"]) and os.environ.get("FORCE", "").lower() != "true":
         print(f"A packet for {date} already exists; nothing to do. Set FORCE=true to make another.")

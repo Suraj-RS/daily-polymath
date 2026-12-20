@@ -1,0 +1,13 @@
+{
+  "budget_inr": 8000,
+  "start_date": "2026-12-20",
+  "end_date": "2027-01-17",
+  "usd_to_inr": 96.5,
+  "notes": "Estimates, deliberately on the high side. Prices are from third-party catalogs (Dec 2026), not Google's page; thinking tokens are charged at the output rate; every search is charged even though the first 5,000 a month are reportedly free. GCP billing is the real number.",
+  "prices_usd_per_million_tokens": {
+    "gemini-4-neon": {"input": 3.0, "output": 15.0},
+    "default": {"input": 3.0, "output": 15.0}
+  },
+  "search_usd_per_query": 0.014,
+  "warn_at_fraction": 0.8
+}

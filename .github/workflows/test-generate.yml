@@ -40,7 +40,11 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write   # only to save the cost ledger
+
+concurrency:
+  group: generation
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -48,6 +52,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -80,3 +86,16 @@ jobs:
           path: out/
           if-no-files-found: ignore
           retention-days: 30
+
+      - name: Record the cost in the ledger
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f costs/ledger.csv ]; then git add costs/ledger.csv; fi
+          if git diff --cached --quiet; then
+            echo "No cost to record."
+          else
+            git commit -m "Cost ledger: test run ${{ github.run_id }}"
+            git pull --rebase -q origin main && git push
+          fi
