@@ -1,7 +1,11 @@
-name: List models (free)
+name: Check models (near-free)
 
 on:
   workflow_dispatch:
+    inputs:
+      models:
+        description: "Model IDs to try, comma-separated"
+        default: "gemini-4-neon,gemini-4-carbon,gemini-4-hydrogen,gemini-4-argon,gemini-3.1-pro-preview,gemini-3-pro-preview,gemini-3-flash-preview"
 
 permissions:
   contents: read
@@ -16,9 +20,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r scripts/requirements.txt
-      - name: List the Gemini models the key can see (no generation, no cost)
+      - name: Send each model a one-word request
         env:
           VERTEX_API: ${{ secrets.VERTEX_API }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+          PING_MODELS: ${{ inputs.models }}
         run: python scripts/generate.py --list-models | tee -a "$GITHUB_STEP_SUMMARY"

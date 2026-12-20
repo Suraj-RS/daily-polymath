@@ -798,10 +798,15 @@ def main():
     args = ap.parse_args()
 
     if args.list_models:
+        # API keys cannot list models, so send each candidate a tiny request instead (a fraction of a rupee).
         from google import genai
         client = make_client(genai)
-        names = sorted(m.name.split("/")[-1] for m in client.models.list())
-        print("\n".join(n for n in names if n.startswith("gemini")))
+        for name in [m.strip() for m in os.environ.get("PING_MODELS", "").split(",") if m.strip()]:
+            try:
+                r = client.models.generate_content(model=name, contents="Reply with the single word OK.")
+                print(f"| {name} | works ({(r.text or '').strip()[:20]}) |")
+            except Exception as exc:
+                print(f"| {name} | {str(exc)[:120]} |")
         return
     if args.check_only:
         html_doc = Path(args.check_only).read_text(encoding="utf-8")
