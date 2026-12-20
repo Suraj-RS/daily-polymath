@@ -25,7 +25,19 @@ The daily run time is in `.github/workflows/daily.yml` (`cron: "30 0 * * *"`, wh
 
 **Protect the key and the credits:** in the GCP console, restrict the API key to the Vertex AI API, and set a budget alert on the project. Never put the key in a file in the repository; it belongs only in the Secrets page.
 
-## 3. First run
+## 3. Test the AI first (nothing is published)
+
+GitHub → **Actions** → **Test generation (no publishing)** → **Run workflow**. You can force a domain (e.g. `law`, `music`), a writing model, a research model, or turn search off.
+
+Each run makes two Gemini calls:
+1. **Research:** a short request with Google Search on. It picks the topic and writes a fact brief with sources. If the model runs no searches, it is told to search and tries again, then a Flash model is tried.
+2. **Writing:** the full packet prompt plus that brief, followed by the automatic checks (one retry).
+
+The run page shows a report: the searches the model actually ran, the sources it found, the check results, and token use. The **test-output** artifact at the bottom of the run page has `packet.html` (open it in a browser), `research.md`, `search-log.json`, the raw responses, and `report.md`.
+
+The daily schedule is **paused** while you test. To turn it back on, uncomment the two `schedule` lines in `.github/workflows/daily.yml`.
+
+## 4. First published run
 
 GitHub → **Actions** → **Daily packet** → **Run workflow** (tick *force* if a packet for today already exists). It takes a few minutes. Then open `https://YOUR-USERNAME.github.io/YOUR-REPO/` on your phone.
 
@@ -34,7 +46,7 @@ If the run fails:
 - **Model not found**: set the `GEMINI_MODEL` variable to a model ID listed in your Vertex AI Model Garden.
 - **Checks failed twice**: the model output and the list of problems are saved as the run's `model-outputs` artifact. Nothing was published that day.
 
-## 4. Daily email from your Gmail
+## 5. Daily email from your Gmail
 
 1. Open [script.google.com](https://script.google.com) with your own account → **New project** → paste `email/daily-email.gs`.
 2. **Project Settings** → **Script properties**:

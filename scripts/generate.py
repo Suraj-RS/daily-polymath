@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Generate the next daily packet with Gemini on Vertex AI, check it, and publish it to site/.
+"""Generate the next daily packet with Gemini on Vertex AI, check it, and (with --publish) publish it.
+
+Two model calls:
+  1. Research: a short request with Google Search on. Produces a fact brief and logs the
+     searches the model actually ran and the sources it found.
+  2. Write: the full packet prompt plus the brief. Automatic checks; one retry on failure.
+
+Without --publish (the default) nothing in site/ or tracker.json changes. Everything goes to
+out/<run>/: research.md, search-log.json, packet.html, response.txt, report.md.
 
 Environment:
   VERTEX_API     Vertex AI API key (express mode). Required unless --from-file or GCP_SA_KEY is used.
@@ -9,7 +17,9 @@ Environment:
   TIMEZONE       Optional. IANA name such as "Asia/Kolkata". Defaults to UTC.
   FORCE          Optional. "true" generates a new day even if one exists for today.
   MAX_ATTEMPTS   Optional. Generation attempts before giving up. Default 2.
-  USE_SEARCH     Optional. "false" turns off Google Search grounding. Default on.
+  USE_SEARCH     Optional. "false" skips the research call (no Google Search). Default on.
+  RESEARCH_MODEL Optional. Model ID(s) for the research call. Default: the writing model, then a Flash model.
+  DOMAIN         Optional. Force a domain for testing (its id or part of its name, e.g. "law").
 
 Local testing without the API:
   python scripts/generate.py --from-file some-output.txt
@@ -36,7 +46,15 @@ SITE = ROOT / "site"
 PACKETS = SITE / "packets"
 MANIFEST = SITE / "manifest.json"
 OUT = ROOT / "out"
+RESEARCH_DIR = ROOT / "research"
 MARKER = "===TRACKER==="
+RESEARCH_FALLBACK = ["gemini-3-flash-preview"]
+
+RESEARCH_SYSTEM = """You are a careful research assistant preparing a fact brief for a teaching packet.
+You MUST use Google Search. Search before you write, and verify every date, number, name, and
+mechanism claim you include. Prefer primary sources, encyclopedias, textbooks, and peer-reviewed or
+official sources over blogs. Never state a fact you did not verify; put anything unverified in the
+"Could not verify" section instead."""
 
 MIN_WORDS = int(os.environ.get("MIN_WORDS", 2800))
 MAX_WORDS = int(os.environ.get("MAX_WORDS", 4300))
@@ -65,6 +83,12 @@ def load_system_prompt():
 
 
 def pick_domain(tracker, rng):
+    forced = os.environ.get("DOMAIN", "").strip().lower()
+    if forced:
+        for d in tracker["domains"]:
+            if forced == d["id"] or forced in d["name"].lower():
+                return d
+        sys.exit(f"DOMAIN '{forced}' does not match any domain id or name in tracker.json.")
     cooldown = tracker["config"].get("domain_cooldown_days", 10)
     recent = {s["domain_id"] for s in tracker["sessions"][-cooldown:]}
     candidates = [d for d in tracker["domains"] if d["id"] not in recent] or tracker["domains"]
@@ -82,8 +106,37 @@ def due_recall(tracker, day, limit=2):
     return due[:limit]
 
 
-def build_request(day, date, domain, tracker, recall):
-    covered = [f"- Day {s['day']}: {s['topic']} ({s['domain_name']})" for s in tracker["sessions"]]
+def covered_topics(tracker):
+    return [f"- Day {s['day']}: {s['topic']} ({s['domain_name']})" for s in tracker["sessions"]] or ["- none yet"]
+
+
+def build_research_request(domain, tracker):
+    return "\n".join([
+        f"Domain: {domain['name']}.",
+        "Possible angles (optional): " + "; ".join(domain.get("seed_angles", [])),
+        "Topics already covered (do not choose any of them):",
+        *covered_topics(tracker),
+        "",
+        "Choose ONE central mechanism in this domain that (a) produces a result a newcomer would predict wrongly, "
+        "(b) can be explained in no more than three causal links, and (c) rests on well-documented facts. "
+        "Then search to verify the facts a 40-minute teaching packet on it would need.",
+        "",
+        "Write the brief in Markdown with these sections:",
+        "## Topic — a short title.",
+        "## Core mechanism — the causal chain in at most three links, in plain words.",
+        "## Opening case — one real, checkable phenomenon where the naive expectation is wrong, with verified details "
+        "(dates, places, people, quantities).",
+        "## Verified facts — a numbered list. Each item: the fact, then the source in brackets (publisher or author, "
+        "title, year). Include every number the packet might use.",
+        "## Scope and caveats — where the mechanism or any formula stops applying; common oversimplifications.",
+        "## Common misconceptions — what a smart newcomer would wrongly believe, and why.",
+        "## Contested points — anything experts still dispute, with both sides.",
+        "## Could not verify — anything you looked for but could not confirm.",
+    ])
+
+
+def build_request(day, date, domain, tracker, recall, brief=None):
+    covered = covered_topics(tracker)
     lines = [
         "PIPELINE MODE",
         f"Today is Day {day}, {date}.",
@@ -91,9 +144,21 @@ def build_request(day, date, domain, tracker, recall):
         "Possible angles (optional; choose a different mechanism in this domain if it fits the rules better): "
         + "; ".join(domain.get("seed_angles", [])),
         "Topics already covered (do not repeat any of them):",
-        *(covered or ["- none yet"]),
+        *covered,
         "",
     ]
+    if brief:
+        lines += [
+            "A research brief for today follows, built from verified web sources. Build the packet on the topic and "
+            "mechanism it chose. For every real-world date, number, name, or event, use only what the brief states. "
+            "Do not add specific facts that are not in the brief unless they are common knowledge. Leave out anything "
+            "listed under 'Could not verify'. Base the packet's source list on the brief's sources.",
+            "",
+            "----- RESEARCH BRIEF -----",
+            brief.strip(),
+            "----- END OF BRIEF -----",
+            "",
+        ]
     if recall:
         lines.append("Spaced recall due today. Include Part 4 with exactly these questions; use each answer key as the rubric:")
         for session, q in recall:
@@ -153,16 +218,14 @@ def candidate_models(client):
     return DEFAULT_MODELS
 
 
-def call_model(client, model, system_prompt, contents):
+def call_model(client, model, system_prompt, contents, search=False, max_tokens=65536):
+    """Returns (text, finish_reason, info). info holds the searches run, the sources found, and token use."""
     from google.genai import types
 
-    tools = None
-    if os.environ.get("USE_SEARCH", "true").lower() != "false":
-        tools = [types.Tool(google_search=types.GoogleSearch())]
     config = types.GenerateContentConfig(
         system_instruction=system_prompt,
-        max_output_tokens=int(os.environ.get("MAX_OUTPUT_TOKENS", 65536)),
-        tools=tools,
+        max_output_tokens=int(os.environ.get("MAX_OUTPUT_TOKENS", max_tokens)),
+        tools=[types.Tool(google_search=types.GoogleSearch())] if search else None,
         http_options=types.HttpOptions(timeout=15 * 60 * 1000),
     )
     response = client.models.generate_content(model=model, contents=contents, config=config)
@@ -170,7 +233,72 @@ def call_model(client, model, system_prompt, contents):
     finish = str(getattr(candidate, "finish_reason", "")) if candidate else "NO_CANDIDATE"
     text = "".join(p.text or "" for p in (candidate.content.parts if candidate and candidate.content else [])
                    if not getattr(p, "thought", False))
-    return text, finish
+
+    info = {"model": model, "search_enabled": search, "queries": [], "sources": [], "usage": {}}
+    gm = getattr(candidate, "grounding_metadata", None) if candidate else None
+    if gm:
+        info["queries"] = [q for q in (gm.web_search_queries or []) if q and q.strip()]
+        for chunk in gm.grounding_chunks or []:
+            web = getattr(chunk, "web", None)
+            if web:
+                info["sources"].append({"title": web.title, "uri": web.uri, "domain": getattr(web, "domain", None)})
+    usage = getattr(response, "usage_metadata", None)
+    if usage:
+        info["usage"] = {k: getattr(usage, k, None) for k in
+                         ("prompt_token_count", "candidates_token_count", "thoughts_token_count",
+                          "tool_use_prompt_token_count", "total_token_count")}
+    return text, finish, info
+
+
+def research_step(client, writer_models, domain, tracker, run_dir):
+    """Ask for a verified fact brief with Google Search on. Returns (brief_text, log)."""
+    from google.genai import types
+
+    configured = [m.strip() for m in os.environ.get("RESEARCH_MODEL", "").split(",") if m.strip()]
+    models = configured or (writer_models[:1] + [m for m in RESEARCH_FALLBACK if m not in writer_models[:1]])
+    request = build_research_request(domain, tracker)
+    log = {"attempts": []}
+    best = None
+    for model in models:
+        contents = [types.Content(role="user", parts=[types.Part(text=request)])]
+        for attempt in (1, 2):
+            print(f"Research: model {model}, attempt {attempt}...")
+            try:
+                text, finish, info = call_model(client, model, RESEARCH_SYSTEM, contents, search=True, max_tokens=16384)
+            except Exception as exc:
+                print(f"  Research call failed: {exc}")
+                check_key_error(exc)
+                log["attempts"].append({"model": model, "attempt": attempt, "error": str(exc)[:500]})
+                break
+            info.update({"attempt": attempt, "finish": finish, "chars": len(text)})
+            log["attempts"].append(info)
+            print(f"  {len(info['queries'])} search(es), {len(info['sources'])} source(s), {len(text)} characters.")
+            if text.strip() and (best is None or len(info["queries"]) > len(best[1]["queries"])):
+                best = (text, info)
+            if info["queries"] and text.strip():
+                (run_dir / "research.md").write_text(text, encoding="utf-8")
+                log["used"] = info
+                return text, log
+            contents += [
+                types.Content(role="model", parts=[types.Part(text=text or "(empty)")]),
+                types.Content(role="user", parts=[types.Part(text=(
+                    "You did not run any Google searches. Search now to verify each fact, then write the full brief "
+                    "again in the same format."))]),
+            ]
+    if best:
+        print("WARNING: no attempt ran a Google search. Using the best brief anyway; its facts are unverified.")
+        (run_dir / "research.md").write_text(best[0], encoding="utf-8")
+        log["used"] = best[1]
+        log["warning"] = "No Google searches were run; the brief is unverified."
+        return best[0], log
+    log["warning"] = "Research failed; writing without a brief."
+    return None, log
+
+
+def check_key_error(exc):
+    if "API keys are not supported" in str(exc) or "API_KEY_INVALID" in str(exc):
+        sys.exit("The VERTEX_API key was rejected. Check that it is a Vertex AI express-mode key with the "
+                 "Vertex AI API allowed, or switch to a service account (GCP_SA_KEY). See SETUP.md.")
 
 
 # ---------------------------------------------------------------- parsing and checks
@@ -305,10 +433,13 @@ def node_syntax_check(scripts):
 
 # ---------------------------------------------------------------- publish
 
-def publish(day, date, domain, html_doc, meta, recall, tracker, model):
+def publish(day, date, domain, html_doc, meta, recall, tracker, model, brief=None):
     PACKETS.mkdir(parents=True, exist_ok=True)
     filename = f"day-{day:03d}.html"
     (PACKETS / filename).write_text(html_doc, encoding="utf-8")
+    if brief:
+        RESEARCH_DIR.mkdir(exist_ok=True)
+        (RESEARCH_DIR / f"day-{day:03d}.md").write_text(brief, encoding="utf-8")
 
     manifest = load_json(MANIFEST, {"days": []})
     manifest["days"] = [d for d in manifest["days"] if d["day"] != day]
@@ -352,10 +483,65 @@ def publish(day, date, domain, html_doc, meta, recall, tracker, model):
     print(f"Published Day {day}: {meta['topic']} -> site/packets/{filename}")
 
 
+# ---------------------------------------------------------------- report
+
+def write_report(run_dir, ctx):
+    lines = [f"# {'Published' if ctx.get('published') else 'Test run'}: Day {ctx['day']} ({ctx['date']})", ""]
+    lines += [f"- **Domain:** {ctx['domain']}",
+              f"- **Topic:** {ctx.get('topic') or '(none)'}",
+              f"- **Result:** {ctx.get('result', 'unknown')}",
+              f"- **Published to the site:** {'yes' if ctx.get('published') else 'no'}", ""]
+
+    research = ctx.get("research") or {}
+    lines.append("## Google Search (research call)")
+    if research.get("skipped"):
+        lines.append("Skipped (USE_SEARCH=false).")
+    else:
+        for a in research.get("attempts", []):
+            if "error" in a:
+                lines.append(f"- {a['model']} attempt {a['attempt']}: call failed ({a['error'][:200]})")
+            else:
+                lines.append(f"- {a['model']} attempt {a['attempt']}: **{len(a['queries'])} searches**, "
+                             f"{len(a['sources'])} sources, finish {a['finish']}")
+        used = research.get("used") or {}
+        if research.get("warning"):
+            lines.append(f"\n**Warning:** {research['warning']}")
+        if used.get("queries"):
+            lines += ["", "Searches the model ran:"] + [f"- {q}" for q in used["queries"]]
+        if used.get("sources"):
+            lines += ["", "Sources it found:"] + [f"- {s.get('title') or s.get('domain') or '?'}" for s in used["sources"]]
+    lines.append("")
+
+    lines.append("## Packet checks (writing call)")
+    for a in ctx.get("attempts", []):
+        if "error" in a:
+            lines.append(f"- {a['model']} attempt {a['attempt']}: call failed ({a['error'][:200]})")
+            continue
+        lines.append(f"- {a['model']} attempt {a['attempt']}: {a['words']} words, finish {a['finish']}, "
+                     f"{len(a['problems'])} problem(s)")
+        lines += [f"  - {p}" for p in a["problems"]]
+    lines.append("")
+
+    lines.append("## Token use")
+    for label, usage in ctx.get("usage", []):
+        lines.append(f"- {label}: " + ", ".join(f"{k.replace('_token_count', '')} {v}" for k, v in usage.items() if v))
+    lines += ["", "## Files", *[f"- {f.name}" for f in sorted(run_dir.iterdir())]]
+
+    text = "\n".join(lines) + "\n"
+    (run_dir / "report.md").write_text(text, encoding="utf-8")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(text)
+    print("\n" + text)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--publish", action="store_true",
+                    help="Publish a passing packet to site/ and update tracker.json. Without it, output goes to out/ only.")
     ap.add_argument("--from-file", help="Use a saved model response instead of calling the API (for testing).")
     ap.add_argument("--check-only", help="Only run the HTML checks on this file and print the result.")
     args = ap.parse_args()
@@ -368,29 +554,43 @@ def main():
         return
 
     tz = ZoneInfo(os.environ.get("TIMEZONE") or "UTC")
-    date = dt.datetime.now(tz).date().isoformat()
+    now = dt.datetime.now(tz)
+    date = now.date().isoformat()
     tracker = load_json(TRACKER_FILE, None)
     manifest = load_json(MANIFEST, {"days": []})
-    if any(d["date"] == date for d in manifest["days"]) and os.environ.get("FORCE", "").lower() != "true":
+    if args.publish and any(d["date"] == date for d in manifest["days"]) and os.environ.get("FORCE", "").lower() != "true":
         print(f"A packet for {date} already exists; nothing to do. Set FORCE=true to make another.")
         return
 
     day = max([s["day"] for s in tracker["sessions"]] + [0]) + 1
-    rng = random.Random(f"{date}-{day}")
-    domain = pick_domain(tracker, rng)
+    domain = pick_domain(tracker, random.Random(f"{date}-{day}"))
     recall = due_recall(tracker, day)
-    request = build_request(day, date, domain, tracker, recall)
-    print(f"Day {day} ({date}): domain {domain['name']}; {len(recall)} recall question(s) due.")
+    print(f"Day {day} ({date}): domain {domain['name']}; {len(recall)} recall question(s) due. "
+          f"Mode: {'PUBLISH' if args.publish else 'TEST (nothing is published)'}.")
 
-    OUT.mkdir(exist_ok=True)
+    run_dir = OUT / f"day-{day:03d}-{now:%Y%m%d-%H%M%S}-{domain['id']}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    ctx = {"day": day, "date": date, "domain": domain["name"], "attempts": [], "usage": []}
+
+    def finish_run(html_doc, meta, model, brief):
+        (run_dir / "packet.html").write_text(html_doc, encoding="utf-8")
+        save_json(run_dir / "meta.json", meta)
+        ctx.update(topic=meta.get("topic"), result="passed all checks")
+        if args.publish:
+            publish(day, date, domain, html_doc, meta, recall, tracker, model, brief)
+            ctx["published"] = True
+        write_report(run_dir, ctx)
+
     if args.from_file:
         text = Path(args.from_file).read_text(encoding="utf-8")
         html_doc, meta = split_output(text)
         problems, words = check_packet(html_doc, meta)
-        print(f"{words} visible words")
+        ctx["attempts"].append({"model": "from-file", "attempt": 1, "words": words, "finish": "-", "problems": problems})
         if problems:
-            sys.exit("Checks failed:\n" + "\n".join(f"- {p}" for p in problems))
-        publish(day, date, domain, html_doc, meta, recall, tracker, "from-file")
+            ctx["result"] = "failed checks"
+            write_report(run_dir, ctx)
+            sys.exit(1)
+        finish_run(html_doc, meta, "from-file", None)
         return
 
     from google import genai
@@ -399,39 +599,60 @@ def main():
     client = make_client(genai)
     system_prompt = load_system_prompt()
     attempts = int(os.environ.get("MAX_ATTEMPTS", 2))
+    writer_models = candidate_models(client)
+    print("Writing model(s): " + ", ".join(writer_models))
 
-    for model in candidate_models(client):
+    if os.environ.get("USE_SEARCH", "true").lower() == "false":
+        brief, research_log = None, {"skipped": True}
+    else:
+        brief, research_log = research_step(client, writer_models, domain, tracker, run_dir)
+        for a in research_log.get("attempts", []):
+            if a.get("usage"):
+                ctx["usage"].append((f"research {a['model']} #{a['attempt']}", a["usage"]))
+    ctx["research"] = research_log
+    save_json(run_dir / "search-log.json", research_log)
+
+    request = build_request(day, date, domain, tracker, recall, brief)
+    (run_dir / "request.txt").write_text(request, encoding="utf-8")
+
+    for model in writer_models:
         contents = [types.Content(role="user", parts=[types.Part(text=request)])]
         for attempt in range(1, attempts + 1):
-            print(f"Model {model}, attempt {attempt}...")
+            print(f"Writing: model {model}, attempt {attempt}...")
             try:
-                text, finish = call_model(client, model, system_prompt, contents)
+                text, finish, info = call_model(client, model, system_prompt, contents)
             except Exception as exc:
                 print(f"  Call failed: {exc}")
-                if "API keys are not supported" in str(exc) or "API_KEY_INVALID" in str(exc):
-                    sys.exit("The VERTEX_API key was rejected. Check that it is a Vertex AI express-mode key with the "
-                             "Vertex AI API allowed, or switch to a service account (GCP_SA_KEY). See SETUP.md.")
+                check_key_error(exc)
+                ctx["attempts"].append({"model": model, "attempt": attempt, "error": str(exc)})
                 if re.search(r"404|not found|NOT_FOUND|permission|PERMISSION_DENIED", str(exc), re.I):
                     break  # this model is not available; try the next one
                 continue
+            ctx["usage"].append((f"writing {model} #{attempt}", info["usage"]))
+            (run_dir / f"response-{model}-{attempt}.txt").write_text(text, encoding="utf-8")
             html_doc, meta = split_output(text)
             problems, words = check_packet(html_doc, meta)
             if "MAX_TOKENS" in finish:
                 problems.insert(0, "The output was cut off before the end. Keep CSS and JavaScript compact.")
+            ctx["attempts"].append({"model": model, "attempt": attempt, "words": words, "finish": finish,
+                                    "problems": problems})
             print(f"  {words} visible words, finish reason {finish}, {len(problems)} problem(s).")
-            (OUT / f"day-{day:03d}-{model}-attempt{attempt}.txt").write_text(text, encoding="utf-8")
             if not problems:
-                publish(day, date, domain, html_doc, meta, recall, tracker, model)
+                finish_run(html_doc, meta, model, brief)
                 return
             for p in problems:
                 print(f"  - {p}")
+            if html_doc:
+                (run_dir / f"packet-{model}-{attempt}-FAILED.html").write_text(html_doc, encoding="utf-8")
             contents += [
                 types.Content(role="model", parts=[types.Part(text=text)]),
                 types.Content(role="user", parts=[types.Part(text=(
                     "Your packet failed these automatic checks:\n" + "\n".join(f"- {p}" for p in problems)
                     + "\nFix every problem and output the complete corrected packet again, in the same format."))]),
             ]
-    sys.exit("No packet was produced that passed the checks. Nothing was published. Any responses are saved in out/.")
+    ctx["result"] = "no packet passed the checks; nothing was published"
+    write_report(run_dir, ctx)
+    sys.exit(1)
 
 
 if __name__ == "__main__":

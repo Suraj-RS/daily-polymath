@@ -1,0 +1,61 @@
+name: Test generation (no publishing)
+
+# Runs the research + writing calls and the automatic checks, then saves everything
+# as a downloadable artifact. Never touches the site, tracker.json, or email.
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: "Force a domain (id or part of its name, e.g. law, music). Blank = normal rotation."
+        required: false
+        default: ""
+      model:
+        description: "Writing model ID(s), comma-separated. Blank = the GEMINI_MODEL variable or auto."
+        required: false
+        default: ""
+      research_model:
+        description: "Research model ID(s). Blank = writing model, then a Flash model."
+        required: false
+        default: ""
+      use_search:
+        description: "Run the research call with Google Search"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Generate (test mode)
+        env:
+          VERTEX_API: ${{ secrets.VERTEX_API }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+          GEMINI_MODEL: ${{ inputs.model || vars.GEMINI_MODEL }}
+          RESEARCH_MODEL: ${{ inputs.research_model }}
+          DOMAIN: ${{ inputs.domain }}
+          USE_SEARCH: ${{ inputs.use_search }}
+          TIMEZONE: ${{ vars.TIMEZONE }}
+        run: python scripts/generate.py
+
+      - name: Save the packet, brief, search log, and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 30
