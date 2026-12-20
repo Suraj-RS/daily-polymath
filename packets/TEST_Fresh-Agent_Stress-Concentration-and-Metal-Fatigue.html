@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 001 — Stress Concentration, Metal Fatigue &amp; Why Cracks Grow</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-subtle: #f3f1ec;
+      --ink: #1a202c;
+      --ink-muted: #4a5568;
+      --ink-soft: #64748b;
+      --border: #e2dfd7;
+      --border-strong: #cbc6ba;
+      --accent: #1e4e79;
+      --accent-light: #edf4fa;
+      --amber: #b45309;
+      --amber-light: #fef6eb;
+      --amber-border: #eab37a;
+      --teal: #0f766e;
+      --teal-light: #eef9f7;
+      --teal-border: #99d5cd;
+      --danger: #9b2c2c;
+      --danger-light: #fdf2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
+      --radius: 10px;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16.5px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Study Toolbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .day-pill {
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .timer-display {
+      min-width: 48px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .timer-display.low { color: var(--danger); }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-subtle); border-color: #a9a293; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #163b5c; border-color: #163b5c; }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 4px 7px;
+    }
+
+    .btn-ghost:hover { background: var(--surface-subtle); color: var(--ink); }
+
+    .progress-pill {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 22px 84px;
+    }
+
+    /* Packet Header */
+    .packet-header {
+      padding-bottom: 26px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 34px;
+    }
+
+    .domain-kicker {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3.8vw, 2.55rem);
+      line-height: 1.18;
+      margin: 0 0 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 1.07rem;
+      color: var(--ink-muted);
+      margin: 0 0 18px;
+      max-width: 720px;
+    }
+
+    .pacing-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      padding-top: 8px;
+    }
+
+    .pacing-strip span strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Section Structure */
+    .part-section {
+      margin-bottom: 48px;
+    }
+
+    .part-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      line-height: 1.25;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      line-height: 1.32;
+      margin: 30px 0 10px;
+      color: var(--ink);
+    }
+
+    p { margin: 0 0 15px; }
+
+    /* Callouts & Formula Blocks */
+    .incident-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .formula-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      margin: 18px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .formula-eq {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .formula-eq .var { font-style: italic; }
+
+    .formula-note {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      flex: 1 1 320px;
+      line-height: 1.55;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.88em;
+    }
+
+    .frac-num {
+      border-bottom: 1.2px solid var(--ink);
+      padding: 0 4px 2px;
+    }
+
+    .frac-den {
+      padding: 2px 4px 0;
+    }
+
+    .sqrt {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .sqrt-rad {
+      border-top: 1.2px solid var(--ink);
+      padding: 0 3px;
+      margin-left: 1px;
+    }
+
+    .worked-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin: 18px 0 22px;
+      font-size: 0.95rem;
+    }
+
+    .worked-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .caveat-note {
+      background: #f8f6f1;
+      border-left: 3px solid var(--border-strong);
+      padding: 12px 16px;
+      margin: 16px 0 20px;
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Figures & Diagrams */
+    figure.diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 14px;
+      margin: 22px 0 26px;
+      box-shadow: var(--shadow);
+    }
+
+    figure.diagram svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    figure.diagram figcaption {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Interactive Prompt & Checkpoint Cards */
+    .prompt-card {
+      background: var(--amber-light);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin: 24px 0 28px;
+    }
+
+    .prompt-card.case-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      padding: 24px 26px;
+      margin: 26px 0 30px;
+    }
+
+    .prompt-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--amber);
+    }
+
+    .case-card .prompt-badge {
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .save-status {
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+    }
+
+    .save-status.saved { color: var(--teal); }
+
+    .prompt-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .subquestions {
+      margin: 12px 0 14px;
+      padding-left: 20px;
+    }
+
+    .subquestions li {
+      margin-bottom: 9px;
+    }
+
+    textarea.answer-box {
+      width: 100%;
+      min-height: 120px;
+      padding: 13px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea.answer-box:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(30, 78, 121, 0.12);
+    }
+
+    .prompt-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .btn-reveal {
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-reveal:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .peek-warning {
+      font-size: 0.84rem;
+      color: var(--amber);
+      font-weight: 600;
+      display: none;
+    }
+
+    .peek-warning.visible { display: inline; }
+
+    /* Rubric Reveal Panel */
+    .rubric-panel {
+      display: none;
+      margin-top: 16px;
+      background: var(--teal-light);
+      border: 1px solid var(--teal-border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      font-size: 0.94rem;
+    }
+
+    .rubric-panel.open { display: block; }
+
+    .rubric-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--teal);
+      margin-bottom: 8px;
+    }
+
+    .rubric-panel p:last-of-type { margin-bottom: 12px; }
+
+    .self-grade-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--teal-border);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .grade-btn {
+      border: 1px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .grade-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    /* Comparison Table */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 20px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 10px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.data-table th {
+      background: var(--surface-subtle);
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    /* Footer Export Card */
+    .export-footer {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      margin-top: 40px;
+    }
+
+    .export-footer h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .case-options {
+      background: var(--surface-subtle);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0 16px;
+      font-size: 0.94rem;
+    }
+
+    .case-options p {
+      margin: 0 0 10px;
+    }
+
+    .case-options p:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 24px 15px 68px; }
+      .prompt-card, .prompt-card.case-card, .incident-card { padding: 17px 16px; }
+      .formula-block { padding: 14px 16px; }
+      .formula-eq { font-size: 1.08rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Utility Toolbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-meta">
+        <span class="day-pill">Day 001</span>
+        <span>2026-12-20</span>
+        <span id="progressPill" class="progress-pill">0 / 6 answered</span>
+      </div>
+      <div class="toolbar-controls">
+        <div class="timer-box" aria-label="40-minute study timer">
+          <span id="timerDisplay" class="timer-display">40:00</span>
+          <button id="timerToggle" class="btn btn-ghost" type="button">Start</button>
+          <button id="timerReset" class="btn btn-ghost" type="button">Reset</button>
+        </div>
+        <button id="copyAllTop" class="btn btn-primary" type="button">Copy All My Answers</button>
+        <button id="downloadTop" class="btn" type="button">Download</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Packet Header -->
+    <div class="packet-header">
+      <div class="domain-kicker">Materials Science &amp; Structural Engineering</div>
+      <h1>Stress Concentration, Metal Fatigue &amp; Why Cracks Grow</h1>
+      <p class="subtitle">
+        How a structure strong enough to survive double its operating load can tear apart in clear air under routine use—and the physical laws that govern where cracks start, how fast they accelerate, and when they snap.
+      </p>
+      <div class="pacing-strip">
+        <span><strong>Part 1:</strong> Historical Paradox (5 min)</span>
+        <span><strong>Part 2:</strong> Mechanism &amp; Checkpoints (15–20 min)</span>
+        <span><strong>Part 3:</strong> Applied Cases (15 min)</span>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PART 1: HISTORICAL PARADOX                                -->
+    <!-- ========================================================= -->
+    <section class="part-section" id="part-1">
+      <span class="part-label">Part 1 · 5 Minutes · Historical Paradox</span>
+      <h2>The Jetliner That Passed Every Strength Test</h2>
+
+      <div class="incident-card">
+        <p>
+          When the British de Havilland DH 106 Comet 1 entered commercial service in May 1952, it cut travel times across the globe almost in half. Propeller airliners flew around 18,000 feet; the Comet cruised smoothly above the weather at 35,000 to 40,000 feet. At that altitude the outside air is roughly a quarter as dense as at sea level, so the aluminum cabin had to be pumped up on every climb to maintain breathable air inside—creating a <strong>cabin pressure differential</strong> (the outward push of interior air against thin exterior air) of 8.25 pounds per square inch (psi), roughly 57 kilopascals.
+        </p>
+        <p>
+          The Comet's first two years were marred by three early crashes with distinct causes: two takeoff accidents (Rome in October 1952 and Karachi in March 1953) were traced to wing-stall aerodynamics during high-nose-angle takeoffs, and a May 2, 1953 mid-air breakup near Calcutta (aircraft G-ALYV) occurred inside a violent monsoon thunderstorm and was officially blamed on extreme turbulence.
+        </p>
+        <p>
+          Then came two clear-sky disasters that defied every assumption of 1950s engineering. On <strong>January 10, 1954</strong>, BOAC Flight 781 (G-ALYP) climbed out of Rome in calm weather. Twenty minutes after takeoff, passing 27,000 feet near the Italian island of Elba, it tore apart instantaneously, killing all 35 people aboard. It had flown <strong>1,290 pressurized flights</strong> (each takeoff-to-landing inflation and deflation counts as one pressure cycle). After engineers inspected the fleet and added over fifty precautionary modifications, the Comet resumed service on March 23. Just sixteen days later, on <strong>April 8, 1954</strong>, South African Airways Flight 201 (a Comet chartered from BOAC, G-ALYY) climbed toward 35,000 feet near Naples and disintegrated in fair weather, killing all 21 aboard. It had completed only <strong>900 pressurized flights</strong>.
+        </p>
+        <p>
+          Here was the paradox that baffled Britain's top aeronautical engineers. Before certification, de Havilland had statically proof-tested a Comet fuselage to <strong>16.5 psi</strong>—double its normal operating pressure—without rupturing. Even more puzzling, the company had taken a 26-foot forward fuselage section that had already passed that 16.5 psi proof test and pumped it up and down for <strong>18,000 simulated pressure cycles</strong> without failure, more than ten times the flight count of the lost aircraft.
+        </p>
+        <p style="margin-bottom: 0;">
+          To solve the mystery, Sir Arnold Hall's team at the Royal Aircraft Establishment (RAE) in Farnborough salvaged roughly 70% of G-ALYP from the Mediterranean seabed while simultaneously submerging an intact sister Comet (G-ALYU, which already had 1,221 service flights) inside a massive 200,000-gallon water tank. Pumping water instead of air meant that if the cabin burst, incompressible water would leak out instead of blowing the fuselage to bits, preserving the exact origin of the tear. After <strong>3,057 total cycles</strong> (1,221 real flights plus 1,836 tank cycles), G-ALYU's skin ripped open from a rivet hole beside the corner of a forward escape-hatch window. Weeks later, the seabed wreckage of G-ALYP confirmed the real-world culprit: its fatal tear had originated at a <strong>countersunk rivet hole</strong> (a tapered hole drilled so the rivet head sat flush with the thin skin) beside the starboard aft corner of the rectangular <strong>Automatic Direction Finder (ADF) radio-antenna window</strong> on the cabin roof—not, as popular lore later claimed, a "square passenger window," though both the roof cutouts and the rounded-rectangle cabin windows shared the same underlying geometric vulnerability.
+        </p>
+      </div>
+
+      <div class="prompt-card" data-prompt-id="p1_hypothesis">
+        <div class="prompt-header">
+          <span class="prompt-badge">Initial Hypothesis · Write Before Reading Part 2</span>
+          <span class="save-status" id="status_p1_hypothesis">Not saved yet</span>
+        </div>
+        <div class="prompt-title">Diagnose the Comet Paradox from First Principles</div>
+        <ol class="subquestions">
+          <li>How could an aluminum fuselage proven strong enough to withstand a single 16.5 psi pressure load tear open in clear air at half that pressure (8.25 psi) after roughly 1,000 flights?</li>
+          <li>Why did the fatal tears start right next to small cutout corners and rivet holes instead of across the broad, open sheets of aluminum skin?</li>
+          <li>Bonus hunch: Why might de Havilland's factory test section—which had <em>first</em> been statically stretched to 16.5 psi before cyclic testing—have survived 18,000 cycles, while service aircraft failed around 900 to 3,000 cycles?</li>
+        </ol>
+        <textarea
+          class="answer-box"
+          id="input_p1_hypothesis"
+          data-label="Part 1 — Initial Hypothesis (Comet 1 Paradox)"
+          placeholder="Type your initial reasoning here before scrolling to Part 2. Rough intuition is fine—making a prediction first sharpens what you notice next."
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART 2: FIRST-PRINCIPLES MECHANISM                        -->
+    <!-- ========================================================= -->
+    <section class="part-section" id="part-2">
+      <span class="part-label">Part 2 · 15–20 Minutes · First-Principles Mechanism</span>
+      <h2>From Smooth Load to Sudden Snap</h2>
+
+      <p>
+        Solving the Comet mystery—and understanding why bridges, turbine shafts, pipelines, and aircraft skins fail—requires five connected ideas: how geometry multiplies local load, why repeated cycles leave irreversible damage even below a metal's yield point, why cracks obey a different law than smooth holes, how broken metal records its own autopsy, and how engineers design structures to survive flaws.
+      </p>
+
+      <!-- STAGE 1 -->
+      <h3>1. Force Flow and Stress Concentration</h3>
+      <p>
+        Start with how engineers measure internal load. If you pull on a metal bar with a force <em>F</em>, that pull is distributed across its cross-sectional area <em>A</em>. Force divided by area is <strong>stress</strong>, written &sigma; = <em>F</em> / <em>A</em>, and measured in <strong>megapascals (MPa)</strong>, where 1 MPa equals 1 newton per square millimeter (about 145 psi—roughly the weight of a small apple hanging from a mechanical-pencil lead). Far away from any hole or corner, the average pull across a plate is called the <strong>nominal remote stress</strong>, &sigma;<sub>0</sub>.
+      </p>
+      <p>
+        At low stress, metal behaves like a very stiff spring: rows of atoms stretch slightly farther apart and snap straight back when you release the load. That reversible stretch is <strong>elastic deformation</strong>. If stress climbs past a material ceiling called the <strong>yield strength</strong> (&sigma;<sub>y</sub>), planes of atoms slide permanently past one another—like bending a paperclip until it stays bent. That irreversible change is <strong>plastic deformation</strong>. Pull harder still and the bar reaches its <strong>ultimate tensile strength</strong> (&sigma;<sub>UTS</sub>), the peak stress it endures in a single pull before tearing apart.
+      </p>
+      <p>
+        Notice how a pressurized airplane fuselage turns a modest 8.25 psi (0.057 MPa) cabin pressure into serious metal stress. In any thin-walled cylinder of radius <em>r</em> and wall thickness <em>t</em> under internal pressure <em>p</em>, the skin carries tension in two directions: <strong>hoop stress</strong> running circumferentially around the barrel (&sigma;<sub>hoop</sub> = <em>pr</em> / <em>t</em>) and <strong>longitudinal stress</strong> running nose-to-tail (&sigma;<sub>long</sub> = <em>pr</em> / 2<em>t</em>). Because the Comet's skin was paper-thin relative to its cabin radius, 8.25 psi inflated the fuselage wall to roughly 100–125 MPa of nominal hoop tension—still comfortably below the aluminum alloy's yield strength.
+      </p>
+      <p>
+        So why did the skin break? Imagine force flowing through a stretched metal plate like water flowing smoothly down a straight river. In an unbroken strip, the streamlines of force stay evenly spaced and the stress everywhere equals &sigma;<sub>0</sub>. Now cut a hole in the plate. Force cannot cross empty air, so the force lines must swerve around the opening and pack densely together right at the left and right edges of the hole (the sides perpendicular to the pull). That local pile-up is <strong>stress concentration</strong>, measured by the dimensionless <strong>stress concentration factor</strong> <em>K</em><sub>t</sub> = &sigma;<sub>peak</sub> / &sigma;<sub>0</sub>, where &sigma;<sub>peak</sub> is the highest local stress right at the cutout edge.
+      </p>
+      <p>
+        In 1913, British engineer Charles Inglis solved the exact elastic equations for an elliptical hole inside a wide plate pulled in tension. If <em>a</em> is the hole's half-length measured <em>perpendicular</em> to the pull, <em>b</em> is its half-length measured <em>parallel</em> to the pull, and &rho; = <em>b</em><sup>2</sup> / <em>a</em> is the <strong>tip radius of curvature</strong> (the radius of the tightest circle that fits snugly inside the sharpest corner, also called a <strong>fillet radius</strong> on a machined step), then the peak stress at the edge obeys:
+      </p>
+
+      <div class="formula-block">
+        <div class="formula-eq">
+          <span class="var">K</span><sub>t</sub> = <span class="frac"><span class="frac-num">&sigma;<sub>peak</sub></span><span class="frac-den">&sigma;<sub>0</sub></span></span> = 1 + 2<span class="frac"><span class="frac-num"><span class="var">a</span></span><span class="frac-den"><span class="var">b</span></span></span> = 1 + 2<span class="sqrt">&radic;<span class="sqrt-rad"><span class="var">a</span> / &rho;</span></span>
+        </div>
+        <div class="formula-note">
+          <strong>Inglis's elastic stress concentration factor.</strong> Both <em>a</em> and &rho; share the same length unit (e.g., mm), so <em>K</em><sub>t</sub> is dimensionless. Larger width <em>a</em> across the load or tighter corner radius &rho; multiplies local stress sharply.
+        </div>
+      </div>
+
+      <p>
+        Plug in three simple geometries to feel how unforgiving sharpness is. A perfectly round circular hole (<em>a</em> = &rho; = 10 mm) gives <em>K</em><sub>t</sub> = 1 + 2&radic;(10/10) = <strong>3.0</strong>: even the smoothest circle triples local stress at its rim. Stretch that hole perpendicular to the pull into a slot with half-length <em>a</em> = 20 mm and corner radius &rho; = 2 mm, and <em>K</em><sub>t</sub> jumps to 1 + 2&radic;(20/2) &approx; <strong>7.3</strong>. Shrink the tip to a razor-sharp micro-crack (<em>a</em> = 2 mm, &rho; = 0.002 mm), and the elastic formula climbs to 1 + 2&radic;(1000) &approx; <strong>64</strong>. Conversely, rotating an ellipse so its <em>long</em> axis runs parallel to the pull flips <em>a</em> and <em>b</em>: if <em>a</em> = 5 mm across the pull and <em>b</em> = 15 mm along it, <em>K</em><sub>t</sub> drops to 1 + 2(5/15) = <strong>1.67</strong>. Because fuselage hoop stress runs vertically along the cabin sides and is twice as large as longitudinal stress, modern airliner windows are oriented as vertical ovals—lining their long axis up with the stronger hoop pull so force lines glide around them with minimal crowding.
+      </p>
+
+      <div class="caveat-note">
+        <strong>Two boundary limits of Inglis's formula:</strong> First, Inglis assumed an <em>infinitely wide</em> plate. In a real, finite-width plate, removing a hole leaves less metal to carry the pull, so actual local stress rises above the infinite-plate value. Second, <em>K</em><sub>t</sub> assumes purely <em>elastic</em> behavior. Once &sigma;<sub>peak</sub> hits the metal's yield strength &sigma;<sub>y</sub>, real metal does not reach infinite stress; instead, a tiny pocket right at the tip yields plastically—forming a <strong>plastic zone</strong> that caps local stress near &sigma;<sub>y</sub> while concentrating permanent stretching (plastic strain) at the tip.
+      </div>
+
+      <!-- SVG 1: Force Flow & Stress Concentration Profile -->
+      <figure class="diagram">
+        <svg viewBox="0 0 860 325" role="img" aria-label="Comparison of force flow and local stress profiles around a circular hole, sharp ellipse, and sharp crack">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e4e79"/>
+            </marker>
+            <marker id="arrowGray" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+            </marker>
+          </defs>
+
+          <!-- Panel Backgrounds -->
+          <rect x="10" y="10" width="268" height="305" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <rect x="296" y="10" width="268" height="305" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <rect x="582" y="10" width="268" height="305" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+
+          <!-- Titles -->
+          <text x="144" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1a202c">A. Circular Hole (a = &rho; = 10 mm)</text>
+          <text x="144" y="46" text-anchor="middle" font-size="11.5" fill="#1e4e79" font-weight="600">K<tspan dy="3" font-size="8.5">t</tspan><tspan dy="-3"> = 3.0 (elastic)</tspan></text>
+
+          <text x="430" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1a202c">B. Sharp Ellipse (a = 20, &rho; = 2 mm)</text>
+          <text x="430" y="46" text-anchor="middle" font-size="11.5" fill="#b45309" font-weight="600">K<tspan dy="3" font-size="8.5">t</tspan><tspan dy="-3"> &approx; 7.3 (elastic)</tspan></text>
+
+          <text x="716" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1a202c">C. Sharp Crack (&rho; &rarr; 0)</text>
+          <text x="716" y="46" text-anchor="middle" font-size="11.5" fill="#9b2c2c" font-weight="600">Tip yields at &sigma;<tspan dy="3" font-size="8.5">y</tspan><tspan dy="-3"> (plastic zone)</tspan></text>
+
+          <!-- Top-half Force Flow Mini-Plates (y: 70..126, vertical tension arrows top & bottom) -->
+          <!-- Plate A -->
+          <text x="144" y="64" text-anchor="middle" font-size="10" fill="#1e4e79" font-weight="700">&uarr; &sigma;<tspan dy="2.5" font-size="7.5">0</tspan><tspan dy="-2.5"> (tension) &uarr;</tspan></text>
+          <rect x="74" y="70" width="140" height="56" fill="#edf4fa" stroke="#9bb7d0" stroke-width="1.2"/>
+          <text x="144" y="139" text-anchor="middle" font-size="10" fill="#1e4e79" font-weight="700">&darr; &sigma;<tspan dy="2.5" font-size="7.5">0</tspan><tspan dy="-2.5"> &darr;</tspan></text>
+          <!-- Flow lines around circle (vertical tension) -->
+          <path d="M 92 70 L 92 126" stroke="#648eb5" stroke-width="1.1" fill="none"/>
+          <path d="M 112 70 C 112 83, 118 86, 118 98 C 118 110, 112 113, 112 126" stroke="#1e4e79" stroke-width="1.2" fill="none"/>
+          <path d="M 134 70 C 134 82, 122 84, 122 98 C 122 112, 134 114, 134 126" stroke="#1e4e79" stroke-width="1.3" fill="none"/>
+          <path d="M 154 70 C 154 82, 166 84, 166 98 C 166 112, 154 114, 154 126" stroke="#1e4e79" stroke-width="1.3" fill="none"/>
+          <path d="M 176 70 C 176 83, 170 86, 170 98 C 170 110, 176 113, 176 126" stroke="#1e4e79" stroke-width="1.2" fill="none"/>
+          <path d="M 196 70 L 196 126" stroke="#648eb5" stroke-width="1.1" fill="none"/>
+          <circle cx="144" cy="98" r="15" fill="#ffffff" stroke="#1a202c" stroke-width="1.5"/>
+          <line x1="144" y1="98" x2="159" y2="98" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2,2"/>
+          <text x="148" y="95" font-size="9.5" fill="#b45309" font-weight="700">a</text>
+
+          <!-- Plate B -->
+          <text x="430" y="64" text-anchor="middle" font-size="10" fill="#1e4e79" font-weight="700">&uarr; &sigma;<tspan dy="2.5" font-size="7.5">0</tspan><tspan dy="-2.5"> &uarr;</tspan></text>
+          <rect x="360" y="70" width="140" height="56" fill="#edf4fa" stroke="#9bb7d0" stroke-width="1.2"/>
+          <text x="430" y="139" text-anchor="middle" font-size="10" fill="#1e4e79" font-weight="700">&darr; &sigma;<tspan dy="2.5" font-size="7.5">0</tspan><tspan dy="-2.5"> &darr;</tspan></text>
+          <path d="M 372 70 L 372 126" stroke="#648eb5" stroke-width="1.1" fill="none"/>
+          <path d="M 392 70 C 392 86, 396 90, 396 98 C 396 106, 392 110, 392 126" stroke="#b45309" stroke-width="1.3" fill="none"/>
+          <path d="M 416 70 C 416 85, 400 89, 400 98 C 400 107, 416 111, 416 126" stroke="#b45309" stroke-width="1.4" fill="none"/>
+          <path d="M 444 70 C 444 85, 460 89, 460 98 C 460 107, 444 111, 444 126" stroke="#b45309" stroke-width="1.4" fill="none"/>
+          <path d="M 468 70 C 468 86, 464 90, 464 98 C 464 106, 468 110, 468 126" stroke="#b45309" stroke-width="1.3" fill="none"/>
+          <path d="M 488 70 L 488 126" stroke="#648eb5" stroke-width="1.1" fill="none"/>
+          <ellipse cx="430" cy="98" rx="28" ry="8" fill="#ffffff" stroke="#1a202c" stroke-width="1.5"/>
+          <text x="430" y="101" text-anchor="middle" font-size="9.5" fill="#1a202c" font-weight="700">2a</text>
+
+          <!-- Plate C -->
+          <text x="716" y="64" text-anchor="middle" font-size="10" fill="#1e4e79" font-weight="700">&uarr; &sigma;<tspan dy="2.5" font-size="7.5">0</tspan><tspan dy="-2.5"> &uarr;</tspan></text>
+          <rect x="646" y="70" width="140" height="56" fill="#edf4fa" stroke="#9bb7d0" stroke-width="1.2"/>
+          <text x="716" y="139" text-anchor="middle" font-size="10" fill="#1e4e79" font-weight="700">&darr; &sigma;<tspan dy="2.5" font-size="7.5">0</tspan><tspan dy="-2.5"> &darr;</tspan></text>
+          <path d="M 658 70 L 658 126" stroke="#648eb5" stroke-width="1.1" fill="none"/>
+          <path d="M 678 70 C 678 90, 682 94, 682 98 C 682 102, 678 106, 678 126" stroke="#9b2c2c" stroke-width="1.3" fill="none"/>
+          <path d="M 702 70 C 702 90, 685 94, 685 98 C 685 102, 702 106, 702 126" stroke="#9b2c2c" stroke-width="1.5" fill="none"/>
+          <path d="M 730 70 C 730 90, 747 94, 747 98 C 747 102, 730 106, 730 126" stroke="#9b2c2c" stroke-width="1.5" fill="none"/>
+          <path d="M 754 70 C 754 90, 750 94, 750 98 C 750 102, 754 106, 754 126" stroke="#9b2c2c" stroke-width="1.3" fill="none"/>
+          <path d="M 774 70 L 774 126" stroke="#648eb5" stroke-width="1.1" fill="none"/>
+          <!-- Plastic zone blobs at tips -->
+          <circle cx="688" cy="98" r="6" fill="#f59e0b" fill-opacity="0.45" stroke="#b45309" stroke-width="1"/>
+          <circle cx="744" cy="98" r="6" fill="#f59e0b" fill-opacity="0.45" stroke="#b45309" stroke-width="1"/>
+          <!-- Sharp crack line -->
+          <line x1="688" y1="98" x2="744" y2="98" stroke="#1a202c" stroke-width="2.2"/>
+          <text x="716" y="92" text-anchor="middle" font-size="9.5" fill="#1a202c" font-weight="700">2a</text>
+
+          <!-- Shared Stress Profile Axes (y=290 is 0, 12px per sigma_0: 1s0=278, 3s0=254, 7.3s0=202.4, 9s0=182 yield line) -->
+          <!-- PANEL A PLOT -->
+          <line x1="56" y1="290" x2="258" y2="290" stroke="#4a5568" stroke-width="1.2"/>
+          <line x1="56" y1="158" x2="56" y2="290" stroke="#4a5568" stroke-width="1.2"/>
+          <line x1="56" y1="182" x2="254" y2="182" stroke="#0f766e" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="252" y="176" text-anchor="end" font-size="9.5" fill="#0f766e">&sigma;<tspan dy="2.5" font-size="7.5">y</tspan><tspan dy="-2.5"> = 9&sigma;</tspan><tspan dy="2.5" font-size="7.5">0</tspan></text>
+          <line x1="56" y1="278" x2="254" y2="278" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,3"/>
+          <text x="51" y="281" text-anchor="end" font-size="9.5" fill="#4a5568">1&sigma;<tspan dy="2.5" font-size="7.5">0</tspan></text>
+          <text x="51" y="257" text-anchor="end" font-size="9.5" fill="#1e4e79" font-weight="700">3&sigma;<tspan dy="2.5" font-size="7.5">0</tspan></text>
+          <path d="M 56 254 C 72 269, 98 276, 155 277.5 L 252 278" fill="none" stroke="#1e4e79" stroke-width="2.4"/>
+          <circle cx="56" cy="254" r="3.5" fill="#1e4e79"/>
+          <text x="155" y="306" text-anchor="middle" font-size="10" fill="#64748b">Distance outward from hole edge &rarr;</text>
+
+          <!-- PANEL B PLOT -->
+          <line x1="342" y1="290" x2="544" y2="290" stroke="#4a5568" stroke-width="1.2"/>
+          <line x1="342" y1="158" x2="342" y2="290" stroke="#4a5568" stroke-width="1.2"/>
+          <line x1="342" y1="182" x2="540" y2="182" stroke="#0f766e" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="538" y="176" text-anchor="end" font-size="9.5" fill="#0f766e">&sigma;<tspan dy="2.5" font-size="7.5">y</tspan><tspan dy="-2.5"> = 9&sigma;</tspan><tspan dy="2.5" font-size="7.5">0</tspan></text>
+          <line x1="342" y1="278" x2="540" y2="278" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,3"/>
+          <text x="337" y="281" text-anchor="end" font-size="9.5" fill="#4a5568">1&sigma;<tspan dy="2.5" font-size="7.5">0</tspan></text>
+          <text x="337" y="206" text-anchor="end" font-size="9.5" fill="#b45309" font-weight="700">7.3&sigma;<tspan dy="2.5" font-size="7.5">0</tspan></text>
+          <path d="M 342 202.4 C 350 250, 368 273, 415 277.2 L 538 278" fill="none" stroke="#b45309" stroke-width="2.4"/>
+          <circle cx="342" cy="202.4" r="3.5" fill="#b45309"/>
+          <text x="441" y="306" text-anchor="middle" font-size="10" fill="#64748b">Distance outward from notch tip &rarr;</text>
+
+          <!-- PANEL C PLOT (with explicit axis break above 9 sigma_0!) -->
+          <line x1="628" y1="290" x2="830" y2="290" stroke="#4a5568" stroke-width="1.2"/>
+          <line x1="628" y1="176" x2="628" y2="290" stroke="#4a5568" stroke-width="1.2"/>
+          <!-- Explicit axis break on y-axis between y=166 and y=176 -->
+          <line x1="623" y1="177" x2="633" y2="173" stroke="#4a5568" stroke-width="1.3"/>
+          <line x1="623" y1="171" x2="633" y2="167" stroke="#4a5568" stroke-width="1.3"/>
+          <line x1="628" y1="149" x2="628" y2="169" stroke="#4a5568" stroke-width="1.2"/>
+          <text x="622" y="156" text-anchor="end" font-size="9" fill="#9b2c2c" font-weight="700">&rarr; &infin;</text>
+
+          <!-- Yield line (9 sigma_0 -> y=182) -->
+          <line x1="628" y1="182" x2="826" y2="182" stroke="#0f766e" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="824" y="176" text-anchor="end" font-size="9.5" fill="#0f766e">&sigma;<tspan dy="2.5" font-size="7.5">y</tspan><tspan dy="-2.5"> (yield cap)</tspan></text>
+          <line x1="628" y1="278" x2="826" y2="278" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,3"/>
+          <text x="623" y="281" text-anchor="end" font-size="9.5" fill="#4a5568">1&sigma;<tspan dy="2.5" font-size="7.5">0</tspan></text>
+
+          <!-- Shaded plastic zone width x: 628..648 -->
+          <rect x="628" y="182" width="20" height="108" fill="#f59e0b" fill-opacity="0.22"/>
+          <text x="653" y="206" font-size="9.5" fill="#b45309" font-weight="700">Plastic zone</text>
+
+          <!-- Dashed theoretical elastic singularity going past axis break -->
+          <path d="M 632 149 C 635 178, 643 228, 668 265 C 685 275, 718 277.5, 824 278" fill="none" stroke="#9b2c2c" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <text x="642" y="158" font-size="9" fill="#9b2c2c">Elastic ideal</text>
+
+          <!-- Actual capped metal stress -->
+          <path d="M 628 182 L 648 182 C 655 234, 672 269, 715 277 L 824 278" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+          <text x="727" y="306" text-anchor="middle" font-size="10" fill="#64748b">Distance ahead of crack tip &rarr;</text>
+        </svg>
+        <figcaption>
+          <strong>Figure 1 — Stress Concentration &amp; Yield Capping.</strong> All three stress plots share an identical vertical scale (with yield strength &sigma;<sub>y</sub> drawn at 9&sigma;<sub>0</sub>, e.g. &sigma;<sub>0</sub> = 40 MPa and &sigma;<sub>y</sub> = 360 MPa) so Panels A and B remain purely elastic. In Panel C, an explicit axis break shows the idealized elastic peak shooting off-scale, while real metal caps local stress at &sigma;<sub>y</sub> across a tiny plastic zone right ahead of the crack tip.
+        </figcaption>
+      </figure>
+
+      <!-- STAGE 2 -->
+      <h3>2. Why Cycles Break What One Load Cannot — The Irreversibility Mechanism</h3>
+      <p>
+        Stress concentration explains <em>where</em> trouble starts, but not yet why a Comet fuselage survived a single 16.5 psi load and then failed after 1,000 cycles at 8.25 psi. If the metal sits safely below its ultimate strength on every single flight, why doesn't each unloading simply undo the previous loading?
+      </p>
+      <p>
+        The answer is a microscopic <strong>one-way ratchet</strong>—an asymmetry that prevents the unloading half of a cycle from erasing the loading half. It operates in two distinct stages:
+      </p>
+      <p>
+        First comes <strong>crack initiation</strong>. Real metals are made of millions of tiny interlocking crystal grains, and even a "smooth" manufactured hole carries microscopic scratches, countersunk knife-edges, or local grain orientations whose slip planes sit tilted at roughly 45&deg; to the pull. Under cyclic stress concentrated by a cutout or rivet hole, a few surface grains locally exceed their slip threshold and slide along crystal planes (called <strong>dislocation slip</strong>), pushing a tiny step of fresh bare metal out into the air. Two irreversibilities lock that damage in. The moment bare metal touches oxygen or humid air, an invisible nanometer-thick oxide film forms on the exposed step, physically preventing those atoms from re-welding smoothly when the load drops. Meanwhile, dislocations tangle inside the crystal, forcing reverse sliding onto slightly neighboring planes instead of retracing the exact original path. Over thousands of cycles, this one-way ratcheting pushes microscopic ridges (<strong>extrusions</strong>) outward and carves razor-sharp trenches (<strong>intrusions</strong>) inward along narrow bands called <strong>persistent slip bands</strong>. The bottom of an intrusion becomes an atomically sharp micro-crack.
+      </p>
+      <p>
+        Second comes <strong>crack propagation</strong>. Once a micro-crack exists, each tensile cycle opens its jaws and triggers plastic shear inside the tiny plastic zone ahead of the tip, stretching and <strong>blunting</strong> the sharp point into a rounded notch while exposing fresh metal that instantly oxidizes. When the load drops, the massive surrounding elastic body snaps back and squeezes the permanently stretched tip shut, folding and <strong>resharpening</strong> the oxidized faces into a brand-new sharp tip slightly farther ahead. Because oxidized metal faces cannot bond back together, each full cycle advances the crack irreversibly by a tiny step—leaving behind a microscopic ripple on the fracture surface called a <strong>fatigue striation</strong>.
+      </p>
+
+      <!-- SVG 2: Irreversible Blunting & Resharpening Cycle -->
+      <figure class="diagram">
+        <svg viewBox="0 0 860 198" role="img" aria-label="Four-step diagram of irreversible fatigue crack advance by blunting, oxidation, and resharpening">
+          <!-- Step Cards -->
+          <rect x="10" y="12" width="196" height="174" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <rect x="224" y="12" width="196" height="174" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <rect x="438" y="12" width="196" height="174" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <rect x="652" y="12" width="198" height="174" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+
+          <!-- Arrows between steps -->
+          <path d="M 209 98 L 221 98" stroke="#1e4e79" stroke-width="2"/>
+          <polygon points="221,98 215,94 215,102" fill="#1e4e79"/>
+          <path d="M 423 98 L 435 98" stroke="#1e4e79" stroke-width="2"/>
+          <polygon points="435,98 429,94 429,102" fill="#1e4e79"/>
+          <path d="M 637 98 L 649 98" stroke="#1e4e79" stroke-width="2"/>
+          <polygon points="649,98 643,94 643,102" fill="#1e4e79"/>
+
+          <!-- Step 1 -->
+          <text x="108" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e4e79">1. Start of Cycle (Unloaded)</text>
+          <rect x="34" y="48" width="148" height="86" rx="3" fill="#dce8f2" stroke="#7d9cb8"/>
+          <polygon points="34,86 106,91 34,96" fill="#ffffff" stroke="#1a202c" stroke-width="1.4"/>
+          <line x1="106" y1="44" x2="106" y2="140" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="106" y="156" text-anchor="middle" font-size="10.5" fill="#4a5568">Sharp tip at a<tspan dy="2.5" font-size="8">n</tspan></text>
+          <text x="108" y="173" text-anchor="middle" font-size="10" fill="#64748b">Crack faces closed</text>
+
+          <!-- Step 2 -->
+          <text x="322" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">2. Peak Tension (&sigma;<tspan dy="2.5" font-size="8">0</tspan><tspan dy="-2.5">)</tspan></text>
+          <text x="322" y="45" text-anchor="middle" font-size="9.5" fill="#b45309" font-weight="700">&uarr; pull &uarr;</text>
+          <rect x="248" y="50" width="148" height="80" rx="3" fill="#dce8f2" stroke="#7d9cb8"/>
+          <text x="322" y="141" text-anchor="middle" font-size="9.5" fill="#b45309" font-weight="700">&darr; pull &darr;</text>
+          <!-- 45 deg slip lines -->
+          <line x1="330" y1="81" x2="352" y2="60" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3,2"/>
+          <line x1="330" y1="99" x2="352" y2="120" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3,2"/>
+          <!-- Blunted open U-crack -->
+          <path d="M 248 73 L 320 80 Q 336 90 320 100 L 248 107 Z" fill="#ffffff" stroke="#1a202c" stroke-width="1.4"/>
+          <!-- Fresh oxidized film (red) along newly exposed blunted arc -->
+          <path d="M 317 80 Q 336 90 317 100" fill="none" stroke="#dc2626" stroke-width="3"/>
+          <line x1="320" y1="48" x2="320" y2="132" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="322" y="157" text-anchor="middle" font-size="10.2" fill="#4a5568">Slip blunts tip forward;</text>
+          <text x="322" y="173" text-anchor="middle" font-size="10.2" fill="#dc2626" font-weight="600">bare tip instantly oxidizes</text>
+
+          <!-- Step 3 -->
+          <text x="536" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e4e79">3. Unloading (Springback)</text>
+          <text x="536" y="45" text-anchor="middle" font-size="9.5" fill="#1e4e79" font-weight="700">&darr; elastic bulk squeezes &darr;</text>
+          <rect x="462" y="50" width="148" height="80" rx="3" fill="#dce8f2" stroke="#7d9cb8"/>
+          <text x="536" y="141" text-anchor="middle" font-size="9.5" fill="#1e4e79" font-weight="700">&uarr; elastic bulk squeezes &uarr;</text>
+          <!-- Folding oxidized walls -->
+          <path d="M 462 82 L 534 86 L 548 90 L 534 94 L 462 98 Z" fill="#ffffff" stroke="#1a202c" stroke-width="1.4"/>
+          <path d="M 534 86 L 548 90 L 534 94" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+          <text x="536" y="157" text-anchor="middle" font-size="10.2" fill="#4a5568">Oxidized faces cannot re-weld;</text>
+          <text x="536" y="173" text-anchor="middle" font-size="10.2" fill="#4a5568">blunted tip folds sharp again</text>
+
+          <!-- Step 4 -->
+          <text x="751" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">4. Net Advance (+&Delta;a)</text>
+          <rect x="676" y="48" width="148" height="86" rx="3" fill="#dce8f2" stroke="#7d9cb8"/>
+          <line x1="748" y1="44" x2="748" y2="140" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+          <path d="M 676 86 L 746 89 L 748 87.5 L 751 89.5 L 766 91 L 751 92.5 L 748 94.5 L 746 93 L 676 96 Z" fill="#ffffff" stroke="#1a202c" stroke-width="1.4"/>
+          <line x1="766" y1="44" x2="766" y2="140" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <text x="755" y="156" text-anchor="middle" font-size="10.5" fill="#0f766e" font-weight="700">a<tspan dy="2.5" font-size="8">n+1</tspan><tspan dy="-2.5"> = a</tspan><tspan dy="2.5" font-size="8">n</tspan><tspan dy="-2.5"> + &Delta;a</tspan></text>
+          <text x="751" y="173" text-anchor="middle" font-size="10" fill="#64748b">Leaves 1 microscopic striation</text>
+        </svg>
+        <figcaption>
+          <strong>Figure 2 — Why Each Cycle Ratchets Forward.</strong> Plastic slip plus rapid surface oxidation breaks symmetry between loading and unloading. Because the oxidized new surface cannot re-bond atom-to-atom when the metal springs back, every tensile cycle leaves an irreversible forward increment &Delta;<em>a</em>.
+        </figcaption>
+      </figure>
+
+      <p>
+        This same plastic-stretching physics also solves the <strong>Comet's 18,000-cycle puzzle</strong>. When de Havilland statically proof-tested its factory fuselage section to 16.5 psi before cyclic testing, the sharp cutout corners were stretched past their yield strength &sigma;<sub>y</sub>. When the 16.5 psi pressure was released, the huge elastic body of surrounding skin snapped back and squeezed those permanently stretched corners into <strong>compressive residual stress</strong>—internal compression locked inside the unloaded metal. During all subsequent 8.25 psi cycles, the tensile hoop stress first had to cancel that built-in squeeze before it could even begin pulling the corner open in tension. Modern engineers exploit this effect intentionally through <strong>shot peening</strong> (bombarding a metal surface with tiny steel or ceramic beads to hammer the top skin into residual compression) and <strong>cold expansion</strong> of rivet holes. Notice the mirror-image hazard too: <strong>welding</strong> locks in the exact opposite—<strong>tensile residual stress</strong>—because molten weld metal shrinks as it cools while constrained by rigid cold plate around it, pre-pulling the weld toe into tension before a single service load arrives. (As a real-world limit, protective residual compression delays initiation and slows growth rather than conferring immortality: a deep scratch, corrosion pit, or heavy overload that breaches the shallow compressive layer lets fatigue resume.)
+      </p>
+
+      <!-- STOP & PREDICT CHECKPOINT 1 -->
+      <div class="prompt-card" data-prompt-id="cp1">
+        <div class="prompt-header">
+          <span class="prompt-badge">Stop &amp; Predict · Checkpoint 1</span>
+          <span class="save-status" id="status_cp1">Not saved yet</span>
+        </div>
+        <div class="prompt-title">Orientation, Yield Limits &amp; Sub-Yield Damage</div>
+        <p style="margin-bottom: 8px;">
+          A wide aluminum tension plate (&sigma;<sub>y</sub> = 350 MPa) is repeatedly pulled from 0 to &sigma;<sub>0</sub> = 60 MPa. Engineers cut an elliptical access port whose full axes measure 40 mm and 10 mm (half-axes 20 mm and 5 mm).
+        </p>
+        <ol class="subquestions">
+          <li>Compute Inglis's elastic peak stress &sigma;<sub>peak</sub> at the port edge if the 40 mm axis runs <strong>perpendicular</strong> to the pull versus <strong>parallel</strong> to the pull.</li>
+          <li>In the worse orientation, does the metal at the edge actually reach the number your elastic formula predicts? Explain what physically happens on the very first load.</li>
+          <li>Suppose the engineers pick the safer (parallel) orientation, keeping &sigma;<sub>peak</sub> well below &sigma;<sub>y</sub>. Why can repeated cycling still eventually initiate and advance a crack there instead of flexing back and forth harmlessly?</li>
+        </ol>
+        <textarea
+          class="answer-box"
+          id="input_cp1"
+          data-label="Part 2 — Checkpoint 1 (Inglis, Yield Limit & Irreversibility)"
+          placeholder="Work out both orientations (1), check against yield strength (2), and explain the cyclic asymmetry (3) before revealing."
+        ></textarea>
+        <div class="prompt-actions">
+          <button class="btn-reveal" type="button" data-reveal-for="cp1">Reveal Model Explanation</button>
+          <span class="peek-warning" id="warn_cp1">Write a brief attempt first—even 2 lines—then click again if you want to reveal.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_cp1">
+          <div class="rubric-label">Model Explanation · Checkpoint 1</div>
+          <p><strong>1. Orientation math:</strong> Perpendicular to the pull, <em>a</em> = 20 mm and <em>b</em> = 5 mm, so <em>K</em><sub>t</sub> = 1 + 2(20/5) = <strong>9.0</strong>, giving an elastic prediction of &sigma;<sub>peak</sub> = 9.0 &times; 60 = <strong>540 MPa</strong>. Parallel to the pull, <em>a</em> = 5 mm and <em>b</em> = 20 mm, so <em>K</em><sub>t</sub> = 1 + 2(5/20) = <strong>1.5</strong>, giving &sigma;<sub>peak</sub> = 1.5 &times; 60 = <strong>90 MPa</strong>—a sixfold drop in peak stress just from rotating the same cutout 90&deg;.</p>
+          <p><strong>2. Elastic limit check:</strong> No—the metal never actually reaches 540 MPa because that exceeds &sigma;<sub>y</sub> = 350 MPa. On the very first pull, a small plastic zone at the port's tip yields permanently, capping local stress near ~350 MPa while concentrating plastic strain at the tip (and leaving local compressive residual stress when unloaded).</p>
+          <p><strong>3. Why 90 MPa can still crack over cycles:</strong> Even when macroscopic stress sits far below &sigma;<sub>y</sub>, microscopic scratches, machining marks, and favorably tilted surface crystal grains locally slip on the tensile upstroke. Surface oxidation of the newly exposed slip step and dislocation tangling prevent clean reverse slip on unloading, ratcheting persistent slip bands into sharp surface intrusions that nucleate a micro-crack; once formed, each cycle's blunting-oxidation-resharpening step advances it irreversibly.</p>
+          <div class="self-grade-bar" data-grade-for="cp1">
+            <span>Self-check:</span>
+            <button type="button" class="grade-btn" data-val="Nailed it">Nailed it</button>
+            <button type="button" class="grade-btn" data-val="Partially right">Partially right</button>
+            <button type="button" class="grade-btn" data-val="Missed key step">Missed key step</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3 -->
+      <h3>3. Why Cracks Accelerate and Snap — Stress Intensity, Toughness &amp; Paris' Law</h3>
+      <p>
+        Once a true sharp crack exists (&rho; &rarr; 0), Inglis's formula blows up toward infinity for <em>every</em> crack, whether it is 1 millimeter or 100 millimeters long. We need a sharper tool that separates a harmless 1 mm flaw from a lethal 20 mm crack.
+      </p>
+      <p>
+        In 1921, A. A. Griffith reframed fracture around energy: a crack snaps open when the elastic spring energy released by extending it exceeds the energy needed to create new fracture surfaces (plus local plastic work in metals). In 1957, George Irwin turned that energy balance into an engineering workhorse by proving that the entire stress field just ahead of a sharp crack tip is controlled by one number: the opening-mode <strong>stress intensity factor</strong>, <em>K</em>:
+      </p>
+
+      <div class="formula-block">
+        <div class="formula-eq">
+          <span class="var">K</span> = <span class="var">Y</span> &middot; &sigma;<sub>0</sub> &middot; <span class="sqrt">&radic;<span class="sqrt-rad">&pi;<span class="var">a</span></span></span>
+        </div>
+        <div class="formula-note">
+          <strong>Irwin's stress intensity factor (units: MPa&radic;m).</strong> &sigma;<sub>0</sub> is remote nominal tension (MPa); <em>a</em> is crack size converted to <strong>meters (m)</strong>—half-length for an internal crack of total length 2<em>a</em>, or full depth for an edge crack; <em>Y</em> is a dimensionless geometry factor (1.0 for a small center crack in a wide plate; 1.12 for a shallow edge crack; higher as the crack spans a larger share of a finite plate).
+        </div>
+      </div>
+
+      <p>
+        Every alloy has a critical ceiling on <em>K</em> called its <strong>fracture toughness</strong>, <em>K</em><sub>c</sub>. For thick plates—where surrounding metal constrains sideways thinning and makes the tip behave more rigidly—this material lower bound is written <strong><em>K</em><sub>Ic</sub></strong> (plane-strain fracture toughness). As long as <em>K</em> &lt; <em>K</em><sub>Ic</sub>, a single load will not snap the part. The instant a growing crack pushes <em>K</em> up to <em>K</em><sub>Ic</sub>, released elastic energy overwhelms the metal and the crack tears straight across the cross-section in milliseconds—<strong>fast fracture</strong>.
+      </p>
+      <p>
+        Here lies one of structural engineering's most dangerous traps: <strong>yield strength (&sigma;<sub>y</sub>) and fracture toughness (<em>K</em><sub>Ic</sub>) often trade off against each other.</strong> Hardening an alloy so its atomic planes resist sliding raises &sigma;<sub>y</sub>, but also makes it harder for a crack tip to yield plastically and blunt itself—lowering <em>K</em><sub>Ic</sub>. In aerospace aluminum, peak-aged 7075-T6 has ~45% higher yield strength than 2024-T3 (~500 MPa vs. ~345 MPa), yet significantly <em>lower</em> thick-plate fracture toughness (~24 vs. ~34 MPa&radic;m). That is why aircraft designers use 7075-T6 on upper wing skins (which compress in flight, pressing cracks shut) and tougher 2024-T3 on tension-loaded fuselages and lower wing skins.
+      </p>
+      <p>
+        While <em>K</em> sits below <em>K</em><sub>Ic</sub>, how fast does a fatigue crack grow on each cycle? Let &Delta;&sigma; be the tensile cyclic nominal stress range (for loading from 0 to &sigma;<sub>0</sub>, &Delta;&sigma; = &sigma;<sub>0</sub>; compressive portions below zero press the crack faces shut and contribute little to opening growth). That drives a cyclic stress-intensity swing &Delta;<em>K</em> = <em>Y</em> &middot; &Delta;&sigma; &middot; &radic;(&pi;<em>a</em>). Below a tiny <strong>threshold</strong> (&Delta;<em>K</em><sub>th</sub>), a crack grows negligibly slowly or arrests. Above &Delta;<em>K</em><sub>th</sub>, in the stable propagation regime, Paul Paris showed in 1961 that crack growth per cycle follows a steep power law:
+      </p>
+
+      <div class="formula-block">
+        <div class="formula-eq">
+          <span class="frac"><span class="frac-num">d<span class="var">a</span></span><span class="frac-den">d<span class="var">N</span></span></span> = <span class="var">C</span> (&Delta;<span class="var">K</span>)<sup><span class="var">m</span></sup>
+        </div>
+        <div class="formula-note">
+          <strong>Paris' law of fatigue crack growth.</strong> d<em>a</em>/d<em>N</em> is crack advance per cycle (e.g., m/cycle); <em>C</em> and <em>m</em> are empirical material constants. For most structural steels and aluminums, the exponent <em>m</em> sits around <strong>3 to 4</strong> (commonly ~3 for steels and 3 to 5 for aluminum alloys).
+        </div>
+      </div>
+
+      <p>
+        Pause and notice the compounding convexity hiding inside <em>m</em> &approx; 3. First, <strong>stress sensitivity is cubic</strong>: doubling cyclic stress &Delta;&sigma; doubles &Delta;<em>K</em>, which accelerates crack growth by 2<sup>3</sup> = <strong>8&times;</strong> (or 16&times; at <em>m</em> = 4). Second, <strong>growth feeds on itself even under constant load</strong>: as <em>a</em> increases, &Delta;<em>K</em> &prop; &radic;<em>a</em> rises, so d<em>a</em>/d<em>N</em> &prop; <em>a</em><sup><em>m</em>/2</sup>. At <em>m</em> = 3, quadrupling crack length multiplies growth speed by 8&times;. A fatigue crack therefore spends 80–90% of its life invisibly small, then rockets upward like a hockey stick in its final few percent of cycles until <em>a</em> hits the critical depth <em>a</em><sub>c</sub> and snaps.
+      </p>
+
+      <div class="worked-box">
+        <div class="worked-title">Worked Example — Same Load, Two Alloys</div>
+        <p>
+          Take a thick plate carrying cyclic tension from 0 to &sigma;<sub>0</sub> = 120 MPa (&Delta;&sigma; = 120 MPa) with a shallow edge crack (<em>Y</em> = 1.12). First test thick <strong>7075-T6 aluminum</strong> (&sigma;<sub>y</sub> = 500 MPa, <em>K</em><sub>Ic</sub> = 24 MPa&radic;m):
+        </p>
+        <p>
+          &bull; At <em>a</em> = 1 mm = 0.001 m: &Delta;<em>K</em> = 1.12 &times; 120 &times; &radic;(&pi; &times; 0.001) = 134.4 &times; 0.05605 &approx; <strong>7.5 MPa&radic;m</strong>. Safe against immediate snap (7.5 &lt; 24), so it creeps forward by fractions of a micrometer per cycle.<br />
+          &bull; At <em>a</em> = 4 mm = 0.004 m (4&times; longer): &radic;<em>a</em> doubles, so &Delta;<em>K</em> doubles to <strong>15.1 MPa&radic;m</strong>. With <em>m</em> = 3, crack growth speed jumps by 2<sup>3</sup> = <strong>8&times;</strong>.<br />
+          &bull; Setting <em>K</em> = <em>K</em><sub>Ic</sub> gives the critical depth where fast fracture triggers: <em>a</em><sub>c</sub> = (1/&pi;) &middot; [<em>K</em><sub>Ic</sub> / (<em>Y</em>&sigma;<sub>0</sub>)]<sup>2</sup> = (1/&pi;) &middot; [24 / (1.12 &times; 120)]<sup>2</sup> = (1/&pi;)(0.1786)<sup>2</sup> &approx; 0.0102 m = <strong>10.2 mm</strong>. At barely a centimeter of crack depth—under less than a quarter of its yield strength—the plate snaps cleanly in two.
+        </p>
+        <p style="margin-bottom: 0;">
+          Now swap in lower-strength, tougher <strong>2024-T3 aluminum</strong> (&sigma;<sub>y</sub> = 345 MPa, <em>K</em><sub>Ic</sub> = 34 MPa&radic;m) at the exact same 120 MPa pull: <em>a</em><sub>c</sub> = (1/&pi;) &middot; [34 / (1.12 &times; 120)]<sup>2</sup> &approx; 0.0204 m = <strong>20.4 mm</strong>. Because <em>a</em><sub>c</sub> scales with <em>K</em><sub>Ic</sub><sup>2</sup>, a 42% gain in toughness <strong>doubles</strong> the crack length the structure can safely survive before failing.
+        </p>
+      </div>
+
+      <p>
+        One more crucial material split governs long-life design: the <strong>S–N curve</strong> (developed by August W&ouml;hler in the 1860s after railway axles kept snapping), which plots cyclic stress amplitude against the number of cycles to failure <em>N</em> on a logarithmic scale. Plain carbon and low-alloy <strong>steels</strong> tested in dry air exhibit a sharp horizontal "knee" around 10<sup>6</sup> to 10<sup>7</sup> cycles: below this floor—called the <strong>endurance limit</strong> (<em>S</em><sub>e</sub>, typically ~40–50% of &sigma;<sub>UTS</sub> for smooth lab bars)—a steel component can theoretically endure indefinitely without initiating a fatigue crack. (Two vital caveats: corrosive environments such as saltwater, elevated temperatures, or ultra-high-cycle regimes beyond 10<sup>8</sup> cycles can erode or erase that flat floor, and notches still multiply nominal stress above <em>S</em><sub>e</sub> locally.) <strong>Aluminum alloys</strong> have <em>no true endurance limit</em>: their S–N curve keeps sloping gently downward forever, so engineers always quote aluminum's fatigue strength at a chosen cycle count (such as 10<sup>7</sup> cycles) and assume cracks will eventually appear if cycles accumulate long enough.
+      </p>
+
+      <!-- SVG 3: Two-Panel S-N Curve & Crack Growth Hockey Stick -->
+      <figure class="diagram">
+        <svg viewBox="0 0 860 305" role="img" aria-label="Left: S-N curves comparing steel endurance limit with aluminum alloy. Right: Crack length versus cycles showing Paris law acceleration and critical crack depth for 7075-T6 and 2024-T3.">
+          <!-- Left Panel Frame -->
+          <rect x="10" y="10" width="412" height="285" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <text x="216" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#1a202c">A. S–N Curve (Smooth Bars, Dry Air)</text>
+
+          <!-- Axes Left: x=68..396 (6 decades: 10^3 to 10^9, 54.6px each), y=252 (0 MPa) to y=52 (500 MPa) => 0.4px/MPa -->
+          <line x1="68" y1="252" x2="398" y2="252" stroke="#4a5568" stroke-width="1.3"/>
+          <line x1="68" y1="50" x2="68" y2="252" stroke="#4a5568" stroke-width="1.3"/>
+
+          <!-- Horizontal grid & Y labels -->
+          <line x1="68" y1="212" x2="396" y2="212" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="62" y="216" text-anchor="end" font-size="10" fill="#64748b">100</text>
+          <line x1="68" y1="172" x2="396" y2="172" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="62" y="176" text-anchor="end" font-size="10" fill="#64748b">200</text>
+          <line x1="68" y1="132" x2="396" y2="132" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="62" y="136" text-anchor="end" font-size="10" fill="#64748b">300</text>
+          <line x1="68" y1="92" x2="396" y2="92" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="62" y="96" text-anchor="end" font-size="10" fill="#64748b">400</text>
+          <line x1="68" y1="52" x2="396" y2="52" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="62" y="56" text-anchor="end" font-size="10" fill="#64748b">500</text>
+          <text x="24" y="152" text-anchor="middle" font-size="10.5" fill="#4a5568" font-weight="600" transform="rotate(-90 24 152)">Stress Amplitude S (MPa)</text>
+
+          <!-- X ticks (log scale) -->
+          <text x="68" y="268" text-anchor="middle" font-size="10" fill="#4a5568">10<tspan dy="-4" font-size="7.5">3</tspan></text>
+          <text x="123" y="268" text-anchor="middle" font-size="10" fill="#4a5568">10<tspan dy="-4" font-size="7.5">4</tspan></text>
+          <text x="177" y="268" text-anchor="middle" font-size="10" fill="#4a5568">10<tspan dy="-4" font-size="7.5">5</tspan></text>
+          <text x="232" y="268" text-anchor="middle" font-size="10" fill="#4a5568">10<tspan dy="-4" font-size="7.5">6</tspan></text>
+          <text x="287" y="268" text-anchor="middle" font-size="10" fill="#4a5568">10<tspan dy="-4" font-size="7.5">7</tspan></text>
+          <text x="341" y="268" text-anchor="middle" font-size="10" fill="#4a5568">10<tspan dy="-4" font-size="7.5">8</tspan></text>
+          <text x="396" y="268" text-anchor="middle" font-size="10" fill="#4a5568">10<tspan dy="-4" font-size="7.5">9</tspan></text>
+          <text x="232" y="285" text-anchor="middle" font-size="10.5" fill="#4a5568" font-weight="600">Cycles to Failure N (log scale)</text>
+
+          <!-- Steel curve: 460MPa (y=68) at 10^3 -> 320MPa (y=124) at 10^6 (x=232), then flat to 10^9 -->
+          <path d="M 68 68 L 232 124 L 396 124" fill="none" stroke="#1e4e79" stroke-width="2.6"/>
+          <circle cx="232" cy="124" r="4" fill="#1e4e79"/>
+          <text x="237" y="114" font-size="10" fill="#1e4e79" font-weight="700">Steel endurance limit (S<tspan dy="2.5" font-size="7.5">e</tspan><tspan dy="-2.5">)</tspan></text>
+          <text x="237" y="139" font-size="9.2" fill="#4a5568">(knee ~10<tspan dy="-3" font-size="7">6</tspan><tspan dy="3">&ndash;10</tspan><tspan dy="-3" font-size="7">7</tspan><tspan dy="3">; corrosion erodes floor)</tspan></text>
+
+          <!-- Aluminum 2024-T3 curve: 310MPa (y=128) at 10^3 -> 130MPa (y=200) at 10^7 (x=287) -> 105MPa (y=210) at 10^9 -->
+          <path d="M 68 128 C 135 162, 210 189, 287 200 L 396 211" fill="none" stroke="#b45309" stroke-width="2.6"/>
+          <text x="195" y="226" font-size="10" fill="#b45309" font-weight="700">Aluminum (2024-T3): no flat floor</text>
+          <text x="195" y="239" font-size="9.5" fill="#64748b">keeps sloping down past 10<tspan dy="-3" font-size="7">7</tspan><tspan dy="3"> cycles</tspan></text>
+
+          <!-- Right Panel Frame -->
+          <rect x="438" y="10" width="412" height="285" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <text x="644" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#1a202c">B. Crack Growth at Constant &Delta;&sigma; = 120 MPa</text>
+
+          <!-- Axes Right: x=496..824, y=252 (0 mm) to y=52 (25 mm) => 8px/mm -->
+          <line x1="496" y1="252" x2="826" y2="252" stroke="#4a5568" stroke-width="1.3"/>
+          <line x1="496" y1="50" x2="496" y2="252" stroke="#4a5568" stroke-width="1.3"/>
+
+          <!-- Grid & Y labels (0, 5, 10, 15, 20, 25 mm) -->
+          <line x1="496" y1="212" x2="824" y2="212" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="490" y="216" text-anchor="end" font-size="10" fill="#64748b">5</text>
+          <line x1="496" y1="172" x2="824" y2="172" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="490" y="176" text-anchor="end" font-size="10" fill="#64748b">10</text>
+          <line x1="496" y1="132" x2="824" y2="132" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="490" y="136" text-anchor="end" font-size="10" fill="#64748b">15</text>
+          <line x1="496" y1="92" x2="824" y2="92" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="490" y="96" text-anchor="end" font-size="10" fill="#64748b">20</text>
+          <line x1="496" y1="52" x2="824" y2="52" stroke="#e2dfd7" stroke-width="1"/>
+          <text x="490" y="56" text-anchor="end" font-size="10" fill="#64748b">25</text>
+          <text x="454" y="152" text-anchor="middle" font-size="10.5" fill="#4a5568" font-weight="600" transform="rotate(-90 454 152)">Edge Crack Depth a (mm)</text>
+
+          <!-- Detection threshold band at a = 5 mm (y = 212) -->
+          <line x1="496" y1="212" x2="824" y2="212" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <text x="502" y="207" font-size="9.5" fill="#0f766e" font-weight="600">Typical scan detection limit (~5 mm)</text>
+
+          <!-- 7075-T6 curve: starts at 0.5mm (y=248), creeps slowly, accelerates to a_c = 10.2 mm (y=170.4) at x=685, snaps vertically -->
+          <path d="M 496 248 C 570 246, 632 238, 662 212 C 674 198, 681 184, 685 170.4" fill="none" stroke="#9b2c2c" stroke-width="2.5"/>
+          <line x1="685" y1="170.4" x2="685" y2="52" stroke="#9b2c2c" stroke-width="1.6" stroke-dasharray="3,2"/>
+          <circle cx="685" cy="170.4" r="4.2" fill="#9b2c2c"/>
+          <text x="678" y="160" text-anchor="end" font-size="10" fill="#9b2c2c" font-weight="700">7075-T6 snaps</text>
+          <text x="678" y="173" text-anchor="end" font-size="9.5" fill="#9b2c2c">a<tspan dy="2.5" font-size="7.5">c</tspan><tspan dy="-2.5"> = 10.2 mm</tspan></text>
+
+          <!-- 2024-T3 curve: slower/higher toughness, reaches a_c = 20.4 mm (y=88.8) at x=798 -->
+          <path d="M 496 248 C 618 246, 708 238, 756 212 C 779 190, 790 144, 798 88.8" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+          <line x1="798" y1="88.8" x2="798" y2="52" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="3,2"/>
+          <circle cx="798" cy="88.8" r="4.2" fill="#0f766e"/>
+          <text x="791" y="78" text-anchor="end" font-size="10" fill="#0f766e" font-weight="700">2024-T3 snaps</text>
+          <text x="791" y="91" text-anchor="end" font-size="9.5" fill="#0f766e">a<tspan dy="2.5" font-size="7.5">c</tspan><tspan dy="-2.5"> = 20.4 mm</tspan></text>
+
+          <!-- Annotation for long invisible phase -->
+          <text x="588" y="239" text-anchor="middle" font-size="9.5" fill="#64748b">~80%+ of life spent tiny &amp; quiet</text>
+          <text x="660" y="285" text-anchor="middle" font-size="10.5" fill="#4a5568" font-weight="600">Accumulated Load Cycles N &rarr;</text>
+        </svg>
+        <figcaption>
+          <strong>Figure 3 — Cycles-to-Failure vs. Crack-Growth Acceleration.</strong> Left: steel's dry-air endurance limit knee contrasts with aluminum's endlessly sloping curve. Right: both curves match the worked example (&Delta;&sigma; = 120 MPa, <em>Y</em> = 1.12), illustrating how Paris' law hides a crack for most of its life before racing vertically into fast fracture at <em>a</em><sub>c</sub>.
+        </figcaption>
+      </figure>
+
+      <!-- STAGE 4 -->
+      <h3>4. Reading Broken Metal — Forensic Fracture Signatures</h3>
+      <p>
+        When a metal part breaks in the real world, its exposed fracture face acts like a flight-data recorder. Before judging whether a failure came from a single catastrophic overload or slow fatigue, engineers inspect three visual signatures.
+      </p>
+      <p>
+        A pure <strong>single-event overload</strong> shows no gradual growth zone at all: ductile metal stretches thin like taffy before tearing (called <strong>necking</strong>) and leaves a uniformly rough, fibrous gray surface, while brittle overload leaves a uniformly bright, faceted, crystalline face. By contrast, a <strong>fatigue fracture</strong> splits the cross-section into two unmistakably different territories:
+      </p>
+      <p>
+        First is the <strong>smooth fatigue propagation zone</strong> radiating outward from one or more surface origins (a notch, hole, corrosion pit, or weld toe). Because the crack crept across slowly, its mating faces rubbed flat and velvety. Whenever real-world service loads pause, shift in magnitude, or let humidity stain the resting crack front, the arrest leaves a curved, concentric arc visible to the naked eye called a <strong>beach mark</strong> (or clamshell mark). Keep one crucial distinction locked: <em>beach marks</em> are naked-eye records of load-history changes (hundreds or thousands of cycles apart), whereas <em>striations</em> are electron-microscope ripples marking single load cycles. A specimen cycled nonstop at steady amplitude in a lab often shows microscopic striations with zero visible beach marks.
+      </p>
+      <p>
+        Second is the <strong>final fast-fracture zone</strong>—rough, jagged, or crystalline—where the remaining cross-section suddenly snapped once <em>K</em> reached <em>K</em><sub>c</sub>. The ratio of smooth area to rough area reads out the part's operating stress directly from Irwin's equation. If the smooth fatigue zone covers 70–90% of the broken face and the rough snap zone is tiny, nominal service stress was <strong>low</strong> (the crack had to eat across most of the bar before &sigma;<sub>0</sub>&radic;(&pi;<em>a</em>) finally hit <em>K</em><sub>c</sub>). If the smooth zone is a tiny 5–15% thumbnail and 85–95% is rough fast fracture, either nominal stress was <strong>high</strong> or the metal's <strong>toughness <em>K</em><sub>c</sub> was low</strong>—even a shallow crack hit <em>K</em><sub>c</sub> right away. Finally, when severe stress concentration wraps around a sharp circumferential groove or step fillet, cracks initiate simultaneously at multiple points around the edge; where adjacent crack fronts grow on slightly offset planes and merge, they form short vertical steps called <strong>ratchet marks</strong> pointing inward toward an interior final-fracture island.
+      </p>
+
+      <!-- SVG 4: Forensic Fracture Surface Field Guide -->
+      <figure class="diagram">
+        <svg viewBox="0 0 860 255" role="img" aria-label="Three forensic fracture surface patterns: low-stress fatigue, high-stress or low-toughness fatigue, and severe notch multi-origin fatigue">
+          <!-- Card frames -->
+          <rect x="10" y="10" width="268" height="235" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <rect x="296" y="10" width="268" height="235" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+          <rect x="582" y="10" width="268" height="235" rx="8" fill="#fbfaf7" stroke="#e2dfd7"/>
+
+          <!-- Pattern 1: Low nominal stress (~75% smooth, 25% rough) -->
+          <text x="144" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a202c">1. Low Nominal Stress Fatigue</text>
+          <defs>
+            <clipPath id="clip1"><circle cx="144" cy="116" r="64"/></clipPath>
+            <clipPath id="clip2"><circle cx="430" cy="116" r="64"/></clipPath>
+            <clipPath id="clip3"><circle cx="716" cy="116" r="64"/></clipPath>
+            <pattern id="roughHatch" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M 0 3 L 3 0 L 6 3 L 3 6 Z" fill="none" stroke="#64748b" stroke-width="0.8"/>
+            </pattern>
+          </defs>
+
+          <!-- Shaft 1 -->
+          <g clip-path="url(#clip1)">
+            <!-- Smooth fatigue background -->
+            <circle cx="144" cy="116" r="64" fill="#e5e9ef"/>
+            <!-- Concentric beach marks radiating from top origin (144, 52) -->
+            <circle cx="144" cy="52" r="24" fill="none" stroke="#64748b" stroke-width="1.2"/>
+            <circle cx="144" cy="52" r="46" fill="none" stroke="#64748b" stroke-width="1.2"/>
+            <circle cx="144" cy="52" r="70" fill="none" stroke="#475569" stroke-width="1.3"/>
+            <circle cx="144" cy="52" r="92" fill="none" stroke="#475569" stroke-width="1.4"/>
+            <!-- Small rough final fracture bottom crescent (~25%) -->
+            <path d="M 76 144 Q 144 134 212 144 L 212 186 L 76 186 Z" fill="#cbd5e1"/>
+            <path d="M 76 144 Q 144 134 212 144 L 212 186 L 76 186 Z" fill="url(#roughHatch)"/>
+            <path d="M 76 144 Q 144 134 212 144" fill="none" stroke="#1a202c" stroke-width="1.6"/>
+          </g>
+          <circle cx="144" cy="116" r="64" fill="none" stroke="#1a202c" stroke-width="1.8"/>
+          <!-- Origin dot -->
+          <circle cx="144" cy="52" r="4" fill="#b45309"/>
+          <text x="144" y="47" text-anchor="middle" font-size="9.5" fill="#b45309" font-weight="700">Origin</text>
+          <text x="144" y="106" text-anchor="middle" font-size="10" fill="#1e4e79" font-weight="700">~75% Smooth</text>
+          <text x="144" y="119" text-anchor="middle" font-size="9.5" fill="#4a5568">(beach marks)</text>
+          <text x="144" y="162" text-anchor="middle" font-size="9.5" fill="#1a202c" font-weight="700">~25% Rough snap</text>
+          <text x="144" y="202" text-anchor="middle" font-size="10.5" fill="#4a5568">Large crack needed before K hits K<tspan dy="2.5" font-size="8">c</tspan><tspan dy="-2.5">.</tspan></text>
+          <text x="144" y="218" text-anchor="middle" font-size="10.5" fill="#4a5568">Confirms low nominal stress.</text>
+
+          <!-- Pattern 2: High stress / Low toughness (~12% smooth, 88% rough) -->
+          <text x="430" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a202c">2. High Stress or Low Toughness</text>
+          <g clip-path="url(#clip2)">
+            <circle cx="430" cy="116" r="64" fill="#cbd5e1"/>
+            <circle cx="430" cy="116" r="64" fill="url(#roughHatch)"/>
+            <!-- Small smooth thumbnail at top (~12%) -->
+            <path d="M 392 52 Q 430 92 468 52 Z" fill="#e5e9ef" stroke="#1a202c" stroke-width="1.6"/>
+            <circle cx="430" cy="52" r="14" fill="none" stroke="#64748b" stroke-width="1.1"/>
+            <circle cx="430" cy="52" r="24" fill="none" stroke="#64748b" stroke-width="1.1"/>
+          </g>
+          <circle cx="430" cy="116" r="64" fill="none" stroke="#1a202c" stroke-width="1.8"/>
+          <circle cx="430" cy="52" r="4" fill="#b45309"/>
+          <text x="430" y="47" text-anchor="middle" font-size="9.5" fill="#b45309" font-weight="700">Origin</text>
+          <text x="430" y="74" text-anchor="middle" font-size="9" fill="#1e4e79" font-weight="700">~12%</text>
+          <text x="430" y="130" text-anchor="middle" font-size="10.5" fill="#1a202c" font-weight="700">~88% Rough</text>
+          <text x="430" y="144" text-anchor="middle" font-size="9.5" fill="#4a5568">fast-fracture zone</text>
+          <text x="430" y="202" text-anchor="middle" font-size="10.5" fill="#4a5568">Tiny crack immediately hit K<tspan dy="2.5" font-size="8">c</tspan><tspan dy="-2.5">.</tspan></text>
+          <text x="430" y="218" text-anchor="middle" font-size="10.5" fill="#4a5568">High &sigma;<tspan dy="2.5" font-size="8">0</tspan><tspan dy="-2.5"> or brittle low-K</tspan><tspan dy="2.5" font-size="8">c</tspan><tspan dy="-2.5"> alloy.</tspan></text>
+
+          <!-- Pattern 3: Severe Notch / Multi-Origin (Ratchet marks + central island) -->
+          <text x="716" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a202c">3. Severe Notch (Multi-Origin)</text>
+          <g clip-path="url(#clip3)">
+            <circle cx="716" cy="116" r="64" fill="#e5e9ef"/>
+            <!-- Concentric beach rings inward from rim -->
+            <circle cx="716" cy="116" r="52" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="14,4"/>
+            <circle cx="716" cy="116" r="40" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="12,4"/>
+            <!-- Ratchet marks stepping inward from perimeter -->
+            <line x1="716" y1="52" x2="716" y2="76" stroke="#b45309" stroke-width="2.1"/>
+            <line x1="766" y1="76" x2="749" y2="90" stroke="#b45309" stroke-width="2.1"/>
+            <line x1="777" y1="134" x2="755" y2="128" stroke="#b45309" stroke-width="2.1"/>
+            <line x1="736" y1="177" x2="729" y2="155" stroke="#b45309" stroke-width="2.1"/>
+            <line x1="674" y1="164" x2="689" y2="147" stroke="#b45309" stroke-width="2.1"/>
+            <line x1="655" y1="100" x2="677" y2="105" stroke="#b45309" stroke-width="2.1"/>
+            <!-- Central rough fast-fracture island -->
+            <ellipse cx="716" cy="118" rx="28" ry="24" fill="#cbd5e1" stroke="#1a202c" stroke-width="1.5"/>
+            <ellipse cx="716" cy="118" rx="28" ry="24" fill="url(#roughHatch)"/>
+          </g>
+          <circle cx="716" cy="116" r="64" fill="none" stroke="#1a202c" stroke-width="1.8"/>
+          <text x="716" y="121" text-anchor="middle" font-size="9.5" fill="#1a202c" font-weight="700">Final snap</text>
+          <text x="786" y="68" font-size="9.5" fill="#b45309" font-weight="700">Ratchet</text>
+          <text x="786" y="79" font-size="9.5" fill="#b45309" font-weight="700">marks</text>
+          <text x="716" y="202" text-anchor="middle" font-size="10.5" fill="#4a5568">Sharp groove/fillet triggers cracks</text>
+          <text x="716" y="218" text-anchor="middle" font-size="10.5" fill="#4a5568">around the full perimeter at once.</text>
+        </svg>
+        <figcaption>
+          <strong>Figure 4 — Forensic Fracture Field Guide.</strong> Comparing the smooth beach-marked propagation area to the rough fast-fracture area reveals nominal stress level, while perimeter ratchet marks flag severe geometric stress concentration.
+        </figcaption>
+      </figure>
+
+      <!-- STAGE 5 -->
+      <h3>5. Designing Structures That Survive Flaws</h3>
+      <p>
+        Modern fatigue engineering translates these laws into three lines of defense. First, <strong>starve stress concentration and cyclic swing</strong>: use generous fillet radii (&rho; &uarr;), align cutouts with the dominant load, polish critical surfaces, and keep benign-environment steel parts below their endurance limit where practical. Second, <strong>lock in compressive residual stress</strong> (shot peening, cold-expanding fastener holes) while controlling or relieving tensile residual stress around welds.
+      </p>
+      <p>
+        Third—and the direct legacy of the Comet investigation—is <strong>damage-tolerant and fail-safe design</strong>. Instead of pretending a complex structure will stay crack-free forever, engineers assume tiny flaws already exist on day one. They select tougher alloys (higher <em>K</em><sub>Ic</sub>) so <em>a</em><sub>c</sub> is large enough to spot long before Paris' law goes vertical; they bond or rivet circumferential reinforcement bands called <strong>tear straps</strong> inside fuselage skins to absorb load and drop <em>K</em> if a skin crack reaches them; and they set inspection schedules so a crack just under the scanner's detection limit cannot grow to <em>a</em><sub>c</sub> before at least two inspections pass. When inspectors do catch a live crack in a field structure, they sometimes perform <strong>stop-drilling</strong>—boring a rounded hole at the crack tip to increase &rho; and temporarily blunt local stress concentration. Keep two hard limits of stop-drilling in mind: the drill must remove the entire damaged plastic zone ahead of the tip or a new crack re-initiates immediately, and a stop-drilled crack is still a long blunted slot of half-length <em>a</em> (not an isolated circular hole with <em>K</em><sub>t</sub> = 3), so stop-drilling <em>delays</em> growth rather than permanently eliminating it unless paired with a load-sharing repair.
+      </p>
+
+      <!-- STOP & PREDICT CHECKPOINT 2 -->
+      <div class="prompt-card" data-prompt-id="cp2">
+        <div class="prompt-header">
+          <span class="prompt-badge">Stop &amp; Predict · Checkpoint 2</span>
+          <span class="save-status" id="status_cp2">Not saved yet</span>
+        </div>
+        <div class="prompt-title">Fracture Signatures, Critical Length &amp; Paris Scaling</div>
+        <p style="margin-bottom: 8px;">
+          Two identical thick brackets made from the same alloy (<em>K</em><sub>Ic</sub> = 30 MPa&radic;m) fail in service. Bracket A's fracture face is 80% smooth with curved beach marks from one corner and 20% rough; Bracket B's face is 15% smooth with beach marks and 85% rough.
+        </p>
+        <ol class="subquestions">
+          <li>Which bracket experienced higher cyclic nominal stress in service? Tie your answer directly to <em>K</em> = <em>Y</em>&sigma;<sub>0</sub>&radic;(&pi;<em>a</em>) and <em>K</em><sub>Ic</sub>.</li>
+          <li>An inspector finds a 2 mm edge crack (<em>Y</em> = 1.12) in a third identical bracket running from 0 to &sigma;<sub>0</sub> = 100 MPa. Compute its critical crack depth <em>a</em><sub>c</sub> (in mm).</li>
+          <li>Assuming Paris exponent <em>m</em> = 3, by what factor does the crack's growth rate d<em>a</em>/d<em>N</em> increase by the time it reaches 8 mm compared to its growth rate at 2 mm?</li>
+        </ol>
+        <textarea
+          class="answer-box"
+          id="input_cp2"
+          data-label="Part 2 — Checkpoint 2 (Fracture Face, Critical Crack Depth & Paris Scaling)"
+          placeholder="Answer (1), compute a_c in mm for (2) — remember to convert units carefully — and compute the growth-rate multiplier for (3)."
+        ></textarea>
+        <div class="prompt-actions">
+          <button class="btn-reveal" type="button" data-reveal-for="cp2">Reveal Model Explanation</button>
+          <span class="peek-warning" id="warn_cp2">Write a brief attempt first—even 2 lines—then click again if you want to reveal.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_cp2">
+          <div class="rubric-label">Model Explanation · Checkpoint 2</div>
+          <p><strong>1. Which saw higher stress:</strong> <strong>Bracket B</strong>. Both brackets share the exact same <em>K</em><sub>Ic</sub> ceiling. Because Bracket B snapped after a crack crossed only 15% of its section (small <em>a</em><sub>c</sub>), &sigma;<sub>0</sub> had to be much larger for <em>Y</em>&sigma;<sub>0</sub>&radic;(&pi;<em>a</em>) to reach <em>K</em><sub>Ic</sub>. Bracket A's crack had to consume 80% of the section before hitting <em>K</em><sub>Ic</sub>, proving its nominal stress was much lower.</p>
+          <p><strong>2. Critical crack depth <em>a</em><sub>c</sub>:</strong> Setting <em>K</em> = <em>K</em><sub>Ic</sub> = 30 MPa&radic;m with <em>Y</em> = 1.12 and &sigma;<sub>0</sub> = 100 MPa:<br />
+          <em>a</em><sub>c</sub> = (1/&pi;) &middot; [30 / (1.12 &times; 100)]<sup>2</sup> = (1/&pi;) &middot; (0.2679)<sup>2</sup> = 0.07175 / 3.1416 &approx; 0.0228 m = <strong>22.8 mm</strong>.</p>
+          <p><strong>3. Growth-rate multiplier (2 mm &rarr; 8 mm):</strong> Crack depth increases by 4&times;, so &radic;<em>a</em> doubles (2&times;), meaning &Delta;<em>K</em> doubles (2&times;). By Paris' law with <em>m</em> = 3, d<em>a</em>/d<em>N</em> &prop; (&Delta;<em>K</em>)<sup>3</sup> increases by 2<sup>3</sup> = <strong>8&times;</strong>.</p>
+          <div class="self-grade-bar" data-grade-for="cp2">
+            <span>Self-check:</span>
+            <button type="button" class="grade-btn" data-val="Nailed it">Nailed it</button>
+            <button type="button" class="grade-btn" data-val="Partially right">Partially right</button>
+            <button type="button" class="grade-btn" data-val="Missed key step">Missed key step</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART 3: APPLIED MINI-CASES                                -->
+    <!-- ========================================================= -->
+    <section class="part-section" id="part-3">
+      <span class="part-label">Part 3 · 15 Minutes · Applied Engineering Cases</span>
+      <h2>Three Diagnostic &amp; Decision Puzzles</h2>
+      <p>
+        Each case below can be solved strictly from the principles in Part 2. Commit your full reasoning to the box before opening any rubric.
+      </p>
+
+      <!-- CASE 1: CORE DIAGNOSTIC -->
+      <div class="prompt-card case-card" data-prompt-id="case1">
+        <div class="prompt-header">
+          <span class="prompt-badge">Case 1 · Core Diagnostic</span>
+          <span class="save-status" id="status_case1">Not saved yet</span>
+        </div>
+        <div class="prompt-title">The Snapped Offshore Wind-Turbine Drive Shaft</div>
+        <p>
+          After 14 months in coastal North Sea service, a 180 mm-diameter steel main rotor shaft snaps cleanly in half right where its diameter steps down to 150 mm to seat a replacement bearing. In the incident review, three parties offer conflicting explanations:
+        </p>
+        <div class="case-options">
+          <p><strong>Operations Manager:</strong> "Last Tuesday's gale spiked rotor torque past anything this turbine had seen. This was a single storm overload."</p>
+          <p><strong>Steel Supplier:</strong> "Lab coupons from this exact heat passed &sigma;<sub>y</sub> = 620 MPa with a smooth-bar endurance limit of <em>S</em><sub>e</sub> = 310 MPa. The shaft's nominal cyclic bending stress was only 140 MPa—less than half of <em>S</em><sub>e</sub>—so fatigue was physically impossible unless operators routinely ran way above rated load."</p>
+          <p><strong>Plant Machinist:</strong> "During last year's bearing retrofit, the contractor cut that diameter step with a tight 0.5 mm inside corner instead of the drawing's 12 mm rounded fillet so the new sleeve would sit flush."</p>
+        </div>
+        <p>
+          Forensic inspection of the broken 150 mm shaft face reveals no diameter thinning (no necking). Around the outer rim, seven short vertical step-ridges divide smooth, flat, faintly rust-stained concentric bands advancing inward from every side. Together, those smooth bands cover roughly <strong>75%</strong> of the broken cross-section, leaving a coarse, jagged <strong>25%</strong> central island.
+        </p>
+
+        <figure class="diagram" style="margin: 14px 0 18px; padding: 14px;">
+          <svg viewBox="0 0 680 170" role="img" aria-label="Cross-section of the snapped 150 mm turbine shaft showing seven perimeter step-ridges, 75 percent smooth rust-stained concentric bands, and a 25 percent rough central island">
+            <defs>
+              <clipPath id="shaftClip"><circle cx="155" cy="85" r="66"/></clipPath>
+              <pattern id="shaftRough" width="5" height="5" patternUnits="userSpaceOnUse">
+                <path d="M 0 2.5 L 2.5 0 L 5 2.5 L 2.5 5 Z" fill="none" stroke="#64748b" stroke-width="0.8"/>
+              </pattern>
+            </defs>
+            <g clip-path="url(#shaftClip)">
+              <circle cx="155" cy="85" r="66" fill="#ece6df"/>
+              <circle cx="155" cy="85" r="54" fill="none" stroke="#a16207" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="15,4"/>
+              <circle cx="155" cy="85" r="42" fill="none" stroke="#a16207" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="12,4"/>
+              <!-- 7 perimeter ratchet marks -->
+              <line x1="155" y1="19" x2="155" y2="41" stroke="#9b2c2c" stroke-width="2"/>
+              <line x1="206" y1="44" x2="189" y2="57" stroke="#9b2c2c" stroke-width="2"/>
+              <line x1="219" y1="100" x2="198" y2="95" stroke="#9b2c2c" stroke-width="2"/>
+              <line x1="184" y1="145" x2="174" y2="125" stroke="#9b2c2c" stroke-width="2"/>
+              <line x1="126" y1="145" x2="136" y2="125" stroke="#9b2c2c" stroke-width="2"/>
+              <line x1="91" y1="100" x2="112" y2="95" stroke="#9b2c2c" stroke-width="2"/>
+              <line x1="104" y1="44" x2="121" y2="57" stroke="#9b2c2c" stroke-width="2"/>
+              <!-- Central rough island (radius 33 => 25% of area since (33/66)^2 = 0.25!) -->
+              <circle cx="155" cy="85" r="33" fill="#cbd5e1" stroke="#1a202c" stroke-width="1.5"/>
+              <circle cx="155" cy="85" r="33" fill="url(#shaftRough)"/>
+            </g>
+            <circle cx="155" cy="85" r="66" fill="none" stroke="#1a202c" stroke-width="1.8"/>
+            <text x="155" y="88" text-anchor="middle" font-size="10" fill="#1a202c" font-weight="700">25% rough</text>
+
+            <!-- Callout lines to right side legend -->
+            <line x1="206" y1="44" x2="270" y2="44" stroke="#9b2c2c" stroke-width="1.2"/>
+            <text x="278" y="48" font-size="12" fill="#1a202c"><tspan font-weight="700">7 perimeter step-ridges</tspan> around the 0.5 mm corner</text>
+
+            <line x1="204" y1="82" x2="270" y2="85" stroke="#a16207" stroke-width="1.2"/>
+            <text x="278" y="89" font-size="12" fill="#1a202c"><tspan font-weight="700">~75% smooth, rust-stained</tspan> concentric curved bands</text>
+
+            <line x1="188" y1="95" x2="270" y2="126" stroke="#475569" stroke-width="1.2"/>
+            <text x="278" y="130" font-size="12" fill="#1a202c"><tspan font-weight="700">~25% jagged central island</tspan> (no necking on outer shaft)</text>
+          </svg>
+        </figure>
+
+        <ol class="subquestions">
+          <li><strong>(1a)</strong> Test both the Operations Manager's "single storm overload" claim and the Steel Supplier's "excessive daily torque" claim directly against the physical evidence on the fracture face.</li>
+          <li><strong>(1b)</strong> Refute the Supplier's endurance-limit defense: identify <em>two</em> distinct physical reasons why a steel shaft running at 140 MPa nominal stress (&lt; half of its 310 MPa dry-air smooth-bar <em>S</em><sub>e</sub>) still suffered fatigue failure in 14 months.</li>
+          <li><strong>(1c)</strong> Besides restoring the 12 mm fillet radius on the replacement shaft, recommend one mechanical surface treatment from Part 2 and explain precisely how its physics delays crack initiation at that shoulder (along with one realistic limit).</li>
+        </ol>
+
+        <textarea
+          class="answer-box"
+          id="input_case1"
+          data-label="Part 3 — Case 1 (Offshore Wind-Turbine Drive Shaft)"
+          placeholder="Address (1a), (1b), and (1c) clearly."
+        ></textarea>
+        <div class="prompt-actions">
+          <button class="btn-reveal" type="button" data-reveal-for="case1">Reveal Case 1 Rubric</button>
+          <span class="peek-warning" id="warn_case1">Write your diagnosis first—even briefly—then click again if you want to reveal.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_case1">
+          <div class="rubric-label">Case 1 Rubric · Core Diagnostic</div>
+          <p><strong>(1a) Evaluating competing claims:</strong> Both claims are refuted by the fracture surface. A single storm overload would leave 100% rough, fibrous (or cleaved) fracture—and in ductile steel, visible necking—with zero smooth beach-marked growth zone. Here, 75% of the shaft was already eaten away gradually by fatigue cracks (with rust-stained beach marks recording weeks/months of stop-start wind cycles) before the gale merely snapped the tiny leftover 25% core. Likewise, that large 75% smooth area vs. small 25% rough island proves <em>low nominal daily stress</em> (not excessive daily torque): the crack had to consume three-quarters of the shaft before <em>K</em> finally reached <em>K</em><sub>Ic</sub>. Meanwhile, the seven perimeter ratchet marks confirm cracks started simultaneously all around the rim—the textbook signature of the Machinist's severe 0.5 mm sharp-fillet stress concentration.</p>
+          <p><strong>(1b) Reconciling the endurance limit:</strong> Two distinct factors invalidate the 140 MPa &lt; 310 MPa objection. First, <em>S</em><sub>e</sub> = 310 MPa applies to a <em>smooth, unnotched</em> lab bar; the contractor's 0.5 mm inside corner created a severe geometric stress concentration <em>K</em><sub>t</sub> that multiplied the 140 MPa nominal bending stress locally well above 310 MPa right at the shoulder rim. Second, this is an <em>offshore North Sea</em> turbine (confirmed by the rust-stained bands inside the crack): corrosive saltwater mist erodes steel's flat dry-air endurance limit and accelerates the surface-oxidation irreversibility that drives slip-band cracking.</p>
+          <p><strong>(1c) Surface treatment &amp; scope:</strong> Apply <strong>shot peening</strong> (or surface rolling) to the newly restored 12 mm fillet. Hammering the surface layer yields it locally and leaves locked-in <strong>compressive residual stress</strong> at the shoulder skin, so cyclic tensile bending loads must first cancel that compressive preload before they can pull surface slip bands or micro-cracks open. Realistic limit: the compressive layer is shallow, so it delays initiation rather than making the shaft immortal—corrosion pitting, mechanical gouges, or severe overloads that penetrate past the compressive skin will still allow fatigue to start (so corrosion protection/sealing is also needed).</p>
+          <div class="self-grade-bar" data-grade-for="case1">
+            <span>Self-check:</span>
+            <button type="button" class="grade-btn" data-val="Nailed it">Nailed it</button>
+            <button type="button" class="grade-btn" data-val="Partially right">Partially right</button>
+            <button type="button" class="grade-btn" data-val="Missed key step">Missed key step</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASE 2: DESIGN / TRADEOFF FAILURE -->
+      <div class="prompt-card case-card" data-prompt-id="case2">
+        <div class="prompt-header">
+          <span class="prompt-badge">Case 2 · Design &amp; Tradeoff Failure</span>
+          <span class="save-status" id="status_case2">Not saved yet</span>
+        </div>
+        <div class="prompt-title">The "Stronger" Gantry Crane Arm Upgrade</div>
+        <p>
+          An industrial automation company builds thick (25 mm) aluminum tension arms for high-speed warehouse gantry cranes that lift heavy pallets tens of thousands of times a year. Historically, the arms were machined from <strong>2024-T3 aluminum</strong> and operated under cyclic tension from 0 to &sigma;<sub>0</sub> = 110 MPa. Annual checks using an <strong>eddy-current scanner</strong> (an electromagnetic probe that spots surface-breaking flaws) reliably detect edge cracks (<em>Y</em> = 1.12) once they reach <strong><em>a</em><sub>det</sub> = 5.0 mm</strong> depth. Occasional 6–10 mm cracks were caught calmly and replaced with zero accidents.
+        </p>
+        <p>
+          Management now wants a 30% payload increase, pushing nominal cyclic tension from 110 MPa up to <strong>145 MPa</strong>. A junior engineer pitches keeping the exact same arm thickness and annual inspection schedule, simply "upgrading" the plate material to <strong>7075-T6 aluminum</strong>: <em>"7075-T6 gives us 45% higher yield strength, so our static safety factor against yielding actually improves from 3.1&times; to 3.4&times;!"</em>
+        </p>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Alloy (Thick Plate)</th>
+              <th>Yield Strength &sigma;<sub>y</sub></th>
+              <th>Fracture Toughness <em>K</em><sub>Ic</sub></th>
+              <th>Cyclic Pull &sigma;<sub>0</sub></th>
+              <th>Static Safety Factor (&sigma;<sub>y</sub> / &sigma;<sub>0</sub>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Original: 2024-T3</strong></td>
+              <td>345 MPa</td>
+              <td>34 MPa&radic;m</td>
+              <td>110 MPa</td>
+              <td>3.1&times;</td>
+            </tr>
+            <tr>
+              <td><strong>Proposed: 7075-T6</strong></td>
+              <td>500 MPa</td>
+              <td>24 MPa&radic;m</td>
+              <td>145 MPa</td>
+              <td>3.4&times;</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ol class="subquestions">
+          <li><strong>(2a)</strong> Compute the critical edge-crack depth <em>a</em><sub>c</sub> (in mm, using <em>Y</em> = 1.12) for both the original 2024-T3 arm at 110 MPa and the proposed 7075-T6 arm at 145 MPa. Compare each against the scanner's 5.0 mm detection limit.</li>
+          <li><strong>(2b)</strong> Assume Paris exponent <em>m</em> = 3. By what factor does the higher cyclic stress alone (145 vs. 110 MPa) accelerate crack growth rate d<em>a</em>/d<em>N</em> at the <em>same</em> 5.0 mm crack depth? Combine your results from (2a) and (2b) to explain why keeping the annual inspection schedule invites a sudden snap between checks.</li>
+          <li><strong>(2c)</strong> Explain the core flaw in the engineer's static safety-factor logic, and propose a sound redesign that handles the 30% higher payload without collapsing damage tolerance.</li>
+        </ol>
+
+        <textarea
+          class="answer-box"
+          id="input_case2"
+          data-label="Part 3 — Case 2 (Gantry Crane Arm Alloy Upgrade)"
+          placeholder="Show both a_c calculations (2a), the Paris stress-scaling multiplier (2b), and the flaw + redesign (2c)."
+        ></textarea>
+        <div class="prompt-actions">
+          <button class="btn-reveal" type="button" data-reveal-for="case2">Reveal Case 2 Rubric</button>
+          <span class="peek-warning" id="warn_case2">Write your calculation and recommendation first, then click again if you want to reveal.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_case2">
+          <div class="rubric-label">Case 2 Rubric · Design &amp; Tradeoff Failure</div>
+          <p><strong>(2a) Critical crack depth <em>a</em><sub>c</sub>:</strong> Using <em>a</em><sub>c</sub> = (1/&pi;) &middot; [<em>K</em><sub>Ic</sub> / (<em>Y</em>&sigma;<sub>0</sub>)]<sup>2</sup>:<br />
+          &bull; <strong>Original 2024-T3 (110 MPa):</strong> (1/&pi;) &middot; [34 / (1.12 &times; 110)]<sup>2</sup> = (1/&pi;)(34 / 123.2)<sup>2</sup> = (1/&pi;)(0.2760)<sup>2</sup> &approx; 0.0242 m = <strong>24.2 mm</strong>. That leaves a generous <strong>19.2 mm</strong> growth margin above the 5.0 mm detection limit.<br />
+          &bull; <strong>Proposed 7075-T6 (145 MPa):</strong> (1/&pi;) &middot; [24 / (1.12 &times; 145)]<sup>2</sup> = (1/&pi;)(24 / 162.4)<sup>2</sup> = (1/&pi;)(0.1478)<sup>2</sup> &approx; 0.00695 m = <strong>7.0 mm</strong>. That collapses the safe window above detection from 19.2 mm down to just <strong>2.0 mm</strong>—nearly a <strong>10&times;</strong> loss of growth distance!</p>
+          <p><strong>(2b) Crack growth rate acceleration:</strong> Raising &Delta;&sigma; from 110 to 145 MPa multiplies &Delta;&sigma; (and thus &Delta;<em>K</em>) by 145 / 110 &approx; <strong>1.32&times;</strong>. At <em>m</em> = 3, d<em>a</em>/d<em>N</em> &prop; (&Delta;<em>K</em>)<sup>3</sup> jumps by (1.32)<sup>3</sup> &approx; <strong>2.3&times;</strong> faster from stress alone (even before accounting for 7075-T6's typically faster crack growth constant). A crack that barely escapes detection at 4.9 mm during one annual check now races more than twice as fast across a tiny 2.1 mm remaining runway—snapping catastrophically long before the next annual inspection.</p>
+          <p><strong>(2c) Core flaw &amp; sound redesign:</strong> The engineer optimized <em>static yield strength</em> (&sigma;<sub>y</sub>) while ignoring <em>fracture toughness</em> (<em>K</em><sub>Ic</sub>) and cyclic crack growth—the classic strength-versus-toughness trap. Because aluminum has no endurance limit, tension-loaded cyclic arms will eventually nucleate flaws and must be designed for damage tolerance. The sound fix is to <strong>keep tougher 2024-T3</strong> and <strong>increase cross-sectional area (thickness or width) by ~30%</strong> so nominal stress &sigma;<sub>0</sub> stays near 110 MPa (preserving both <em>a</em><sub>c</sub> = 24.2 mm and the slower growth rate)—or, if geometry cannot grow, use a tighter inspection interval plus higher-resolution inspection calibrated to the shortened Paris-law growth life.</p>
+          <div class="self-grade-bar" data-grade-for="case2">
+            <span>Self-check:</span>
+            <button type="button" class="grade-btn" data-val="Nailed it">Nailed it</button>
+            <button type="button" class="grade-btn" data-val="Partially right">Partially right</button>
+            <button type="button" class="grade-btn" data-val="Missed key step">Missed key step</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASE 3: RAPID TRIAGE -->
+      <div class="prompt-card case-card" data-prompt-id="case3">
+        <div class="prompt-header">
+          <span class="prompt-badge">Case 3 · Rapid Triage</span>
+          <span class="save-status" id="status_case3">Not saved yet</span>
+        </div>
+        <div class="prompt-title">Friday Afternoon Crack in a Highway Bridge Girder</div>
+        <p>
+          During a Friday afternoon inspection of a 15-year-old welded steel highway bridge, crews discover a through-thickness crack starting from an internal weld defect in the <strong>bottom tension flange</strong> (the lower horizontal steel plate that stretches in tension whenever trucks roll overhead). The crack currently measures <strong>30 mm total length</strong> (2<em>a</em> = 30 mm, so half-length <em>a</em> = 15 mm) inside a 400 mm-wide flange. Heavy Monday morning freight traffic resumes in 48 hours. Four engineers on the emergency call pitch competing plans:
+        </p>
+        <div class="case-options">
+          <p><strong>Option A:</strong> "Drill a 6 mm-diameter stop-drill hole (&rho; = 3 mm) right at each tip of the crack. Since a circular hole has <em>K</em><sub>t</sub> = 3, that drops the stress concentration down to 3 and permanently eliminates the crack hazard—reopen all lanes Monday."</p>
+          <p><strong>Option B:</strong> "Field-weld the 30 mm crack shut directly on site with a hand torch and grind the weld smooth so we restore 100% solid steel with no holes."</p>
+          <p><strong>Option C:</strong> "Drill properly sized stop-drill holes positioned to remove each tip and its ahead-of-tip plastic zone, bolt a steel <strong>splice plate</strong> (a reinforcement plate spanning across the crack) onto the flange to share the tensile load, and divert heavy freight trucks off the lane above this girder until permanent repair."</p>
+          <p><strong>Option D:</strong> "Leave it until next month's scheduled maintenance closure. It took 15 years to grow to 30 mm in a 400 mm plate, so one more month is under 1% of its life."</p>
+        </div>
+
+        <ol class="subquestions">
+          <li><strong>(3a)</strong> Expose the exact mathematical and physical flaw in <strong>Option A</strong>'s claim that drilling 6 mm holes drops <em>K</em><sub>t</sub> to 3 and permanently eliminates the hazard.</li>
+          <li><strong>(3b)</strong> Refute <strong>Option D</strong>'s linear "15 years so far, so 1 more month is &lt;1% of its life" reasoning using the mechanics of crack growth.</li>
+          <li><strong>(3c)</strong> Explain why <strong>Option C</strong> is the right triage response—naming what each of its three steps accomplishes physically—and briefly explain why <strong>Option B</strong> (field-welding the crack shut) often backfires.</li>
+        </ol>
+
+        <textarea
+          class="answer-box"
+          id="input_case3"
+          data-label="Part 3 — Case 3 (Highway Bridge Girder Rapid Triage)"
+          placeholder="Evaluate Option A (3a), Option D (3b), and Options C vs. B (3c)."
+        ></textarea>
+        <div class="prompt-actions">
+          <button class="btn-reveal" type="button" data-reveal-for="case3">Reveal Case 3 Rubric</button>
+          <span class="peek-warning" id="warn_case3">Commit your triage calls first, then click again if you want to reveal.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_case3">
+          <div class="rubric-label">Case 3 Rubric · Rapid Triage</div>
+          <p><strong>(3a) Flaw in Option A:</strong> Drilling 6 mm holes (&rho; = 3 mm) at the tips of a 30 mm crack does <em>not</em> create an isolated circular hole (<em>a</em> = &rho; &rArr; <em>K</em><sub>t</sub> = 3); the crack is still 30 mm long (half-length <em>a</em> = 15 mm) with rounded ends—a blunted slot. Using Inglis's elliptical formula as an order-of-magnitude approximation gives <em>K</em><sub>t</sub> &approx; 1 + 2&radic;(15 / 3) = 1 + 2&radic;5 &approx; <strong>5.5</strong>—and even that understates reality slightly because a parallel-sided slot in a finite-width flange departs from an infinite-plate ellipse. Moreover, stop-drilling <em>delays</em> re-initiation rather than permanently eliminating fatigue, and drilling strictly at the visible tip without oversizing to remove the damaged plastic zone ahead of the tip lets a new crack re-initiate rapidly.</p>
+          <p><strong>(3b) Flaw in Option D:</strong> Linear extrapolation is lethal in a power-law process. Under Paris' law (d<em>a</em>/d<em>N</em> &prop; <em>a</em><sup><em>m</em>/2</sup>), a crack spends roughly 80–90%+ of its life growing from microscopic defects to the first few millimeters while &Delta;<em>K</em> is small. At 30 mm, it is sitting on the steep vertical bend of the hockey-stick curve—growing orders of magnitude faster per truck crossing than it did during its first decade, and potentially close to <em>a</em><sub>c</sub>. One more month could easily exceed its entire remaining life.</p>
+          <p><strong>(3c) Why Option C wins and Option B backfires:</strong> Option C attacks every variable in the fracture equations simultaneously: (i) oversized stop-drilling removes the sharp tip and damaged plastic zone to blunt local stress; (ii) bolting a splice plate creates an alternate load path that lowers nominal tension &sigma;<sub>0</sub> (and &Delta;<em>K</em>) across the cracked flange; and (iii) diverting heavy trucks cuts cyclic stress swing &Delta;&sigma;, where Paris' law's cubic sensitivity (&Delta;&sigma;)<sup>3</sup> slashes growth rate dramatically. By contrast, Option B (field-welding the crack shut) heats the steel locally; as the weld cools and shrinks against the rigid cold flange, it locks in high <strong>tensile residual stress</strong> alongside potential weld-toe defects—often causing a new fatigue crack to re-open even faster than before.</p>
+          <div class="self-grade-bar" data-grade-for="case3">
+            <span>Self-check:</span>
+            <button type="button" class="grade-btn" data-val="Nailed it">Nailed it</button>
+            <button type="button" class="grade-btn" data-val="Partially right">Partially right</button>
+            <button type="button" class="grade-btn" data-val="Missed key step">Missed key step</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Answer Export & Wrap-Up -->
+    <section class="export-footer" aria-label="Export your study answers">
+      <h3>Finish &amp; Export Your Session</h3>
+      <p style="color: var(--ink-muted); margin-bottom: 6px;">
+        All typed responses and self-checks are automatically saved in this browser for Day 001. Copy or download your completed transcript for grading, review, or archival.
+      </p>
+      <div class="export-actions">
+        <button id="copyAllBottom" class="btn btn-primary" type="button">Copy All My Answers</button>
+        <button id="downloadBottom" class="btn" type="button">Download Answers (.txt)</button>
+        <button id="clearDraft" class="btn btn-ghost" type="button" style="color: var(--danger);">Clear Saved Draft</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_PREFIX = "daily_polymath_day001_2026-12-20_stress_fatigue_";
+      const PROMPT_IDS = ["p1_hypothesis", "cp1", "cp2", "case1", "case2", "case3"];
+      const MIN_ATTEMPT_CHARS = 15;
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      // ---- Progress Counter ----
+      const progressPill = document.getElementById("progressPill");
+      function updateProgress() {
+        let filled = 0;
+        PROMPT_IDS.forEach((id) => {
+          const el = document.getElementById("input_" + id);
+          if (el && el.value.trim().length >= MIN_ATTEMPT_CHARS) filled++;
+        });
+        progressPill.textContent = `${filled} / ${PROMPT_IDS.length} answered`;
+      }
+
+      // ---- LocalStorage Autosave for Textareas ----
+      PROMPT_IDS.forEach((id) => {
+        const textarea = document.getElementById("input_" + id);
+        const status = document.getElementById("status_" + id);
+        if (!textarea) return;
+
+        const saved = localStorage.getItem(STORAGE_PREFIX + "text_" + id);
+        if (saved !== null) {
+          textarea.value = saved;
+          if (saved.trim().length > 0 && status) {
+            status.textContent = "Saved";
+            status.classList.add("saved");
+          }
+        }
+
+        let debounce = null;
+        textarea.addEventListener("input", () => {
+          if (status) {
+            status.textContent = "Saving...";
+            status.classList.remove("saved");
+          }
+          clearTimeout(debounce);
+          debounce = setTimeout(() => {
+            localStorage.setItem(STORAGE_PREFIX + "text_" + id, textarea.value);
+            if (status) {
+              status.textContent = textarea.value.trim().length ? "Saved" : "Not saved yet";
+              status.classList.toggle("saved", textarea.value.trim().length > 0);
+            }
+            updateProgress();
+          }, 220);
+        });
+      });
+
+      // ---- Anti-Peek Reveal Buttons ----
+      const peekArmed = {};
+      document.querySelectorAll("[data-reveal-for]").forEach((btn) => {
+        const id = btn.getAttribute("data-reveal-for");
+        const panel = document.getElementById("rubric_" + id);
+        const warn = document.getElementById("warn_" + id);
+        const textarea = document.getElementById("input_" + id);
+
+        // Restore previously opened rubrics
+        if (localStorage.getItem(STORAGE_PREFIX + "revealed_" + id) === "1" && panel) {
+          panel.classList.add("open");
+          btn.textContent = "Hide Model Explanation";
+          if (id.startsWith("case")) btn.textContent = "Hide Rubric";
+        }
+
+        btn.addEventListener("click", () => {
+          if (!panel) return;
+          if (panel.classList.contains("open")) {
+            panel.classList.remove("open");
+            localStorage.setItem(STORAGE_PREFIX + "revealed_" + id, "0");
+            btn.textContent = id.startsWith("case") ? `Reveal Case ${id.slice(-1)} Rubric` : "Reveal Model Explanation";
+            return;
+          }
+
+          const hasAttempt = textarea && textarea.value.trim().length >= MIN_ATTEMPT_CHARS;
+          if (!hasAttempt && !peekArmed[id]) {
+            peekArmed[id] = true;
+            if (warn) warn.classList.add("visible");
+            if (textarea) textarea.focus();
+            return;
+          }
+
+          if (warn) warn.classList.remove("visible");
+          peekArmed[id] = false;
+          panel.classList.add("open");
+          localStorage.setItem(STORAGE_PREFIX + "revealed_" + id, "1");
+          btn.textContent = id.startsWith("case") ? "Hide Rubric" : "Hide Model Explanation";
+        });
+      });
+
+      // ---- Self-Check Grade Buttons ----
+      document.querySelectorAll(".self-grade-bar").forEach((bar) => {
+        const id = bar.getAttribute("data-grade-for");
+        const savedGrade = localStorage.getItem(STORAGE_PREFIX + "grade_" + id);
+        const buttons = bar.querySelectorAll(".grade-btn");
+
+        buttons.forEach((b) => {
+          if (savedGrade && b.getAttribute("data-val") === savedGrade) {
+            b.classList.add("active");
+          }
+          b.addEventListener("click", () => {
+            buttons.forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            localStorage.setItem(STORAGE_PREFIX + "grade_" + id, b.getAttribute("data-val"));
+          });
+        });
+      });
+
+      // ---- 40-Minute Countdown Timer ----
+      const DEFAULT_SECONDS = 40 * 60;
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerToggle = document.getElementById("timerToggle");
+      const timerReset = document.getElementById("timerReset");
+
+      let remaining = parseInt(localStorage.getItem(STORAGE_PREFIX + "timer_sec"), 10);
+      if (isNaN(remaining) || remaining < 0) remaining = DEFAULT_SECONDS;
+      let timerInterval = null;
+
+      function renderTimer() {
+        const m = Math.floor(remaining / 60);
+        const s = remaining % 60;
+        timerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        timerDisplay.classList.toggle("low", remaining <= 300);
+      }
+
+      function pauseTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerToggle.textContent = "Start";
+      }
+
+      timerToggle.addEventListener("click", () => {
+        if (timerInterval) {
+          pauseTimer();
+        } else {
+          if (remaining <= 0) remaining = DEFAULT_SECONDS;
+          timerToggle.textContent = "Pause";
+          timerInterval = setInterval(() => {
+            if (remaining > 0) {
+              remaining--;
+              localStorage.setItem(STORAGE_PREFIX + "timer_sec", String(remaining));
+              renderTimer();
+            } else {
+              pauseTimer();
+              showToast("40-minute study block complete!");
+            }
+          }, 1000);
+        }
+      });
+
+      timerReset.addEventListener("click", () => {
+        pauseTimer();
+        remaining = DEFAULT_SECONDS;
+        localStorage.setItem(STORAGE_PREFIX + "timer_sec", String(remaining));
+        renderTimer();
+      });
+
+      renderTimer();
+      updateProgress();
+
+      // ---- Export / Copy Transcript ----
+      function buildTranscript() {
+        const lines = [
+          "DAY 001 STUDY PACKET — ANSWERS",
+          "Date: 2026-12-20",
+          "Domain: Materials Science & Structural Engineering",
+          "Topic: Stress Concentration, Metal Fatigue & Why Cracks Grow",
+          "================================================================",
+          ""
+        ];
+
+        PROMPT_IDS.forEach((id) => {
+          const el = document.getElementById("input_" + id);
+          if (!el) return;
+          const label = el.getAttribute("data-label") || id;
+          const val = el.value.trim() || "[No response entered]";
+          const grade = localStorage.getItem(STORAGE_PREFIX + "grade_" + id);
+
+          lines.push(`### ${label}`);
+          if (grade) lines.push(`Self-check: ${grade}`);
+          lines.push(val);
+          lines.push("");
+        });
+
+        return lines.join("\n");
+      }
+
+      async function copyTranscript() {
+        const text = buildTranscript();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("All answers copied to clipboard.");
+        } catch (err) {
+          const tmp = document.createElement("textarea");
+          tmp.value = text;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          document.body.removeChild(tmp);
+          showToast("All answers copied to clipboard.");
+        }
+      }
+
+      function downloadTranscript() {
+        const blob = new Blob([buildTranscript()], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Day-001_2026-12-20_Stress-Concentration-and-Metal-Fatigue_Answers.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Answers downloaded.");
+      }
+
+      document.getElementById("copyAllTop").addEventListener("click", copyTranscript);
+      document.getElementById("copyAllBottom").addEventListener("click", copyTranscript);
+      document.getElementById("downloadTop").addEventListener("click", downloadTranscript);
+      document.getElementById("downloadBottom").addEventListener("click", downloadTranscript);
+
+      document.getElementById("clearDraft").addEventListener("click", () => {
+        if (!confirm("Clear all saved answers and self-checks for Day 001?")) return;
+        PROMPT_IDS.forEach((id) => {
+          localStorage.removeItem(STORAGE_PREFIX + "text_" + id);
+          localStorage.removeItem(STORAGE_PREFIX + "revealed_" + id);
+          localStorage.removeItem(STORAGE_PREFIX + "grade_" + id);
+          const el = document.getElementById("input_" + id);
+          if (el) el.value = "";
+          const st = document.getElementById("status_" + id);
+          if (st) { st.textContent = "Not saved yet"; st.classList.remove("saved"); }
+          const panel = document.getElementById("rubric_" + id);
+          if (panel) panel.classList.remove("open");
+        });
+        document.querySelectorAll(".grade-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("[data-reveal-for]").forEach((btn) => {
+          const id = btn.getAttribute("data-reveal-for");
+          btn.textContent = id.startsWith("case") ? `Reveal Case ${id.slice(-1)} Rubric` : "Reveal Model Explanation";
+        });
+        updateProgress();
+        showToast("Day 001 saved draft cleared.");
+      });
+    })();
+  </script>
+</body>
+</html>

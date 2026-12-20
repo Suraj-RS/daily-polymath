@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 001 — Stress Concentration, Metal Fatigue &amp; Why Cracks Grow</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-muted: #f2efe9;
+      --border: #dcd6cb;
+      --ink: #1f2328;
+      --ink-soft: #525860;
+      --accent: #2c5282;
+      --accent-soft: #eaf1f8;
+      --warn: #b44c33;
+      --warn-soft: #fdf0ec;
+      --ok: #2e6b4e;
+      --ok-soft: #edf6f1;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--sans);
+    }
+
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .day-pill {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      font-size: 12px;
+    }
+
+    .topbar-domain {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+
+    .timer-display {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .timer-display.done {
+      color: var(--warn);
+    }
+
+    .btn-sm {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      background: #e7e2d8;
+      border-color: #c5bdb0;
+    }
+
+    .btn-sm.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-sm.primary:hover {
+      background: #234269;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    header.packet-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+
+    .kicker {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 32px;
+      line-height: 1.22;
+      margin: 0 0 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 0;
+    }
+
+    section.part {
+      margin-bottom: 44px;
+    }
+
+    .part-label {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 23px;
+      line-height: 1.3;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 18px;
+      line-height: 1.35;
+      margin: 26px 0 10px;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 15px;
+    }
+
+    .formula-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 16px 18px;
+      margin: 20px 0;
+    }
+
+    .formula-math {
+      font-family: var(--serif);
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .formula-meta {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    /* Visual Frames */
+    .visual-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 24px 0;
+      font-family: var(--sans);
+    }
+
+    .visual-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+
+    .visual-caption {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin: 0 0 16px;
+      line-height: 1.45;
+    }
+
+    /* Visual 1: Geometry Grid + Proportional Bar Chart */
+    .geom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .geom-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .plate-preview {
+      height: 64px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #eef2f6 0px,
+        #eef2f6 7px,
+        #c5d3e3 7px,
+        #c5d3e3 8px
+      );
+      border: 1px solid #b8c7d9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .cutout-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+    }
+
+    .cutout-slot {
+      width: 6px;
+      height: 28px;
+      border-radius: 2px;
+      background: var(--surface);
+      border: 2px solid var(--warn);
+    }
+
+    .cutout-crack {
+      width: 2px;
+      height: 30px;
+      background: var(--warn);
+      box-shadow: 0 0 0 2px rgba(180, 76, 51, 0.22);
+    }
+
+    .geom-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .geom-dims {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .geom-kt {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .kt-safe {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .kt-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .chart-wrap {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .yield-legend {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 138px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    .bar-label {
+      color: var(--ink);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 20px;
+      background: var(--surface-muted);
+      border-radius: 3px;
+      overflow: visible;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .bar-fill.nominal {
+      background: #7c93ad;
+    }
+
+    .bar-fill.safe {
+      background: var(--accent);
+    }
+
+    .bar-fill.exceeds {
+      background: var(--warn);
+    }
+
+    .yield-line {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      left: 35.56%; /* 320 / 900 */
+      border-left: 2px dashed var(--warn);
+      pointer-events: none;
+    }
+
+    .bar-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .bar-val.over {
+      color: var(--warn);
+    }
+
+    .chart-axis {
+      display: grid;
+      grid-template-columns: 138px 1fr 78px;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .axis-ticks {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+    }
+
+    /* Visual 2: Strength vs Toughness Comparison Cards */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .compare-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      background: var(--bg);
+    }
+
+    .compare-card.ductile {
+      border-top: 4px solid var(--ok);
+    }
+
+    .compare-card.brittle {
+      border-top: 4px solid var(--warn);
+    }
+
+    .compare-head {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .tip-diagram {
+      height: 74px;
+      background: #e8edf2;
+      border: 1px solid #c2cdd9;
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .crack-body {
+      width: 46%;
+      background: var(--surface);
+      border-top: 2px solid #394452;
+      border-bottom: 2px solid #394452;
+      position: relative;
+      z-index: 2;
+    }
+
+    .crack-body.blunt {
+      height: 14px;
+      border-right: 2px solid #394452;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    .crack-body.sharp {
+      height: 4px;
+      border-right: 2px solid var(--warn);
+      border-top-color: var(--warn);
+      border-bottom-color: var(--warn);
+    }
+
+    .plastic-zone {
+      border-radius: 50%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .plastic-zone.large {
+      width: 44px;
+      height: 44px;
+      margin-left: -14px;
+      background: rgba(46, 107, 78, 0.24);
+      border: 1.5px dashed var(--ok);
+    }
+
+    .plastic-zone.tiny {
+      width: 12px;
+      height: 12px;
+      margin-left: -4px;
+      background: rgba(180, 76, 51, 0.30);
+      border: 1.5px dashed var(--warn);
+    }
+
+    .diagram-tag {
+      position: absolute;
+      right: 8px;
+      bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.86);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .spec-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .spec-list li {
+      padding: 5px 0;
+      border-top: 1px solid #e3ddd3;
+    }
+
+    .spec-list li:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .spec-k {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Interactive Prompts, Checkpoints & Cases */
+    .prompt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+
+    .prompt-box.checkpoint {
+      border-left: 4px solid var(--accent);
+      background: #fcfcfb;
+    }
+
+    .prompt-box.case-card {
+      border-top: 3px solid var(--ink);
+      margin: 26px 0;
+    }
+
+    .prompt-tag {
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .prompt-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .subq-list {
+      margin: 10px 0 14px;
+      padding-left: 20px;
+    }
+
+    .subq-list li {
+      margin-bottom: 8px;
+    }
+
+    textarea.answer-input {
+      width: 100%;
+      min-height: 104px;
+      padding: 12px 14px;
+      font-family: var(--serif);
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      resize: vertical;
+      margin-top: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    textarea.answer-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .reveal-btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 5px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .nudge-msg {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      color: var(--warn);
+      display: none;
+    }
+
+    .nudge-msg.visible {
+      display: inline;
+    }
+
+    .rubric-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 15.5px;
+      line-height: 1.62;
+    }
+
+    .rubric-panel.open {
+      display: block;
+    }
+
+    .rubric-label {
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    /* Footer Controls */
+    .session-controls {
+      margin-top: 40px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--sans);
+    }
+
+    .controls-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .controls-note {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0 0 14px;
+    }
+
+    .controls-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-action {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn-action:hover {
+      background: #e7e2d8;
+    }
+
+    .btn-action.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-action.primary:hover {
+      background: #234269;
+    }
+
+    .btn-action.danger {
+      color: var(--warn);
+      border-color: #dfb7ad;
+      background: var(--warn-soft);
+    }
+
+    .btn-action.danger:hover {
+      background: #f8dfd8;
+    }
+
+    .status-line {
+      font-size: 12.5px;
+      color: var(--ok);
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .spaced-note {
+      margin-top: 24px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .geom-grid,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .bar-row,
+      .chart-axis {
+        grid-template-columns: 104px 1fr 68px;
+        gap: 8px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-meta">
+        <span class="day-pill">DAY 001</span>
+        <span class="topbar-domain">Materials Science &amp; Structural Engineering</span>
+        <span>&middot; 35&ndash;40 min</span>
+      </div>
+      <div class="timer-box" aria-label="40-minute session timer">
+        <span id="timerDisplay" class="timer-display">40:00</span>
+        <button id="timerToggle" class="btn-sm primary" type="button">Start</button>
+        <button id="timerReset" class="btn-sm" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="packet-header">
+      <div class="kicker">Daily Polymath Briefing &middot; 2026-12-20</div>
+      <h1>Stress Concentration, Metal Fatigue &amp; Why Cracks Grow</h1>
+      <p class="subtitle">
+        <span><strong>Domain:</strong> Materials Science &amp; Structural Engineering</span>
+        <span><strong>Target Time:</strong> 35&ndash;40 minutes</span>
+        <span><strong>Prior Background Required:</strong> None</span>
+      </p>
+    </header>
+
+    <!-- PART 1 -->
+    <section class="part" id="part-1">
+      <div class="part-label">Part 1 &middot; 5 Minutes</div>
+      <h2>The Concrete Puzzle: Two Clear-Sky Breakups</h2>
+
+      <p>
+        In 1952, Britain's de Havilland Comet 1 entered service as the first commercial jetliner. To fly at 35,000 feet, its thin aluminum cabin was pressurized every flight to 8.25 pounds per square inch (psi) above outside air. After an earlier 1953 crash in a severe thunderstorm near Calcutta, two Comets broke apart in clear skies during routine climbs: BOAC Flight 781 (G-ALYP) off Elba on January 10, 1954, and South African Airways Flight 201 (G-ALYY) near Naples on April 8, 1954.
+      </p>
+
+      <p>
+        The cabin skin was built to hold more than twice its cruising pressure in a single pull, and a factory test hull had survived roughly 18,000 pressure cycles. Yet G-ALYP failed after 1,290 pressurized flights, and G-ALYY after roughly 900.
+      </p>
+
+      <p>
+        Investigators at the Royal Aircraft Establishment in Farnborough submerged an intact Comet (G-ALYU) in a giant water tank and cycled its cabin pressure. After 3,057 total cycles (1,221 real flights plus 1,836 tank cycles), the hull split open from a hole for a <em>rivet</em> (a metal pin fastening overlapping sheets) at a forward escape-hatch corner. Salvaged wreckage from G-ALYP traced its break to a rivet hole beside a rectangular roof radio-navigation window.
+      </p>
+
+      <div class="prompt-box">
+        <div class="prompt-tag">Initial Hypothesis</div>
+        <div class="prompt-title">Before reading the physics, form a working guess</div>
+        <p>
+          How could a metal hull rated for double its normal flight pressure in a single pull tear apart after roughly a thousand routine flights&mdash;and why did the breaks start at cutout corners rather than across wide flat panels?
+        </p>
+        <textarea
+          id="q_part1"
+          class="answer-input"
+          placeholder="Commit your initial hypothesis here in 3–4 sentences before scrolling..."
+          aria-label="Initial hypothesis"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- PART 2 -->
+    <section class="part" id="part-2">
+      <div class="part-label">Part 2 &middot; 15&ndash;20 Minutes</div>
+      <h2>First-Principles Mechanism: Force Lanes, Ratchets, and the Strength Tradeoff</h2>
+
+      <h3>1. Force Lanes and Geometric Pinch Points</h3>
+
+      <p>
+        In everyday speech, <em>stress</em> means mental pressure. In engineering, stress is internal pulling or pushing force divided by the cross-sectional area carrying it, measured in megapascals (MPa, or newtons per square millimeter). Pull evenly on an unbroken flat aluminum sheet, and the force travels straight across in evenly spaced parallel lanes, each carrying an equal share. That average background pull is the sheet's <em>nominal stress</em> (&sigma;<sub>0</sub>).
+      </p>
+
+      <p>
+        Every metal has a <em>yield strength</em> (&sigma;<sub>y</sub>). Set aside the finance meaning of yield as investment return. Here, yield is the stress at which a metal stops springing back to its original shape (<em>elastic</em> behavior) and starts stretching permanently (<em>plastic</em> deformation&mdash;meaning irreversible reshaping, not synthetic polymer). Below &sigma;<sub>y</sub>, removing the pull restores the metal completely.
+      </p>
+
+      <p>
+        Now cut a hole, window, or scratch into that sheet. Force lanes that once ran straight through the missing metal must detour around the opening. Around a broad curve, lanes bend gently and crowd only modestly. Around a sharp corner or narrow slit, detoured lanes cram into a tiny pinch point right at the edge, pushing the <em>local peak stress</em> (&sigma;<sub>max</sub>) far above the sheet's nominal stress.
+      </p>
+
+      <div class="formula-block">
+        <div class="formula-math">
+          <em>K</em><sub>t</sub> = 1 + 2&radic;(<em>a</em> / &rho;) &nbsp;&nbsp;&nbsp;and&nbsp;&nbsp;&nbsp; &sigma;<sub>max</sub> = <em>K</em><sub>t</sub> &middot; &sigma;<sub>0</sub>
+        </div>
+        <p class="formula-meta">
+          <strong>Symbols:</strong> <em>K</em><sub>t</sub> is the dimensionless stress concentration factor; <em>a</em> (mm) is the half-length of an internal opening (or depth of an edge notch) perpendicular to the pull; &rho; (mm) is the corner or tip radius; &sigma;<sub>0</sub> (MPa) is nominal stress far from the cutout. <strong>Scope:</strong> Derived by Charles Inglis (1913) for a wide, flat elastic plate under a straight pull; once &sigma;<sub>max</sub> passes &sigma;<sub>y</sub>, local permanent flow blunts the tip and caps real peak stress below this elastic value.
+        </p>
+      </div>
+
+      <p>
+        Test this on a wide aluminum sheet under a modest pull of &sigma;<sub>0</sub> = 40 MPa, with yield strength &sigma;<sub>y</sub> = 320 MPa (an eightfold average margin). Hold the internal cutout's half-length at <em>a</em> = 10 mm (20 mm total height across the pull) and shrink only tip radius &rho;.
+      </p>
+
+      <p>
+        For a circular hole (&rho; = 10 mm), <em>K</em><sub>t</sub> = 1 + 2&radic;(10/10) = 3, giving 120 MPa&mdash;safely elastic. Tighten the corner to &rho; = 0.4 mm, and <em>K</em><sub>t</sub> climbs to 11 (440 MPa), crossing yield. Sharpen it to a hairline tip (&rho; = 0.1 mm), and <em>K</em><sub>t</sub> reaches 21 (840 MPa)&mdash;over twice the alloy's yield strength.
+      </p>
+
+      <!-- VISUAL 1: HTML/CSS Geometry Cards + Proportional Bar Chart -->
+      <div class="visual-card" role="figure" aria-label="Comparison of stress concentration for three cutout geometries">
+        <div class="visual-title">Visual 1: Same Plate, Same Pull (&sigma;<sub>0</sub> = 40 MPa), Sharper Tip Radius (&rho;)</div>
+        <div class="visual-caption">
+          Horizontal lines show force lanes pulled left-to-right. Each internal opening has the same half-length (<em>a</em> = 10 mm, total height 20 mm). Shrinking only tip radius &rho; drives local stress past the 320 MPa yield threshold.
+        </div>
+
+        <div class="geom-grid">
+          <div class="geom-item">
+            <div class="plate-preview"><div class="cutout-circle"></div></div>
+            <div class="geom-name">Circular Hole</div>
+            <div class="geom-dims"><em>a</em> = 10 mm &middot; &rho; = 10 mm</div>
+            <span class="geom-kt kt-safe">K<sub>t</sub> = 3</span>
+          </div>
+          <div class="geom-item">
+            <div class="plate-preview"><div class="cutout-slot"></div></div>
+            <div class="geom-name">Tight Corner Slot</div>
+            <div class="geom-dims"><em>a</em> = 10 mm &middot; &rho; = 0.4 mm</div>
+            <span class="geom-kt kt-warn">K<sub>t</sub> = 11</span>
+          </div>
+          <div class="geom-item">
+            <div class="plate-preview"><div class="cutout-crack"></div></div>
+            <div class="geom-name">Sharp Crack Tip</div>
+            <div class="geom-dims"><em>a</em> = 10 mm &middot; &rho; = 0.1 mm</div>
+            <span class="geom-kt kt-warn">K<sub>t</sub> = 21</span>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-header">
+            <span>Elastic Local Peak Stress (&sigma;<sub>max</sub>, MPa)</span>
+            <span class="yield-legend">--- Yield Strength (&sigma;<sub>y</sub> = 320 MPa)</span>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-label">Unbroken Plate</div>
+            <div class="bar-track">
+              <div class="bar-fill nominal" style="width: 4.44%;"></div>
+              <div class="yield-line"></div>
+            </div>
+            <div class="bar-val">40 MPa</div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-label">Circular Hole</div>
+            <div class="bar-track">
+              <div class="bar-fill safe" style="width: 13.33%;"></div>
+              <div class="yield-line"></div>
+            </div>
+            <div class="bar-val">120 MPa</div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-label">Tight Corner</div>
+            <div class="bar-track">
+              <div class="bar-fill exceeds" style="width: 48.89%;"></div>
+              <div class="yield-line"></div>
+            </div>
+            <div class="bar-val over">440 MPa</div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-label">Sharp Crack</div>
+            <div class="bar-track">
+              <div class="bar-fill exceeds" style="width: 93.33%;"></div>
+              <div class="yield-line"></div>
+            </div>
+            <div class="bar-val over">840 MPa</div>
+          </div>
+
+          <div class="chart-axis">
+            <div></div>
+            <div class="axis-ticks">
+              <span>0</span>
+              <span>300</span>
+              <span>600</span>
+              <span>900 MPa</span>
+            </div>
+            <div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECKPOINT 1 -->
+      <div class="prompt-box checkpoint">
+        <div class="prompt-tag">Stop &amp; Predict &middot; Checkpoint 1</div>
+        <div class="prompt-title">Does scratch direction matter?</div>
+        <p>
+          A flat metal strap is pulled left-to-right. Compare two identical 10 mm narrow scratches: Scratch A runs vertically (across the pull) and Scratch B runs horizontally (along the pull). Using force lanes, predict which scratch creates the severe stress spike and explain why.
+        </p>
+        <textarea
+          id="q_cp1"
+          class="answer-input"
+          placeholder="Write your prediction and reasoning before revealing..."
+          aria-label="Checkpoint 1 answer"
+        ></textarea>
+        <div class="action-row">
+          <button class="reveal-btn" type="button" data-target="rubric_cp1" data-input="q_cp1">Reveal Check</button>
+          <span class="nudge-msg" id="nudge_cp1">Commit a brief answer above first&mdash;or click Reveal Check again to view anyway.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_cp1">
+          <div class="rubric-label">Mechanism Check</div>
+          <p>
+            Scratch A (vertical, perpendicular to the pull) is far more dangerous. It blocks a 10 mm band of horizontal force lanes, cramming them around its sharp top and bottom tips (large <em>a</em>, tiny &rho;). Scratch B runs parallel to the lanes, blocking almost none, so force flows smoothly past with minimal concentration.
+          </p>
+        </div>
+      </div>
+
+      <h3>2. Why Cracks Grow Instead of Healing</h3>
+
+      <p>
+        Even with sharp corners, one climb to 35,000 feet did not break the Comet. The culprit was <em>metal fatigue</em>&mdash;not metal growing uniformly "tired," but a tiny crack advancing step by step over repeated load cycles. When a sharp rivet hole or scratch pushes local peak stress above &sigma;<sub>y</sub>, atomic layers right at the tip slide permanently past one another, a movement called <em>slip</em>.
+      </p>
+
+      <p>
+        Why does depressurizing the cabin on landing fail to undo that slide? Two physical asymmetries turn each cycle into a one-way ratchet. First, when atomic planes slide open during the pull, bare metal atoms meet the air and instantly form a microscopic oxide film. When the pull relaxes, that oxidized coating prevents the separated metal atoms from re-bonding back together.
+      </p>
+
+      <p>
+        Second, the geometry of slip is irreversible. Pulling stretches and slightly blunts the crack tip forward. Unloading lets the vast surrounding elastic sheet spring back and pinch that stretched tip shut, resharpening it into a slightly longer crack rather than rewinding atoms along their original paths.
+      </p>
+
+      <p>
+        Every cycle nudges crack length <em>a</em> forward, crowding the force lanes a fraction tighter next time. Over thousands of cycles, a creeping fatigue crack leaves a smooth, flat face often marked with curved <em>beach marks</em> (rings formed when operating loads shift or equipment pauses). Once the remaining intact strip becomes too narrow to hold an ordinary load, it tears apart in one cycle, leaving a coarse, jagged <em>fast-fracture zone</em> beside the smooth zone.
+      </p>
+
+      <!-- CHECKPOINT 2 -->
+      <div class="prompt-box checkpoint">
+        <div class="prompt-tag">Stop &amp; Predict &middot; Checkpoint 2</div>
+        <div class="prompt-title">The asymmetric inspection window</div>
+        <p>
+          Suppose a cyclic bracket takes 9,000 flights for a microscopic 0.1 mm flaw to grow into a barely detectable 1 mm crack. Under identical flight loads, should the <em>remaining</em> life from 1 mm to final fracture be much longer, roughly equal, or much shorter than those first 9,000 flights? Explain why.
+        </p>
+        <textarea
+          id="q_cp2"
+          class="answer-input"
+          placeholder="Write your prediction and reasoning before revealing..."
+          aria-label="Checkpoint 2 answer"
+        ></textarea>
+        <div class="action-row">
+          <button class="reveal-btn" type="button" data-target="rubric_cp2" data-input="q_cp2">Reveal Check</button>
+          <span class="nudge-msg" id="nudge_cp2">Commit a brief answer above first&mdash;or click Reveal Check again to view anyway.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_cp2">
+          <div class="rubric-label">Mechanism Check</div>
+          <p>
+            Much shorter. Crack growth is self-accelerating: as <em>a</em> grows, the crack blocks more force lanes (raising <em>K</em><sub>t</sub>) while shrinking the intact cross-section (raising &sigma;<sub>0</sub>). Each cycle therefore stretches the tip farther than the last. A part often spends 80&ndash;90% of its life with an almost invisible flaw, then races from detectable crack to failure rapidly.
+          </p>
+        </div>
+      </div>
+
+      <h3>3. The Tradeoff: Static Strength vs. Fracture Toughness</h3>
+
+      <p>
+        A natural impulse is to swap in a harder alloy with higher yield strength &sigma;<sub>y</sub>. That choice exposes the central tradeoff of structural metals. Metallurgists raise static strength by placing internal obstacles inside the metal crystal that lock atomic layers against slip. An undamaged bar now bends only under much higher loads.
+      </p>
+
+      <p>
+        Once a sharp crack exists, local slip acts as a cushion. In a <em>ductile</em> (forgiving, moderate-strength) alloy, concentrated stress creates a generous yielded pocket&mdash;a <em>plastic zone</em>&mdash;that rounds and blunts the sharp tip, absorbing energy before fracture. In a harder, more <em>brittle</em> alloy, locked atomic planes shrink that zone to a pinpoint. The tip stays razor-sharp, lowering <em>fracture toughness</em> (resistance to sudden snapping) and making the metal <em>notch-sensitive</em>: a much smaller crack triggers an abrupt break.
+      </p>
+
+      <p>
+        This blunting also solved the Comet's factory paradox. Before cycling its test cabin, de Havilland ran one deliberate high-pressure static <em>proof test</em> at 16.5 psi (twice cruising pressure). That overload yielded and blunted the sharp cutout corners while leaving squeezing forces pressing those edges closed, artificially stretching that one hull to roughly 18,000 cycles while un-overloaded fleet jets broke near 1,000 flights.
+      </p>
+
+      <!-- VISUAL 2: HTML/CSS Strength vs Toughness Comparison -->
+      <div class="visual-card" role="figure" aria-label="Strength versus fracture toughness comparison">
+        <div class="visual-title">Visual 2: The Tradeoff Under an Identical Sharp Crack</div>
+        <div class="visual-caption">
+          Locking atomic slip raises static yield strength (&sigma;<sub>y</sub>), but shrinks the protective plastic zone ahead of a sharp tip.
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card ductile">
+            <div class="compare-head">Ductile Alloy (Moderate &sigma;<sub>y</sub>)</div>
+            <div class="tip-diagram">
+              <div class="crack-body blunt"></div>
+              <div class="plastic-zone large"></div>
+              <span class="diagram-tag">Large plastic zone</span>
+            </div>
+            <ul class="spec-list">
+              <li><span class="spec-k">Atomic slip:</span> Moves freely at moderate local stress.</li>
+              <li><span class="spec-k">Tip geometry:</span> Local yielding rounds and blunts &rho;.</li>
+              <li><span class="spec-k">Fracture toughness:</span> High; absorbs energy before breaking.</li>
+              <li><span class="spec-k">Warning margin:</span> Tolerates longer visible cracks before snapping.</li>
+            </ul>
+          </div>
+
+          <div class="compare-card brittle">
+            <div class="compare-head">Ultra-High-Strength Alloy (High &sigma;<sub>y</sub>)</div>
+            <div class="tip-diagram">
+              <div class="crack-body sharp"></div>
+              <div class="plastic-zone tiny"></div>
+              <span class="diagram-tag">Pinpoint plastic zone</span>
+            </div>
+            <ul class="spec-list">
+              <li><span class="spec-k">Atomic slip:</span> Locked by internal crystal obstacles.</li>
+              <li><span class="spec-k">Tip geometry:</span> Resists blunting; tip stays razor-sharp.</li>
+              <li><span class="spec-k">Fracture toughness:</span> Lower; highly notch-sensitive.</li>
+              <li><span class="spec-k">Warning margin:</span> Snaps abruptly at a much shorter crack length.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 3 -->
+    <section class="part" id="part-3">
+      <div class="part-label">Part 3 &middot; 15 Minutes</div>
+      <h2>Applied Cases &amp; Decision Puzzles</h2>
+
+      <!-- CASE 1 -->
+      <div class="prompt-box case-card">
+        <div class="prompt-tag">Case 1 &middot; Counterintuitive Intervention</div>
+        <div class="prompt-title">Drilling a Hole to Stop a Crack</div>
+        <p>
+          During a remote inspection of a steel crane boom, a crew spots a sharp 20 mm fatigue crack running inward from an access cutout, perpendicular to the main pulling load. A junior technician suggests bolting a reinforcing plate over it without touching the tip. The senior engineer says: "First, drill a clean 8 mm circular hole straight through the crack tip." The junior objects that drilling removes even more steel and enlarges the opening.
+        </p>
+        <ol class="subq-list" type="a">
+          <li>Using force lanes and tip geometry, explain why drilling a round hole can sharply <em>reduce</em> peak stress at the crack tip, and why the junior's focus on lost cross-section misses the dominant effect.</li>
+          <li>Why is stop-drilling only a temporary measure if the crane returns to full daily lifting? Name two distinct risks that remain.</li>
+        </ol>
+        <textarea
+          id="q_case1"
+          class="answer-input"
+          placeholder="Answer (a) and (b) clearly..."
+          aria-label="Case 1 answer"
+        ></textarea>
+        <div class="action-row">
+          <button class="reveal-btn" type="button" data-target="rubric_case1" data-input="q_case1">Reveal Rubric</button>
+          <span class="nudge-msg" id="nudge_case1">Write your reasoning for (a) and (b) first&mdash;or click Reveal Rubric again to view anyway.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_case1">
+          <div class="rubric-label">Rubric &middot; Case 1</div>
+          <p>
+            <strong>(a)</strong> The crack's microscopic tip (&rho; well below 0.1 mm) creates an intense pinch point for detoured force lanes. Boring an 8 mm hole replaces that razor edge with a smooth 4 mm radius&mdash;at least a fortyfold jump in &rho;. Although the hole adds 4 mm to opening depth and slightly trims intact cross-section (nudging &sigma;<sub>0</sub> up slightly), the massive rise in &rho; slashes <em>K</em><sub>t</sub> far more, dropping peak local stress sharply.
+          </p>
+          <p>
+            <strong>(b)</strong> First, a drilled hole still multiplies stress around its rim (<em>K</em><sub>t</sub> remains well above 1), so full cyclic lifting can eventually start a new crack on the far side of the hole. Second, if the drill misses the true microscopic tip by even half a millimeter&mdash;or leaves rough metal edges inside the hole&mdash;a sharp pinch point survives and the crack resumes growing immediately.
+          </p>
+        </div>
+      </div>
+
+      <!-- CASE 2 -->
+      <div class="prompt-box case-card">
+        <div class="prompt-tag">Case 2 &middot; Design Tradeoff Failure</div>
+        <div class="prompt-title">The "Stronger and Lighter" Fork Redesign</div>
+        <p>
+          A bicycle maker sees occasional fatigue cracks near sharp welded joints on its ductile aluminum commuter forks after four to five years of city riding. Riders feel wobble and replace the fork before it breaks. To fix this and cut weight by 15%, the team switches to a harder, ultra-high-strength alloy (60% higher yield strength), thins the tube walls by 15%, and keeps the same sharp weld shape. Six months later, total claims drop, yet three riders suffer sudden, complete fork breaks with zero warning on ordinary potholes.
+        </p>
+        <ol class="subq-list" type="a">
+          <li>Identify the two compounding design changes that turned a slow, detectable crack problem into sudden, unannounced snaps.</li>
+          <li>Propose two targeted fixes&mdash;one geometric or manufacturing change and one material or sizing change&mdash;that address the root cause while preserving warning margin.</li>
+        </ol>
+        <textarea
+          id="q_case2"
+          class="answer-input"
+          placeholder="Answer (a) and (b) clearly..."
+          aria-label="Case 2 answer"
+        ></textarea>
+        <div class="action-row">
+          <button class="reveal-btn" type="button" data-target="rubric_case2" data-input="q_case2">Reveal Rubric</button>
+          <span class="nudge-msg" id="nudge_case2">Write your reasoning for (a) and (b) first&mdash;or click Reveal Rubric again to view anyway.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_case2">
+          <div class="rubric-label">Rubric &middot; Case 2</div>
+          <p>
+            <strong>(a)</strong> First, moving to a harder, higher-yield alloy sacrificed fracture toughness: locked atomic slip shrank the protective plastic zone at the sharp weld corner, preventing blunting so a tiny crack triggers an abrupt snap instead of growing visibly. Second, thinning the walls by 15% reduced load-bearing cross-section, raising nominal stress &sigma;<sub>0</sub> on every pothole hit while keeping the same sharp weld <em>K</em><sub>t</sub>.
+          </p>
+          <p>
+            <strong>(b)</strong> Geometric/manufacturing: smooth and round out the sharp corner where the weld meets the tube (larger corner radius &rho;) to cut <em>K</em><sub>t</sub> directly where force lanes crowd. Material/sizing: return to a tougher, ductile alloy and keep (or locally thicken) wall thickness at the joint so &sigma;<sub>0</sub> stays low and any rare crack grows slowly enough to warn the rider.
+          </p>
+        </div>
+      </div>
+
+      <!-- CASE 3 -->
+      <div class="prompt-box case-card">
+        <div class="prompt-tag">Case 3 &middot; Forensic Triage</div>
+        <div class="prompt-title">The Snapped Offshore Wind-Turbine Bolt</div>
+        <p>
+          A 30 mm steel anchor bolt on an offshore wind turbine snapped in a mild autumn breeze at under half its rated storm load. Under a magnifier, the circular fracture face shows two distinct regions: roughly 65% is smooth and flat with faint curved rings fanning outward from the sharp V-shaped groove at the base of one screw thread on the sea-facing side, while the remaining 35% is coarse and jagged. Three engineers disagree:
+        </p>
+        <p>
+          <em>Engineer A:</em> "An unrecorded freak gust overloaded and snapped the bolt in one huge pull."<br />
+          <em>Engineer B:</em> "Salt air rusted the bolt evenly from the outside in until it grew too thin."<br />
+          <em>Engineer C:</em> "Repeated wind cycles grew a fatigue crack from the sharp thread base until the remaining steel broke in a mild breeze, with salt air speeding up every cycle."
+        </p>
+        <ol class="subq-list" type="a">
+          <li>Which specific clue on the fracture face falsifies Engineer A's single-gust overload claim, and why?</li>
+          <li>Which clue falsifies Engineer B's uniform-corrosion claim?</li>
+          <li>How does salt air accelerate cyclic crack growth in Engineer C's account compared to dry indoor air under identical wind loads?</li>
+        </ol>
+        <textarea
+          id="q_case3"
+          class="answer-input"
+          placeholder="Answer (a), (b), and (c) clearly..."
+          aria-label="Case 3 answer"
+        ></textarea>
+        <div class="action-row">
+          <button class="reveal-btn" type="button" data-target="rubric_case3" data-input="q_case3">Reveal Rubric</button>
+          <span class="nudge-msg" id="nudge_case3">Write your reasoning for (a), (b), and (c) first&mdash;or click Reveal Rubric again to view anyway.</span>
+        </div>
+        <div class="rubric-panel" id="rubric_case3">
+          <div class="rubric-label">Rubric &middot; Case 3</div>
+          <p>
+            <strong>(a)</strong> The smooth 65% zone with curved beach marks falsifies Engineer A. A single sudden overload tears the entire cross-section at once, leaving a coarse, jagged fast-fracture surface across 100% of the face. The smooth banded zone proves a crack crept across over many cycles before the remaining 35% intact steel tore in a mild breeze.
+          </p>
+          <p>
+            <strong>(b)</strong> Uniform outside-in rusting would thin a concentric ring evenly around the entire outer edge. Instead, failure began at one sharp V-shaped thread base on the sea-facing side and marched asymmetrically across two-thirds of the shaft while leaving most of the outer rim intact.
+          </p>
+          <p>
+            <strong>(c)</strong> Fatigue advances because freshly slipped metal at the crack tip cannot re-bond on unloading. Moist, salty marine air oxidizes and corrodes that freshly exposed bare metal much faster than dry air, blocking re-bonding more completely and locking in a larger irreversible advance per wind cycle.
+          </p>
+        </div>
+      </div>
+
+      <!-- OPTIONAL 2-MINUTE CONSOLIDATION CHECK -->
+      <div class="prompt-box">
+        <div class="prompt-tag">Optional 2-Minute Consolidation Check</div>
+        <div class="prompt-title">Plain-English Synthesis &amp; Analogy Stress Test</div>
+        <p>
+          In two or three jargon-free sentences, explain to a finance colleague why a jet cabin or bridge can pass a double-load static test yet break under routine loads. Then offer one cross-domain analogy for stress concentration or the strength-versus-toughness tradeoff&mdash;and name one way it breaks down physically.
+        </p>
+        <textarea
+          id="q_optional"
+          class="answer-input"
+          placeholder="Optional 2-minute synthesis + analogy and its breaking point..."
+          aria-label="Optional consolidation check"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- SESSION CONTROLS -->
+    <div class="session-controls">
+      <div class="controls-title">Export or Reset Your Session</div>
+      <p class="controls-note">
+        Your answers save automatically in this browser. Copy or download them to paste into Grade Mode for a rigorous critique.
+      </p>
+      <div class="controls-buttons">
+        <button id="copyAllBtn" class="btn-action primary" type="button">Copy All My Answers</button>
+        <button id="downloadMdBtn" class="btn-action" type="button">Download Answers (.md)</button>
+        <button id="clearAllBtn" class="btn-action danger" type="button">Clear Saved Answers</button>
+      </div>
+      <div id="statusLine" class="status-line" aria-live="polite"></div>
+    </div>
+
+    <p class="spaced-note">
+      Day 001 complete &middot; Part 4 (Spaced Retrieval) begins on Day 004.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "dailyPolymath_day001_20261220_stressFatigue";
+      const INITIAL_SECONDS = 40 * 60;
+
+      const fields = [
+        { id: "q_part1", label: "Part 1 — Initial Hypothesis (Comet 1 Paradox)" },
+        { id: "q_cp1", label: "Part 2 — Checkpoint 1 (Scratch Orientation)" },
+        { id: "q_cp2", label: "Part 2 — Checkpoint 2 (Asymmetric Inspection Window)" },
+        { id: "q_case1", label: "Part 3 — Case 1 (Stop-Drilling a Crane Crack)" },
+        { id: "q_case2", label: "Part 3 — Case 2 (Stronger & Lighter Bicycle Fork)" },
+        { id: "q_case3", label: "Part 3 — Case 3 (Snapped Wind-Turbine Bolt)" },
+        { id: "q_optional", label: "Optional 2-Minute Check (Synthesis & Analogy)" }
+      ];
+
+      // Safe localStorage wrappers
+      function safeLoad() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function safeSave(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          // Storage unavailable (private mode / sandbox); fail silently
+        }
+      }
+
+      function safeClear() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      // Restore saved answers
+      const saved = safeLoad();
+      fields.forEach(function (f) {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        if (typeof saved[f.id] === "string") {
+          el.value = saved[f.id];
+        }
+        el.addEventListener("input", function () {
+          const current = safeLoad();
+          current[f.id] = el.value;
+          safeSave(current);
+        });
+      });
+
+      // Countdown Timer (40:00 -> 00:00)
+      let remainingSeconds = INITIAL_SECONDS;
+      let timerId = null;
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerToggle = document.getElementById("timerToggle");
+      const timerReset = document.getElementById("timerReset");
+
+      function formatTime(secs) {
+        const m = Math.floor(secs / 60);
+        const s = secs % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function renderTimer() {
+        timerDisplay.textContent = formatTime(remainingSeconds);
+        if (remainingSeconds <= 0) {
+          timerDisplay.classList.add("done");
+          timerToggle.textContent = "Done";
+          timerToggle.disabled = true;
+        } else {
+          timerDisplay.classList.remove("done");
+          timerToggle.disabled = false;
+        }
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      timerToggle.addEventListener("click", function () {
+        if (remainingSeconds <= 0) return;
+        if (timerId !== null) {
+          stopTimer();
+          timerToggle.textContent = "Resume";
+        } else {
+          timerToggle.textContent = "Pause";
+          timerId = setInterval(function () {
+            remainingSeconds = Math.max(0, remainingSeconds - 1);
+            renderTimer();
+            if (remainingSeconds <= 0) {
+              stopTimer();
+            }
+          }, 1000);
+        }
+      });
+
+      timerReset.addEventListener("click", function () {
+        stopTimer();
+        remainingSeconds = INITIAL_SECONDS;
+        timerToggle.textContent = "Start";
+        renderTimer();
+      });
+
+      renderTimer();
+
+      // Anti-Peek Reveal Buttons
+      const warnedMap = {};
+      const revealButtons = document.querySelectorAll(".reveal-btn");
+
+      revealButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-target");
+          const inputId = btn.getAttribute("data-input");
+          const panel = document.getElementById(targetId);
+          const input = document.getElementById(inputId);
+          const nudgeId = targetId.replace("rubric_", "nudge_");
+          const nudge = document.getElementById(nudgeId);
+
+          if (!panel) return;
+
+          if (panel.classList.contains("open")) {
+            panel.classList.remove("open");
+            btn.textContent = btn.textContent.replace("Hide", "Reveal");
+            return;
+          }
+
+          const hasText = input && input.value.trim().length > 0;
+          if (!hasText && !warnedMap[targetId]) {
+            warnedMap[targetId] = true;
+            if (nudge) nudge.classList.add("visible");
+            return;
+          }
+
+          if (nudge) nudge.classList.remove("visible");
+          panel.classList.add("open");
+          btn.textContent = btn.textContent.replace("Reveal", "Hide");
+        });
+      });
+
+      // Build Export Markdown
+      function buildAnswersMarkdown() {
+        const lines = [
+          "# Day 001 — Stress Concentration, Metal Fatigue & Why Cracks Grow",
+          "Domain: Materials Science & Structural Engineering | Date: 2026-12-20",
+          ""
+        ];
+        fields.forEach(function (f) {
+          const el = document.getElementById(f.id);
+          const val = el && el.value.trim() ? el.value.trim() : "(No answer written)";
+          lines.push("## " + f.label);
+          lines.push(val);
+          lines.push("");
+        });
+        return lines.join("\n");
+      }
+
+      const statusLine = document.getElementById("statusLine");
+      function setStatus(msg) {
+        statusLine.textContent = msg;
+      }
+
+      // Copy All Answers (with fallback)
+      document.getElementById("copyAllBtn").addEventListener("click", function () {
+        const text = buildAnswersMarkdown();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              setStatus("Copied all answers to clipboard.");
+            },
+            function () {
+              fallbackCopy(text);
+            }
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.left = "-9999px";
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand("copy");
+          setStatus("Copied all answers to clipboard.");
+        } catch (err) {
+          setStatus("Copy blocked by browser—use Download Answers (.md) instead.");
+        }
+        document.body.removeChild(helper);
+      }
+
+      // Download Answers (.md)
+      document.getElementById("downloadMdBtn").addEventListener("click", function () {
+        const text = buildAnswersMarkdown();
+        const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Day-001-Stress-Concentration-and-Metal-Fatigue-Answers.md";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 500);
+        setStatus("Downloaded Day-001-Stress-Concentration-and-Metal-Fatigue-Answers.md.");
+      });
+
+      // Clear Saved Answers + Re-hide All Reveals + Reset Anti-Peek Warnings
+      document.getElementById("clearAllBtn").addEventListener("click", function () {
+        safeClear();
+        fields.forEach(function (f) {
+          const el = document.getElementById(f.id);
+          if (el) el.value = "";
+        });
+        Object.keys(warnedMap).forEach(function (k) {
+          delete warnedMap[k];
+        });
+        document.querySelectorAll(".rubric-panel").forEach(function (p) {
+          p.classList.remove("open");
+        });
+        document.querySelectorAll(".nudge-msg").forEach(function (n) {
+          n.classList.remove("visible");
+        });
+        revealButtons.forEach(function (btn) {
+          btn.textContent = btn.textContent.replace("Hide", "Reveal");
+        });
+        setStatus("Cleared all saved answers, hid all rubrics, and reset prompts.");
+      });
+    })();
+  </script>
+</body>
+</html>
