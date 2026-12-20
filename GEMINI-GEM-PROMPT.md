@@ -111,7 +111,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - Label every element the learner needs to read, so a newcomer never has to guess what a mark is.
 - Every value in a caption matches what is drawn, and the prose and the facts register match too.
 - Keep text clear of lines, edges, and other labels. If one value is far off scale, show an explicit axis break.
-- Size every visual for a 360px phone screen: an SVG viewBox no wider than 560 units, and no label smaller than 14 units, so text stays readable without zooming.
+- Size every visual for a 360px phone screen, where an SVG shrinks to about 320px wide: use a viewBox no wider than 400 units and no label smaller than 14 units, so every label renders at 11px or more without zooming.
 
 ## Interactive Shell (HTML/JS)
 - Light reading style: Georgia serif, background #faf9f6, content width up to about 760px.
