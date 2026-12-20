@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Polymath</title>
+<style>
+  :root { --bg:#faf9f6; --ink:#1a202c; --muted:#5a6475; --line:#e2dfd7; --accent:#1e4e79; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Georgia, "Iowan Old Style", serif; line-height:1.6; }
+  main { max-width:760px; margin:0 auto; padding:32px 18px 64px; }
+  h1 { font-size:2rem; margin:0 0 6px; }
+  .lede { color:var(--muted); margin:0 0 28px; font-size:1.05rem; }
+  .label { font:700 .75rem/1 -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+  .today { display:block; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent);
+           border-radius:10px; padding:20px 22px; margin:0 0 32px; text-decoration:none; color:inherit; }
+  .today h2 { margin:8px 0 6px; font-size:1.4rem; }
+  .today p { margin:0 0 14px; color:var(--muted); }
+  .btn { display:inline-block; background:var(--accent); color:#fff; padding:12px 18px; border-radius:8px;
+         font:600 1rem -apple-system, "Segoe UI", Roboto, sans-serif; min-height:44px; }
+  h3 { font-size:1.1rem; margin:0 0 10px; }
+  ul { list-style:none; margin:0; padding:0; }
+  li a { display:block; padding:14px 4px; border-top:1px solid var(--line); text-decoration:none; color:inherit; }
+  li .meta { font:.85rem -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--muted); }
+  footer { margin-top:40px; font:.85rem -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Daily Polymath</h1>
+  <p class="lede">One idea from a field you have never studied, every day. About 40 minutes. Write your answers before you reveal anything.</p>
+  <div id="today"></div>
+  <h3 id="archive-title">Earlier days</h3>
+  <ul id="archive"><li class="meta">Loading…</li></ul>
+  <footer>Your answers are saved only in this browser on this device. Nothing is sent anywhere.</footer>
+</main>
+<script>
+(function () {
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  fetch("manifest.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (data) {
+    var days = (data.days || []).slice().sort(function (a, b) { return b.day - a.day; });
+    var archive = document.getElementById("archive");
+    if (!days.length) { archive.innerHTML = '<li class="meta">No packets yet.</li>'; return; }
+    var t = days[0];
+    document.getElementById("today").innerHTML =
+      '<a class="today" href="' + esc(t.file) + '"><span class="label">Day ' + t.day + ' · ' + esc(t.domain) + '</span>' +
+      '<h2>' + esc(t.topic) + '</h2><p>' + esc(t.teaser) + '</p><span class="btn">Start today\'s packet</span></a>';
+    var rest = days.slice(1);
+    if (!rest.length) { document.getElementById("archive-title").style.display = "none"; archive.innerHTML = ""; return; }
+    archive.innerHTML = rest.map(function (d) {
+      return '<li><a href="' + esc(d.file) + '"><strong>Day ' + d.day + ': ' + esc(d.topic) + '</strong><br>' +
+             '<span class="meta">' + esc(d.domain) + ' · ' + esc(d.date) + '</span></a></li>';
+    }).join("");
+  }).catch(function () {
+    document.getElementById("archive").innerHTML = '<li class="meta">Could not load the list of days. Try refreshing.</li>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+name: Daily packet
+
+on:
+  schedule:
+    # 00:30 UTC every day. Scheduled runs can start a few minutes late.
+    # Change this to suit your timezone (cron times are always UTC).
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Make a new packet even if one exists for today"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-packet
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Generate and check today's packet
+        env:
+          VERTEX_API: ${{ secrets.VERTEX_API }}
+          # Optional fallback if the API key is rejected: a service-account JSON key.
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          TIMEZONE: ${{ vars.TIMEZONE }}
+          FORCE: ${{ inputs.force }}
+        run: python scripts/generate.py
+
+      - name: Save model outputs for debugging
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-outputs
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit the packet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site tracker.json
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Daily packet $(date -u +%F)"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: generate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

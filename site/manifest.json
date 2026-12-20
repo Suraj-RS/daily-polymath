@@ -1,0 +1,12 @@
+{
+  "days": [
+    {
+      "day": 1,
+      "date": "2026-12-20",
+      "domain": "Materials Science & Structural Engineering",
+      "topic": "Stress Concentration, Metal Fatigue & Why Cracks Grow",
+      "teaser": "Why did the world's first jet airliners break apart in mid-air after passing every strength test?",
+      "file": "packets/day-001.html"
+    }
+  ]
+}

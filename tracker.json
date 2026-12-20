@@ -140,7 +140,7 @@
       "domain_id": "materials_structural",
       "domain_name": "Materials Science & Structural Engineering",
       "topic": "Stress Concentration, Metal Fatigue & Why Cracks Grow",
-      "packet_file": "packets/Day-001_2026-12-20_Stress-Concentration-and-Metal-Fatigue.html",
+      "packet_file": "site/packets/day-001.html",
       "status": "assigned",
       "score_notes": null,
       "review_questions": [

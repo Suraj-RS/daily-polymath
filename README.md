@@ -6,6 +6,10 @@ A system for learning one random, substantive topic per day in 35–40 minutes. 
 
 - `GEMINI-GEM-PROMPT.md` — The single-shot master prompt for generating packets in a Gemini Gem. It is the authoritative source for packet rules.
 - `REVIEWER-PROMPT.md` — Fixed prompt for blind-scoring a packet on the five dimensions.
+- `SETUP.md` — How the automated daily pipeline works and how to set it up (GitHub Actions + Vertex AI + GitHub Pages + Gmail via Apps Script).
+- `scripts/generate.py`, `.github/workflows/` — The daily generator, its automatic checks, and the publishing workflows.
+- `site/` — The published web app: homepage, `manifest.json`, and `packets/day-NNN.html`.
+- `email/daily-email.gs` — Apps Script that emails each new packet from your Gmail.
 - `tracker.json` — Persistent state: 17-domain rotation wheel (10-day domain cooldown), completed sessions, and spaced-retrieval queue (Day +3 and Day +14).
 - `compendium.md` — Running index of every topic covered and its core mechanism.
 - `packets/` — Self-contained interactive `.html` study packets (`Day-NNN_YYYY-MM-DD_Slug.html`) that open in any browser.

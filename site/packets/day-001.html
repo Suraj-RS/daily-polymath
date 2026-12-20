@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 001 — Stress Concentration, Metal Fatigue &amp; Why Cracks Grow</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-muted: #f4f2ed;
+      --border: #e5e1d8;
+      --text: #1f1d1a;
+      --text-muted: #5c5751;
+      --accent: #0f766e;
+      --accent-soft: #eef8f6;
+      --accent-border: #a7dfd8;
+      --warn: #9a4a0a;
+      --warn-soft: #fdf8ef;
+      --warn-border: #edd7b0;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.05);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.72;
+      font-size: 16.5px;
+    }
+
+    .topbar, .btn, .badge, .section-tag, .meta-row, .answer-label, textarea, .checkpoint-title, .diagram-caption, .muted, .actions-card {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 249, 246, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { background: var(--surface-muted); border-color: #cfc9bc; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: #0c625b; border-color: #0c625b; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 34px 20px 80px;
+    }
+
+    header.hero {
+      margin-bottom: 30px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 29px;
+      line-height: 1.24;
+      margin: 8px 0 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 21px;
+      margin: 0 0 16px;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 16.5px;
+      margin: 26px 0 10px;
+      color: #1c1917;
+    }
+
+    p { margin: 0 0 15px; }
+    ul, ol { margin: 0 0 15px; padding-left: 22px; }
+    li { margin-bottom: 7px; }
+
+    .formula-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 18px 0;
+      font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .diagram-box {
+      background: #fcfbf9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .checkpoint {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 24px 0;
+    }
+
+    .checkpoint-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--warn);
+      margin-bottom: 8px;
+    }
+
+    .case-box {
+      background: #fcfbf9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin: 20px 0;
+    }
+
+    .answer-group { margin-top: 16px; }
+
+    .answer-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      line-height: 1.45;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 11px 13px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid #d6d1c6;
+      border-radius: 8px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .reveal-controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .peek-hint {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: var(--warn);
+      font-weight: 500;
+    }
+
+    .reveal-body {
+      display: none;
+      margin-top: 14px;
+      padding: 16px 18px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      font-size: 15.5px;
+    }
+
+    .reveal-body.open { display: block; }
+
+    .actions-card {
+      background: var(--surface);
+      border: 2px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toast {
+      display: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .toast.show { display: inline; }
+
+    .muted { color: var(--text-muted); font-size: 14px; line-height: 1.55; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.9em;
+      background: var(--surface-muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 600px) {
+      section.card { padding: 20px 18px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span class="badge">Day 001 • Materials Science &amp; Structural Engineering</span>
+      <div class="timer-bar">
+        <span>Timer:</span>
+        <span id="timerDisplay" class="timer-display">40:00</span>
+        <button class="btn" id="timerToggle" type="button">Start</button>
+        <button class="btn" id="timerReset" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="hero">
+      <h1>Stress Concentration, Metal Fatigue &amp; Why Cracks Grow</h1>
+      <div class="meta-row">
+        <span><strong>Date:</strong> 2026-12-20</span>
+        <span><strong>Target:</strong> 35–40 minutes</span>
+        <span><strong>Prerequisites:</strong> None</span>
+        <span id="saveIndicator">Auto-save enabled</span>
+      </div>
+      <p class="muted" style="margin-top: 12px; margin-bottom: 0;">
+        Read straight through and type your answers into each box before clicking any Reveal button. When you finish, click <strong>Copy All My Answers</strong> at the bottom and paste them into chat for grading.
+      </p>
+    </header>
+
+    <!-- PART 1 -->
+    <section class="card">
+      <div class="section-tag">Part 1 • 5 Minutes</div>
+      <h2>The 1954 Comet Disasters</h2>
+      <p>
+        In the early 1950s, Britain introduced the de Havilland Comet, the world's first commercial jetliner. To fly comfortably at 35,000 feet, where outside air is far too thin to breathe, a jet pumps air into the cabin to keep it at a breathable pressure—about 8.25 pounds per square inch (psi) higher than the outside air. That internal pressure pushes outward against the aluminum hull on every climb, stretching the metal skin slightly like a stiff pressurized cylinder, and then drops back to zero differential when the plane descends to land.
+      </p>
+      <p>
+        In 1954, two Comets broke apart in mid-air during routine flights in clear weather. To find out why, British investigators submerged an intact Comet fuselage (registration G-ALYU) inside a giant water tank in Farnborough, England, filled the cabin with water, and repeatedly pressurized it to simulate flights. They used water rather than compressed air because water barely compresses, so a rupture would tear the metal cleanly instead of exploding and destroying the evidence.
+      </p>
+      <p>
+        G-ALYU had already flown 1,230 pressurized commercial flights before entering the tank. After 1,830 additional simulated cycles—roughly 3,060 total flights, well short of its expected life—the fuselage ripped open. The puzzle was that de Havilland had tested a prototype cabin to twice normal pressure (16.5 psi), built the design for a one-time breaking load of 2.5 times normal pressure (20.6 psi), and proof-tested production cabins to 1.33 times normal pressure (11 psi). Yet repeating normal 8.25 psi flights tore the skin apart. On G-ALYU, the tear began at a tiny rivet hole next to the squared-off corner of a forward escape hatch; on salvaged seabed wreckage from one of the crashed Comets (G-ALYP, which broke up after about 1,290 flights), investigators traced the break to the same defect at a flush-mounted, beveled rivet hole at the corner of a roof navigation window.
+      </p>
+
+      <div class="answer-group">
+        <label class="answer-label" for="ans_hypothesis">
+          Before reading further, write a 1–2 sentence guess: why would metal that safely survives well above its normal load in a single test break after repeating a normal load a few thousand times, and why did squared-off cutout corners matter?
+        </label>
+        <textarea id="ans_hypothesis" data-title="Part 1 — Initial Hypothesis" placeholder="Write your initial intuition..."></textarea>
+      </div>
+    </section>
+
+    <!-- PART 2 -->
+    <section class="card">
+      <div class="section-tag">Part 2 • 15–20 Minutes</div>
+      <h2>How Metal Carries Load and How It Breaks</h2>
+
+      <h3>1. Why a Cutout Doesn't Share Load Evenly</h3>
+      <p>
+        When engineers talk about <strong>stress</strong>, they mean force divided by cross-sectional area—specifically <strong>tensile stress</strong> when the force is pulling metal apart, and <strong>compressive stress</strong> when it is squeezing metal together. Picture a flat solid metal strap that is 10 cm wide and 1 cm thick, giving it a cross-sectional area of 10 cm². Hang a 100 kg weight from the bottom (pulling top-to-bottom). Across a horizontal slice through the middle of the strap, every square centimeter carries an even 10 kg of weight—a uniform 1× tensile load from left edge to right edge. (Physicists formally express force in Newtons and stress in Pascals, but kg of weight per cm² keeps the intuition concrete here.)
+      </p>
+      <p>
+        Now cut a 2 cm wide gap out of the middle of that 10 cm strap, removing 20% of its width and leaving 8 cm² of solid metal across the middle slice. Everyday intuition says those remaining 8 cm² should split the 100 kg evenly, raising the load to 12.5 kg per cm² everywhere (just 1.25× the original level). If solid metal behaved that way, cutting a small hole would barely weaken a structure.
+      </p>
+      <p>
+        Because the strap is one continuous solid piece, load does not redistribute evenly to the far edges. The metal far out at the left and right edges still sits close to 1×, while the metal immediately bordering the cutout absorbs almost all of the missing center's pull. Engineers call this local pile-up <strong>stress concentration</strong>.
+      </p>
+      <p>
+        In 1913, engineer Charles Inglis derived a compact formula for how high local tensile stress climbs at the edge of an elliptical hole or crack sitting across a pulling load. Let <code>σ₀</code> be the average stress across the uncut strap (away from the cutout), <code>a</code> be the characteristic crack half-width blocking the load, and <code>ρ</code> be the <em>radius of curvature</em> at the edge of the cutout. To picture <code>ρ</code>, imagine fitting the largest possible circle snugly inside the bend at the edge of the cutout: a sharp tip can only fit a microscopic circle (tiny <code>ρ</code>), while a gentle curve fits a large circle (large <code>ρ</code>).
+      </p>
+
+      <div class="formula-box">
+        Peak local stress at the tip: &nbsp; σ_max = σ₀ × ( 1 + 2 × √(a / ρ) )
+      </div>
+
+      <p>
+        One useful geometry detail about <code>a</code>: for an <em>internal</em> cutout inside the plate, <code>a</code> is <strong>half</strong> the cutout width (since load detours around two ends). For a notch or crack cutting inward from a <em>free outer edge</em>, by contrast, <code>a</code> is the <strong>full crack depth</strong>—physically, an edge crack behaves like half of a mirror-image internal crack of width <code>2a</code>, with the free edge adding roughly another 12% amplification on top of Inglis's estimate.
+      </p>
+      <p>
+        Plug in two different 2 cm wide internal cutouts (half-width <code>a = 10 mm</code>) to see how dramatically shape beats size. For a 2 cm circular hole, the edge curve <em>is</em> the 2 cm circle itself, so the circle fitting snugly inside that curve has a diameter of 20 mm and a radius of 10 mm (<code>ρ = 10 mm</code>). That gives <code>a / ρ = 1</code>, <code>√1 = 1</code>, and <code>σ_max = 3 × σ₀</code>. For a 2 cm sharp slit whose tip can only fit a microscopic circle of radius <code>ρ = 0.001 mm</code>, the ratio <code>a / ρ</code> jumps to 10,000, its square root is 100, and the formula predicts a local peak of <code>201 × σ₀</code>—even though both cutouts removed the exact same 2 cm of metal.
+      </p>
+      <p>
+        Two built-in assumptions of Inglis's formula are worth keeping in mind. First, it is a <em>wide-plate</em> approximation (exact when the hole is tiny compared to the strap width; for a 2 cm hole in a 10 cm strap, the true multiplier is slightly higher—about 3.1×—and rises further if a cutout comes close to the outer edges). Second, it assumes <em>purely elastic</em> material that stretches without permanently deforming. We will see in Section 2 what happens when real metal cannot actually sustain 201× without deforming first.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 700 326" width="100%" style="max-width:680px; height:auto;" aria-label="Three-panel diagram comparing a solid metal strap, a strap with a 2 cm round hole, and a strap with a 2 cm sharp slit, with stress profiles plotted below each">
+          <defs>
+            <marker id="arrowUp" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+              <path d="M 0 10 L 5 0 L 10 10 z" fill="#5c5751"/>
+            </marker>
+            <marker id="arrowDown" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+              <path d="M 0 0 L 5 10 L 10 0 z" fill="#5c5751"/>
+            </marker>
+            <marker id="arrowUpRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+              <path d="M 0 10 L 5 0 L 10 10 z" fill="#b91c1c"/>
+            </marker>
+          </defs>
+
+          <!-- ===== PANEL 1: SOLID STRAP ===== -->
+          <rect x="10" y="10" width="214" height="306" rx="7" fill="#ffffff" stroke="#e5e1d8" stroke-width="1.2"/>
+          <text x="117" y="29" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#1f1d1a">1. Solid Strap (10 cm wide)</text>
+          <text x="117" y="44" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#5c5751">Even 1× load everywhere</text>
+
+          <!-- Pull arrows 1 -->
+          <line x1="117" y1="81" x2="117" y2="61" stroke="#5c5751" stroke-width="1.6" marker-end="url(#arrowUp)"/>
+          <line x1="117" y1="163" x2="117" y2="180" stroke="#5c5751" stroke-width="1.6" marker-end="url(#arrowDown)"/>
+          <text x="128" y="73" text-anchor="start" font-family="-apple-system, sans-serif" font-size="10.5" fill="#5c5751">100 kg</text>
+
+          <!-- Gray metal plate 1 (width 130px = 10 cm) -->
+          <rect x="52" y="84" width="130" height="76" fill="#d6d3cd" stroke="#5c5751" stroke-width="1.5"/>
+          <line x1="42" y1="122" x2="192" y2="122" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+          <!-- Stress graph 1 (baseline y=282, 1x=y=260 -> 22px tall) -->
+          <text x="117" y="198" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#5c5751">Local stress across dotted slice</text>
+          <line x1="52" y1="282" x2="182" y2="282" stroke="#8a857e" stroke-width="1.2"/>
+          <rect x="52" y="260" width="130" height="22" fill="#99f6e4" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="117" y="275" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0f766e">1× (uniform)</text>
+
+          <!-- ===== PANEL 2: ROUND HOLE (20% width = 26px -> r=13) ===== -->
+          <rect x="243" y="10" width="214" height="306" rx="7" fill="#ffffff" stroke="#e5e1d8" stroke-width="1.2"/>
+          <text x="350" y="29" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#1f1d1a">2. 2 cm Round Hole (20%)</text>
+          <text x="350" y="44" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#9a4a0a">Peaks at ~3× at hole edges</text>
+
+          <!-- Pull arrows 2 -->
+          <line x1="350" y1="81" x2="350" y2="61" stroke="#5c5751" stroke-width="1.6" marker-end="url(#arrowUp)"/>
+          <line x1="350" y1="163" x2="350" y2="180" stroke="#5c5751" stroke-width="1.6" marker-end="url(#arrowDown)"/>
+          <text x="361" y="73" text-anchor="start" font-family="-apple-system, sans-serif" font-size="10.5" fill="#5c5751">100 kg</text>
+
+          <!-- Gray metal plate 2 -->
+          <rect x="285" y="84" width="130" height="76" fill="#d6d3cd" stroke="#5c5751" stroke-width="1.5"/>
+          <circle cx="350" cy="122" r="13" fill="#ffffff" stroke="#5c5751" stroke-width="1.5"/>
+          <line x1="275" y1="122" x2="425" y2="122" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+          <!-- Stress graph 2 (exact 3x = 66px -> y=216, tight equilibrium area) -->
+          <text x="350" y="198" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#5c5751">Local stress across dotted slice</text>
+          <line x1="285" y1="282" x2="415" y2="282" stroke="#8a857e" stroke-width="1.2"/>
+          <line x1="285" y1="260" x2="415" y2="260" stroke="#a8a29e" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- Left hill (285..337, peak y=216) -->
+          <path d="M 285 282 L 285 260 C 318 259.5, 330 254, 337 216 L 337 282 Z" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+          <!-- Right hill (363..415, peak y=216) -->
+          <path d="M 363 282 L 363 216 C 370 254, 382 259.5, 415 260 L 415 282 Z" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+          <text x="350" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#78716c">hole</text>
+          <text x="331" y="218" text-anchor="end" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">~3×</text>
+          <text x="369" y="218" text-anchor="start" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">~3×</text>
+          <text x="285" y="299" text-anchor="start" font-family="-apple-system, sans-serif" font-size="9.5" fill="#5c5751">~1× near outer edges</text>
+
+          <!-- ===== PANEL 3: SHARP SLIT (exact same 20% = 26px -> 570..596) ===== -->
+          <rect x="476" y="10" width="214" height="306" rx="7" fill="#ffffff" stroke="#e5e1d8" stroke-width="1.2"/>
+          <text x="583" y="29" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#991b1b">3. 2 cm Sharp Slit (20%)</text>
+          <text x="583" y="44" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">201× elastic peak (off scale)</text>
+
+          <!-- Pull arrows 3 -->
+          <line x1="583" y1="81" x2="583" y2="61" stroke="#5c5751" stroke-width="1.6" marker-end="url(#arrowUp)"/>
+          <line x1="583" y1="163" x2="583" y2="180" stroke="#5c5751" stroke-width="1.6" marker-end="url(#arrowDown)"/>
+          <text x="594" y="73" text-anchor="start" font-family="-apple-system, sans-serif" font-size="10.5" fill="#5c5751">100 kg</text>
+
+          <!-- Gray metal plate 3 -->
+          <rect x="518" y="84" width="130" height="76" fill="#d6d3cd" stroke="#5c5751" stroke-width="1.5"/>
+          <polygon points="570,122 583,119.5 596,122 583,124.5" fill="#ffffff" stroke="#991b1b" stroke-width="1.4"/>
+          <line x1="508" y1="122" x2="658" y2="122" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+          <!-- Stress graph 3 with open axis-break shooting off scale -->
+          <text x="583" y="198" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#5c5751">Local stress across dotted slice</text>
+          <line x1="518" y1="282" x2="648" y2="282" stroke="#8a857e" stroke-width="1.2"/>
+          <line x1="518" y1="260" x2="648" y2="260" stroke="#a8a29e" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- Left steep spike with matching bottom stroke -->
+          <path d="M 518 282 L 518 260 L 555 259 C 564 258, 567 248, 568 228 L 570 228 L 570 282 Z" fill="#fecaca" stroke="none"/>
+          <path d="M 570 228 L 570 282 L 518 282 L 518 260 L 555 259 C 564 258, 567 248, 568 228" fill="none" stroke="#b91c1c" stroke-width="1.5"/>
+          <!-- Jagged break + upward arrow left (tip reaches y=210, 12px below subtitle) -->
+          <polyline points="564,228 567,225 570,229 573,226" fill="none" stroke="#b91c1c" stroke-width="1.4"/>
+          <line x1="569" y1="224" x2="569" y2="214" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#arrowUpRed)"/>
+
+          <!-- Right steep spike with matching bottom stroke -->
+          <path d="M 596 282 L 596 228 L 598 228 C 599 248, 602 258, 611 259 L 648 260 L 648 282 Z" fill="#fecaca" stroke="none"/>
+          <path d="M 598 228 C 599 248, 602 258, 611 259 L 648 260 L 648 282 L 596 282 L 596 228" fill="none" stroke="#b91c1c" stroke-width="1.5"/>
+          <!-- Jagged break + upward arrow right -->
+          <polyline points="593,228 596,225 599,229 602,226" fill="none" stroke="#b91c1c" stroke-width="1.4"/>
+          <line x1="597" y1="224" x2="597" y2="214" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#arrowUpRed)"/>
+
+          <text x="583" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#78716c">slit</text>
+          <text x="559" y="223" text-anchor="end" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#b91c1c">201×</text>
+          <text x="607" y="223" text-anchor="start" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#b91c1c">201×</text>
+          <text x="583" y="299" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9.5" fill="#991b1b">spikes shoot off chart (67× taller than 3×)</text>
+        </svg>
+        <div class="diagram-caption">All three straps are 10 cm wide and carry the same 100 kg vertical load. Panels 2 and 3 both remove an exact 20% width (2 cm) from the center. The graphs plot local stress along the dotted slice: Panel 2 rises smoothly to ~3× at the circle's rims, while Panel 3 breaks off the top of the chart at a theoretical elastic peak of 201× right at the slit tips.</div>
+      </div>
+
+      <p>
+        You have experienced this directly if you have ever tried to tear open a sealed foil snack packet. Pulling on an uncut edge takes real effort. Using the tiny V-notch stamped on the side makes it tear easily, not because the notch removed much foil, but because the sharp point of the V shrinks <code>ρ</code> almost to zero and multiplies your finger pull right at the tip.
+      </p>
+
+      <!-- STOP & PREDICT 1 -->
+      <div class="checkpoint">
+        <div class="checkpoint-title">Stop &amp; Predict #1 • 2 Minutes</div>
+        <p style="margin-bottom: 10px;">
+          Suppose a wide metal strap is pulled top-to-bottom, and you must cut an <strong>oval (elliptical) hole</strong> into it that is 10 cm long and 2 cm wide. To keep peak stress at the hole's edge as low as possible, should you orient the 10 cm length <strong>parallel</strong> to the pulling direction (vertical) or <strong>perpendicular</strong> to it (horizontal)? Explain how rotating it changes both <code>a</code> and <code>ρ</code>.
+        </p>
+        <textarea id="ans_predict1" data-title="Stop & Predict #1 — Oval Hole Orientation" placeholder="Write your prediction and reasoning..."></textarea>
+        <div class="reveal-controls">
+          <button class="btn reveal-btn" type="button" data-target="rev_predict1" data-input="ans_predict1">Reveal Answer #1</button>
+          <span class="peek-hint" id="hint_rev_predict1"></span>
+        </div>
+        <div class="reveal-body" id="rev_predict1">
+          Orient the 10 cm length <strong>parallel</strong> to the pull (vertically).<br /><br />
+          Rotating the oval vertically helps in two compounding ways. First, the width blocking the vertical pull drops fivefold—from 10 cm across (<code>a = 5 cm</code>) down to just 2 cm across (<code>a = 1 cm</code>). Second, the edges facing the highest load are no longer the tight, pointy ends of the oval; they are now the wide, gently curved flanks, which have a much larger radius of curvature <code>ρ</code>.<br /><br />
+          For an ellipse with half-width <code>a</code> across the load and half-height <code>b</code> along the load, geometry gives <code>ρ = b² / a</code>. Putting the 10 cm × 2 cm oval horizontally gives <code>a = 5, b = 1 → ρ = 0.2 cm</code> and a peak stress of <code>1 + 2√(5 / 0.2) = 11×</code>. Turning it vertically gives <code>a = 1, b = 5 → ρ = 25 cm</code> and a peak stress of just <code>1 + 2√(1 / 25) = 1.4×</code>. Cracks and elongated cutouts running across a pulling load are dangerous; those aligned with the pull barely concentrate stress at all.
+        </div>
+      </div>
+
+      <h3>2. Why Doesn't Every Tiny Scratch Snap Steel Instantly?</h3>
+      <p>
+        Inglis's formula raises an obvious question: if a narrow slit pushes elastic stress to 201×, why doesn't a tiny scratch on a steel girder immediately snap the beam in two the first time it carries weight?
+      </p>
+      <p>
+        The answer lies in how real metals deform before they break. Bend a metal paperclip gently and it springs back to its original shape; that is elastic behavior. Pull or bend it past a certain threshold and it stays permanently deformed—engineers call that threshold the metal's <strong>yield strength</strong>. Keep pulling harder until it separates into two pieces and you reach its <strong>tensile (breaking) strength</strong>.
+      </p>
+      <p>
+        A <strong>ductile</strong> metal, such as ordinary structural steel or copper, can stretch and deform substantially between yielding and breaking. If you pull a ductile steel bar apart in a single heavy overload, it visibly bends or stretches first, and the section right around the break thins out (a narrowing called <strong>necking</strong>) before tearing along a dull, gray, slightly angled fibrous face with a slanted outer lip.
+      </p>
+      <p>
+        That ability to yield locally is what saves a scratched steel beam on Day 1. Long before local stress at a sharp scratch reaches a theoretical 201×, the microscopic pocket of metal right at the tip hits its yield strength and deforms slightly. That tiny local bend physically rounds out the sharp tip—increasing <code>ρ</code>—and spreads some of the load into neighboring metal.
+      </p>
+      <p>
+        This creates one of the most important tradeoffs in materials engineering: <strong>strength versus fracture toughness</strong>. Metallurgists can heat-treat or alloy steel to raise its yield and tensile strength, making a flawless bar much harder to bend. Yet very hard, ultra-high-strength steels typically lose ductility and <strong>fracture toughness</strong>—the material's resistance to an existing crack spreading. Because a very hard, low-toughness alloy refuses to yield microscopically at a sharp corner or crack tip, it cannot blunt the tip. Once a small flaw appears, the crack stays sharp and snaps the part suddenly at a much shorter, barely visible crack length, long before routine inspections would spot it.
+      </p>
+
+      <h3>3. How Repeated "Safe" Loads Grow a Crack (Metal Fatigue)</h3>
+      <p>
+        Now return to the Comet aircraft. On a single flight, the average stress in the aluminum skin was well below yield, and even near squared-off corners and rivet holes the hull did not rip open. Why did repeating that same "safe" flight a few thousand times destroy the plane?
+      </p>
+      <p>
+        Solid metal is made of billions of microscopic crystal grains packed tightly together. Even when the overall stress in a part looks comfortably safe, the concentrated local tensile stress at a sharp corner, rivet hole, machining scratch, or tiny <strong>rust pit</strong> (eaten into steel by corrosion) can slightly exceed the microscopic slip limit of a few surface grains. When the cabin pressurizes, atoms inside those stressed grains slide slightly along internal crystal planes, pushing a microscopic step out onto the metal surface.
+      </p>
+      <p>
+        Crucially, unloading does not cleanly undo that slide. The moment that fresh microscopic step touches air, oxygen reacts with the exposed metal surface, and tangles of internal crystal defects resist reversing along the exact same plane. When the cabin depressurizes, the atoms slip back along an adjacent plane instead of welding the step shut. Over hundreds of cycles, this one-way ratcheting carves microscopic surface ridges and grooves deeper until a true hairline crack opens.
+      </p>
+      <p>
+        Once a hairline crack exists, it acts as a much sharper stress concentrator than the original window corner or rust pit. Importantly, under pulling and bending loads, opening fatigue cracks advance under <strong>tensile (pulling) stress</strong>: tension pulls the two faces of a crack apart and drives the crack tip slightly deeper (increasing <code>a</code>) on every cycle, whereas <strong>compressive (squeezing) stress</strong> simply presses the crack faces shut. Because Inglis's formula scales with <code>√(a / ρ)</code>, growing crack length <code>a</code> raises tip stress further, so each tensile cycle extends the crack a little faster than the one before. As machines start, stop, and carry slightly different loads over months or years, this slow propagation stage leaves faint, smooth, concentric arcs across the broken face—called <strong>beach marks</strong> because they resemble tide lines on sand.
+      </p>
+      <p>
+        Eventually, the crack grows so large that the remaining intact cross-section can no longer hold the operating load. On an ordinary cycle, the leftover metal tears through almost instantaneously. That final snap leaves a coarse, rough, granular zone contrasting sharply with the smooth rubbed beach-mark area. (People sometimes think fatigue "turns metal into crystals," which is a myth: metal is crystalline from day one; the contrast comes simply from a slow, smooth crack face sitting next to a rapid, rough tear.) Because the average stress across the part never exceeded its yield strength, a fatigue-broken part shows <em>virtually no gross bending or necking</em>: hold the two halves together and they match back flush.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 680 206" width="100%" style="max-width:650px; height:auto;" aria-label="Side-by-side comparison of a ductile single overload break versus a cyclic fatigue fracture">
+          <!-- LEFT: DUCTILE OVERLOAD -->
+          <rect x="10" y="10" width="320" height="186" rx="7" fill="#ffffff" stroke="#e5e1d8" stroke-width="1.2"/>
+          <text x="170" y="30" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#1f1d1a">Single Static Overload (Ductile)</text>
+          <text x="170" y="46" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#5c5751">Exceeded yield &amp; breaking strength in one pull</text>
+
+          <!-- Side view of necked bar -->
+          <text x="95" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#5c5751">Side profile</text>
+          <path d="M 28 84 L 58 84 C 72 84, 78 92, 88 94 L 84 122 C 76 124, 72 132, 58 132 L 28 132 Z" fill="#d6d3cd" stroke="#5c5751" stroke-width="1.5"/>
+          <path d="M 106 94 C 114 92, 118 84, 132 84 L 162 84 L 162 132 L 132 132 C 118 132, 112 124, 102 122 Z" fill="#d6d3cd" stroke="#5c5751" stroke-width="1.5"/>
+          <text x="95" y="152" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#9a4a0a" font-weight="600">Visibly stretched &amp; thinned</text>
+          <text x="95" y="166" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#5c5751">("necking" before tearing)</text>
+
+          <!-- End-on cross section -->
+          <text x="252" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#5c5751">Broken face</text>
+          <circle cx="252" cy="108" r="28" fill="#a8a29e" stroke="#5c5751" stroke-width="1.5"/>
+          <circle cx="252" cy="108" r="21" fill="#96908a" stroke="#78716c" stroke-width="1" stroke-dasharray="2,2"/>
+          <text x="252" y="152" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#5c5751">Matte gray center + slanted</text>
+          <text x="252" y="166" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#5c5751">outer lip; zero arcs</text>
+
+          <!-- RIGHT: FATIGUE FRACTURE -->
+          <rect x="350" y="10" width="320" height="186" rx="7" fill="#ffffff" stroke="#e5e1d8" stroke-width="1.2"/>
+          <text x="510" y="30" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Cyclic Metal Fatigue</text>
+          <text x="510" y="46" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#5c5751">Average load stayed below yield strength</text>
+
+          <!-- Side view of flush break -->
+          <text x="435" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#5c5751">Side profile</text>
+          <rect x="368" y="84" width="60" height="48" fill="#d6d3cd" stroke="#5c5751" stroke-width="1.5"/>
+          <rect x="440" y="84" width="60" height="48" fill="#d6d3cd" stroke="#5c5751" stroke-width="1.5"/>
+          <text x="435" y="152" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#991b1b" font-weight="600">No gross bending or necking</text>
+          <text x="435" y="166" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#5c5751">(halves fit back flush)</text>
+
+          <!-- End-on cross section of fatigue -->
+          <text x="590" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#5c5751">Broken face</text>
+          <defs>
+            <clipPath id="fatigueCircle">
+              <circle cx="590" cy="108" r="30"/>
+            </clipPath>
+          </defs>
+          <circle cx="590" cy="108" r="30" fill="#b8b2aa" stroke="#5c5751" stroke-width="1.5"/>
+          <g clip-path="url(#fatigueCircle)" fill="#5c5751" opacity="0.55">
+            <circle cx="605" cy="95" r="1.3"/><circle cx="613" cy="103" r="1.4"/><circle cx="607" cy="111" r="1.3"/>
+            <circle cx="614" cy="118" r="1.3"/><circle cx="603" cy="123" r="1.4"/><circle cx="610" cy="128" r="1.2"/>
+            <circle cx="616" cy="108" r="1.2"/><circle cx="601" cy="87" r="1.3"/><circle cx="610" cy="91" r="1.2"/>
+          </g>
+          <g clip-path="url(#fatigueCircle)">
+            <circle cx="560" cy="108" r="42" fill="#eef4f3" stroke="#0f766e" stroke-width="1.2"/>
+            <circle cx="560" cy="108" r="31" fill="none" stroke="#0f766e" stroke-width="1" opacity="0.75"/>
+            <circle cx="560" cy="108" r="21" fill="none" stroke="#0f766e" stroke-width="1" opacity="0.75"/>
+            <circle cx="560" cy="108" r="11" fill="none" stroke="#0f766e" stroke-width="1" opacity="0.8"/>
+          </g>
+          <circle cx="590" cy="108" r="30" fill="none" stroke="#5c5751" stroke-width="1.5"/>
+          <circle cx="560" cy="108" r="3.5" fill="#dc2626"/>
+
+          <!-- Clear callouts below -->
+          <text x="530" y="152" text-anchor="start" font-family="-apple-system, sans-serif" font-size="9.5" fill="#dc2626" font-weight="700">● Origin flaw (notch/pit)</text>
+          <text x="530" y="165" text-anchor="start" font-family="-apple-system, sans-serif" font-size="9.5" fill="#0f766e" font-weight="600">Arcs: slow beach marks</text>
+          <text x="530" y="178" text-anchor="start" font-family="-apple-system, sans-serif" font-size="9.5" fill="#5c5751">Speckled: sudden final snap</text>
+        </svg>
+        <div class="diagram-caption">Comparing the two fracture signatures. A single overload stretches and thins ductile metal before tearing uniformly across a matte gray center ringed by a slanted outer lip (shown by the dashed ring). Fatigue leaves no gross bend or necking; the broken face splits into a smooth, arc-patterned slow-growth zone radiating from a surface flaw and a coarse, rough final-snap zone.</div>
+      </div>
+
+      <p>
+        One last material difference shapes real-world design. In smooth, unnotched laboratory samples, many ordinary carbon and low-alloy steels exhibit an <strong>endurance limit</strong>: a stress floor (often roughly half their static breaking strength) below which they can survive millions of cycles—treated as effectively indefinite life in ordinary machines, though ultra-high-cycle testing past a billion cycles shows buried microscopic inclusions can still eventually crack. In real steel parts, sharp corners cut that usable margin significantly, and <strong>active corrosion eliminates steel's endurance limit altogether</strong> (corrosion fatigue keeps progressing even at low stresses).
+      </p>
+      <p>
+        <strong>Aluminum alloys</strong>, used in aircraft to keep weight down, have no endurance limit at all: even small repeated loads will eventually initiate a crack if cycled enough times. Modern airframes therefore pair rounded cutouts and tear-stopping straps (reinforcing bands meant to stop a crack from unzipping the hull) with strict inspection schedules—such as coating parts in fluorescent liquid dye (dye-penetrant testing) or scanning with ultrasound—to catch cracks during the slow beach-mark stage long before the final snap.
+      </p>
+
+      <!-- STOP & PREDICT 2 -->
+      <div class="checkpoint">
+        <div class="checkpoint-title">Stop &amp; Predict #2 • 2 Minutes</div>
+        <p style="margin-bottom: 10px;">
+          Two identical steel axles on different factory machines fail from metal fatigue. You inspect their broken circular faces:
+        </p>
+        <ul>
+          <li><strong>Axle X:</strong> Smooth concentric beach marks cover <strong>75%</strong> of the circle; the coarse final-snap zone covers only <strong>25%</strong>.</li>
+          <li><strong>Axle Y:</strong> Smooth beach marks cover only <strong>15%</strong> of the circle; the coarse final-snap zone covers <strong>85%</strong>.</li>
+        </ul>
+        <p style="margin-bottom: 10px;">Which axle was operating under heavier normal loads—Axle X or Axle Y? Explain why.</p>
+        <textarea id="ans_predict2" data-title="Stop & Predict #2 — Axle X vs Axle Y" placeholder="Write your prediction and reasoning..."></textarea>
+        <div class="reveal-controls">
+          <button class="btn reveal-btn" type="button" data-target="rev_predict2" data-input="ans_predict2">Reveal Answer #2</button>
+          <span class="peek-hint" id="hint_rev_predict2"></span>
+        </div>
+        <div class="reveal-body" id="rev_predict2">
+          <strong>Axle Y was under heavier normal loads.</strong><br /><br />
+          It is tempting to pick Axle X because its beach-mark region looks larger, but think about what the final-snap zone represents. Axle X stayed intact until 75% of its cross-section had cracked away; just 25% of intact steel was still enough to hold its normal operating load right up until the end, proving its normal load was relatively light. Axle Y snapped as soon as a crack ate through just 15% of the shaft—meaning even 85% intact steel could no longer carry the load once the crack amplified stress.
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 3 -->
+    <section class="card">
+      <div class="section-tag">Part 3 • 15 Minutes</div>
+      <h2>Applied Cases &amp; Decision Puzzles</h2>
+      <p class="muted">Everything you need to solve these three cases is in Part 2. For each case, state your conclusion and the exact physical reasoning behind it.</p>
+
+      <!-- CASE 1 -->
+      <div class="case-box">
+        <h3 style="margin-top: 0;">Case 1: The Counterintuitive Field Repair</h3>
+        <p>
+          A remote weather station finds a <strong>30 mm</strong> hairline fatigue crack growing inward from the outer edge of a wide <strong>aluminum</strong> structural panel under repeated gusts of wind. A replacement panel will not arrive for three weeks, and the station cannot shut down.
+        </p>
+        <p>
+          A senior technician picks up a drill and says: "Let's drill a smooth <strong>6 mm diameter</strong> round hole right through the very tip of the crack." A junior engineer objects: "You're removing even more metal from a panel that's already cracking. That will weaken it and make it collapse faster."
+        </p>
+        <ol>
+          <li>Who is right—the senior technician or the junior engineer—and why?</li>
+          <li>Using Inglis's formula from Part 2 (pull the right values of <code>a</code> and <code>ρ</code> directly from the dimensions above), estimate the new peak stress multiplier after drilling. Why does it remain <strong>well above 3×</strong>, and why does that make this a temporary fix on an aluminum panel?</li>
+          <li>What single mistake while drilling the hole would leave the crack just as dangerous as before (or worse)?</li>
+        </ol>
+        <textarea id="ans_case1" data-title="Case 1 — Stop-Drilling an Edge Crack" rows="5" placeholder="1. Who is right and why...&#10;2. Extract a and ρ, estimate new multiplier, explain why > 3× and temporary...&#10;3. The drilling mistake to avoid..."></textarea>
+        <div class="reveal-controls">
+          <button class="btn reveal-btn" type="button" data-target="rev_case1" data-input="ans_case1">Reveal Case 1 Rubric</button>
+          <span class="peek-hint" id="hint_rev_case1"></span>
+        </div>
+        <div class="reveal-body" id="rev_case1">
+          <ol style="margin-bottom: 0;">
+            <li><strong>The senior technician is right.</strong> This standard aerospace and bridge field technique is called <em>stop-drilling</em>. Removing a 6 mm circle barely raises average stress across a wide panel, while transforming the tip radius <code>ρ</code>. A hairline crack has a microscopic tip radius, concentrating stress by hundreds of times; replacing that tip with a smooth 3 mm radius drastically drops peak tip stress—often below what normal gusts need to keep advancing the crack. The junior engineer only considered average stress (force/area) and missed local stress concentration.</li>
+            <li><strong>The estimate (~7.3× to ~8×) and why it is temporary:</strong> Because the crack starts at a free outer edge, <code>a = 30 mm</code> (its full depth, not half), and a 6 mm diameter hole gives a radius <code>ρ = 3 mm</code>. Plugging into <code>1 + 2 × √(a / ρ)</code> yields <code>1 + 2 × √(30 / 3) = 1 + 2 × √10 ≈ 7.3×</code> (and accounting for the ~12% free-edge amplification noted in Part 2 pushes the true elastic peak closer to <code>~8×</code>; if you model the 6 mm drill as centered right on the tip so total depth becomes <code>a = 33 mm</code>, you get <code>~7.6×</code> / <code>~8.5×</code>, which is equally sound). It does <em>not</em> drop to 3× because drilling the tip does not erase the 30 mm crack behind the hole—all of that blocked width still forces load to detour around the hole. While ~7–8× is vastly safer than a sharp crack, it is still elevated—and because the panel is <strong>aluminum</strong> (no endurance limit), continued wind cycles will eventually initiate a brand-new fatigue crack on the far side of the drilled hole.</li>
+            <li><strong>The mistake to avoid:</strong> Missing the true microscopic tip of the crack, even by half a millimeter (hairline crack tips often run slightly ahead of what the eye can see). If the sharp tip survives just past the hole, <code>ρ → 0</code> remains intact right beside a drilled hole. Leaving sharp metal ridges or tool scratches inside the hole wall is another valid error, since scratches act as fresh starter notches.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- CASE 2 -->
+      <div class="case-box">
+        <h3 style="margin-top: 0;">Case 2: The "Stronger" Redesign That Broke Earlier</h3>
+        <p>
+          A construction-equipment company manufactures a steel suspension bracket that endures millions of bumpy load cycles over its lifetime. After a few brackets crack around year four, management asks the engineering team to make the bracket stronger while cutting 15% of its weight.
+        </p>
+        <p>
+          The team makes two changes. First, they switch from medium-strength ductile steel to a heat-treated, ultra-high-strength alloy that tests 50% stronger in single-pull lab tests. Second, to shave off weight cheaply, they mill rectangular cutouts into the body of the bracket with crisp 90-degree inner corners and leave the cut edges unpolished. Six months into field trials, the redesigned brackets begin snapping completely in half at tiny, barely visible flaws—failing far sooner and with far less warning during inspections than the old, "weaker" version.
+        </p>
+        <ol>
+          <li>Identify the two compounding physical reasons why the redesign made the bracket fail earlier and more abruptly.</li>
+          <li>Suggest two concrete design changes (without adding the 15% weight back) that would meaningfully improve the bracket's lifespan.</li>
+        </ol>
+        <textarea id="ans_case2" data-title="Case 2 — The Stronger Bracket Redesign" rows="5" placeholder="1. Two compounding reasons the redesign failed earlier...&#10;2. Two weight-neutral design fixes..."></textarea>
+        <div class="reveal-controls">
+          <button class="btn reveal-btn" type="button" data-target="rev_case2" data-input="ans_case2">Reveal Case 2 Rubric</button>
+          <span class="peek-hint" id="hint_rev_case2"></span>
+        </div>
+        <div class="reveal-body" id="rev_case2">
+          <ol style="margin-bottom: 0;">
+            <li><strong>Two compounding errors:</strong> First, milling crisp 90-degree inner corners (with unpolished tool marks) created severe stress concentrators (very small <code>ρ</code>), starting fatigue cracks quickly under millions of bumps. Second, upgrading to a harder, ultra-high-strength alloy traded away ductility and fracture toughness. The older ductile steel could yield microscopically at a sharp corner or crack tip—blunting local stress and tolerating a much longer slow-growth crack before reaching critical length (giving inspections a wide window to catch it). The hardened alloy refused to yield microscopically at the corner, kept cracks sharp, and jumped straight to sudden final fracture at a tiny crack size.</li>
+            <li><strong>Weight-neutral fixes:</strong> First, replace the 90-degree cutout corners with smooth, generous rounded curves—or oval cutouts aligned parallel to the main load path—and polish the cut edges to remove starter scratches. Second, choose a steel balanced for fracture toughness and fatigue resistance rather than maximum single-pull strength.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- CASE 3 -->
+      <div class="case-box">
+        <h3 style="margin-top: 0;">Case 3: Two Broken Warehouse Hooks (Falsify the Excuses)</h3>
+        <p>
+          Two identical forged steel lifting hooks from two different warehouses fail in the same week. (When a curved lifting hook carries a heavy load, the pull tries to straighten the hook open—putting the <strong>inside</strong> curve of the bend under high tensile stress while squeezing the <strong>outside</strong> back curve in compression.) Both warehouse managers offer explanations for what went wrong:
+        </p>
+        <ul>
+          <li>
+            <strong>Warehouse A's hook:</strong> Compared against an unused spare, the hook's jaw is noticeably pried wider. Right around the break, the cross-section tapered narrower before tearing apart along a matte, slanted face with a uniform texture all the way across. <em>Manager A claims:</em> "It must have worn down gradually over years of normal daily lifting."
+          </li>
+          <li>
+            <strong>Warehouse B's hook:</strong> Its overall curve still matches a brand-new hook with zero widening, and the two broken pieces press back together cleanly with no gap. On the inside of the bend, paint chipped off months ago, leaving a small corroded dimple. Spreading outward from that dimple across about <strong>60%</strong> of the broken face is a smooth, banded zone; the remaining <strong>40%</strong> is a coarse, torn patch. <em>Manager B claims:</em> "A new operator must have accidentally tried to lift a crate way over the hook's rated weight limit yesterday."
+          </li>
+        </ul>
+        <ol>
+          <li>Both managers have the cause backward. Diagnose what actually broke Hook A versus Hook B, citing the physical clues that disprove each manager's story (including what Hook B's 60% / 40% split rules out about its routine loads).</li>
+          <li>Suppose an identical corroded dimple had instead formed on the <strong>outside back curve</strong> of Hook B rather than the inside curve. Would it have been nearly as likely to grow into a fatal fatigue crack? Explain why.</li>
+          <li>What practical operational fix does each warehouse actually need?</li>
+        </ol>
+        <textarea id="ans_case3" data-title="Case 3 — Warehouse Hook Forensics" rows="5" placeholder="1. Falsify both managers' stories with physical evidence...&#10;2. What if the rust pit had been on the outside back curve instead...&#10;3. Practical fix for Warehouse A vs Warehouse B..."></textarea>
+        <div class="reveal-controls">
+          <button class="btn reveal-btn" type="button" data-target="rev_case3" data-input="ans_case3">Reveal Case 3 Rubric</button>
+          <span class="peek-hint" id="hint_rev_case3"></span>
+        </div>
+        <div class="reveal-body" id="rev_case3">
+          <ol style="margin-bottom: 0;">
+            <li><strong>Both managers are backward:</strong> <strong>Hook A</strong> failed from a single heavy ductile overload, disproving Manager A's claim of gradual wear. Prying the jaw wider, tapering narrower (necking), and tearing across a uniform matte slanted face with no concentric bands only happens when a single pull exceeds the steel's yield and breaking strength. <strong>Hook B</strong> failed from corrosion-assisted cyclic fatigue, disproving Manager B's single-accident claim. Zero widening and a flush fit prove loads stayed below yield; the corroded dimple acted as a surface stress concentrator (and active corrosion eliminated steel's endurance limit); the smooth banded 60% zone is beach marks from months of gradual growth; and the coarse 40% zone is the sudden final snap. Moreover, surviving until 60% of the steel had cracked away proves Hook B's daily loads were light-to-moderate, ruling out chronic heavy overloading too.</li>
+            <li><strong>Outside back curve vs. inside curve:</strong> No—an identical rust pit on the outside back curve would be far less dangerous. Pulling a hook puts the outside curve in <strong>compression</strong>, and fatigue cracks only open and grow under <strong>tensile (pulling) stress</strong>; compression presses the sides of a pit or crack tightly shut instead of prying the tip deeper.</li>
+            <li><strong>Operational fixes:</strong> <strong>Warehouse A</strong> needs load-limit controls, operator training, or rigging checks to stop gross overloading and snagged lifts. <strong>Warehouse B</strong> needs corrosion protection (touching up chipped paint / keeping hooks dry, since active corrosion strips away steel's endurance limit) and scheduled crack inspections (such as dye-penetrant checks focused on the high-tension inside curve) so cracks are retired long before eating through 60% of the hook.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- OPTIONAL SYNTHESIS -->
+      <div class="case-box" style="background: #ffffff;">
+        <h3 style="margin-top: 0;">Optional 2-Minute Check</h3>
+        <ol>
+          <li>In two or three plain sentences, explain to a friend why airplane windows have rounded corners—without using the terms "stress concentration," "radius of curvature," or "fracture toughness."</li>
+          <li>Think of one system from finance, software, or daily life where an average looks safe while local stress piles up at a single sharp point. Where does the physical analogy hold, and where does it break down?</li>
+        </ol>
+        <textarea id="ans_synthesis" data-title="Optional Check — Plain Explanation & Analogy" rows="4" placeholder="1. Plain explanation...&#10;2. Analogy + where it breaks down..."></textarea>
+      </div>
+    </section>
+
+    <!-- PART 4 -->
+    <section class="card">
+      <div class="section-tag">Part 4 • 5 Minutes (Starts Day 4)</div>
+      <h2>Spaced Retrieval</h2>
+      <p class="muted" style="margin-bottom: 0;">
+        Starting on Day 4, this section will include two cold-recall questions pulled from 3 days ago and 14 days ago. Two questions from today are already queued for Day 4 and Day 15.
+      </p>
+    </section>
+
+    <!-- ACTIONS -->
+    <section class="actions-card">
+      <div>
+        <strong style="font-size: 16.5px;">Finished Day 1?</strong>
+        <p class="muted" style="margin: 4px 0 0;">
+          Click <strong>Copy All My Answers</strong>, paste them into Antigravity chat, and say <em>"Grade my Day 1 packet."</em> I will critique your reasoning and update your tracker and compendium.
+        </p>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="copyBtn" type="button">Copy All My Answers</button>
+        <button class="btn" id="downloadBtn" type="button">Download Answers (.md)</button>
+        <button class="btn" id="clearBtn" type="button">Clear Saved Answers</button>
+        <span class="toast" id="copyToast">Copied!</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "daily_learning_day_001_answers";
+      const textareas = Array.from(document.querySelectorAll("textarea"));
+      const saveIndicator = document.getElementById("saveIndicator");
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        textareas.forEach((el) => {
+          if (saved[el.id]) el.value = saved[el.id];
+        });
+      } catch (e) {}
+
+      function persist() {
+        const data = {};
+        textareas.forEach((el) => { data[el.id] = el.value; });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          saveIndicator.textContent = "Saved locally";
+        } catch (e) {}
+      }
+
+      textareas.forEach((el) => el.addEventListener("input", persist));
+
+      let warnedOnce = {};
+      const revealBtns = Array.from(document.querySelectorAll(".reveal-btn"));
+      revealBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          const inputId = btn.dataset.input;
+          const body = document.getElementById(targetId);
+          const hint = document.getElementById("hint_" + targetId);
+          const input = document.getElementById(inputId);
+
+          if (body.classList.contains("open")) {
+            body.classList.remove("open");
+            btn.textContent = btn.textContent.replace("Hide", "Reveal");
+            hint.textContent = "";
+            return;
+          }
+
+          if (input && input.value.trim().length < 8 && !warnedOnce[targetId]) {
+            warnedOnce[targetId] = true;
+            hint.textContent = "Write a quick attempt first before peeking (or click again to reveal anyway).";
+            input.focus();
+            return;
+          }
+
+          hint.textContent = "";
+          body.classList.add("open");
+          btn.textContent = btn.textContent.replace("Reveal", "Hide");
+        });
+      });
+
+      function compileAnswersMarkdown() {
+        const lines = [
+          "# Day 001 Responses — Stress Concentration, Metal Fatigue & Why Cracks Grow",
+          ""
+        ];
+        textareas.forEach((el) => {
+          const title = el.dataset.title || el.id;
+          const val = el.value.trim() || "(No response written)";
+          lines.push(`## ${title}`, "", val, "");
+        });
+        return lines.join("\n");
+      }
+
+      const copyToast = document.getElementById("copyToast");
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        const text = compileAnswersMarkdown();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const tmp = document.createElement("textarea");
+          tmp.value = text;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          document.body.removeChild(tmp);
+        }
+        copyToast.textContent = "Copied! Paste into chat to grade.";
+        copyToast.classList.add("show");
+        setTimeout(() => copyToast.classList.remove("show"), 3500);
+      });
+
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        const blob = new Blob([compileAnswersMarkdown()], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Day-001_My-Answers.md";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        if (!confirm("Clear all typed answers and re-hide all reveals on this page?")) return;
+        textareas.forEach((el) => { el.value = ""; });
+        localStorage.removeItem(STORAGE_KEY);
+        warnedOnce = {};
+        revealBtns.forEach((btn) => {
+          const body = document.getElementById(btn.dataset.target);
+          const hint = document.getElementById("hint_" + btn.dataset.target);
+          if (body) body.classList.remove("open");
+          if (hint) hint.textContent = "";
+          btn.textContent = btn.textContent.replace("Hide", "Reveal");
+        });
+        saveIndicator.textContent = "Cleared";
+      });
+
+      let remaining = 40 * 60;
+      let intervalId = null;
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerToggle = document.getElementById("timerToggle");
+      const timerReset = document.getElementById("timerReset");
+
+      function renderTimer() {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        timerDisplay.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      timerToggle.addEventListener("click", () => {
+        if (remaining <= 0) return;
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+          timerToggle.textContent = "Resume";
+        } else {
+          intervalId = setInterval(() => {
+            remaining -= 1;
+            renderTimer();
+            if (remaining <= 0) {
+              clearInterval(intervalId);
+              intervalId = null;
+              timerToggle.textContent = "Done";
+              timerDisplay.style.color = "#991b1b";
+            }
+          }, 1000);
+          timerToggle.textContent = "Pause";
+        }
+      });
+
+      timerReset.addEventListener("click", () => {
+        clearInterval(intervalId);
+        intervalId = null;
+        remaining = 40 * 60;
+        timerDisplay.style.color = "";
+        timerToggle.textContent = "Start";
+        renderTimer();
+      });
+
+      renderTimer();
+    })();
+  </script>
+</body>
+</html>
