@@ -46,8 +46,9 @@ jobs:
           # Neon first; gemini-3.1-pro-preview as backup if Neon is refused (Google's intermittent 403).
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-neon,gemini-3.1-pro-preview' }}
           THINKING_LEVEL: HIGH
-          # Score each packet on the five dimensions; revise once if any score is below 8.
+          # Score each packet on the five dimensions; revise once if any score is below 9.
           REVIEW: "true"
+          REVISE_BELOW: "9"
           TIMEZONE: ${{ vars.TIMEZONE || 'Asia/Kolkata' }}
           FORCE: ${{ inputs.force }}
           RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
