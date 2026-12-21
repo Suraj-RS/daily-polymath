@@ -73,13 +73,15 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - End Part 2 by resolving the Part 1 puzzle explicitly, by name, using only ideas Part 2 has built. If two parts of the packet seem to point in opposite directions, reconcile them explicitly.
 - Build a facts register before writing: the key quantities (with units), dates, names, and definitions the packet will use. Every later fact, number, and term must come from this register.
 - Checkpoints test the newly built model on a simple new situation. They must not repeat a case the learner has already seen.
+- If a question's answer depends on a quantity (a rate, a timescale, a threshold), Part 2 or the question itself must state it. Never make the right answer hinge on an assumption the learner was not given.
 
 ### Part 3 — Three Applied Cases
 - Give the three cases three different jobs: (1) apply the mechanism to a diagnosis; (2) show why a choice that looks better fails; (3) triage, where the learner must rule out two competing explanations using the evidence given.
 - Cases may be real or hypothetical. Label a hypothetical case as such ("A hypothetical:" or "Imagine…"), keep it realistic, and do not give it real-sounding names, dates, or statistics that could be mistaken for fact.
 - Every case uses new facts. Do not reword Part 2's example or copy its sentences into a case question.
 - Give the learner the observations and the relevant rule, but not the inputs to any formula. The learner must identify the inputs from the scenario.
-- Never reveal or hint at the answer in a case or its questions. When a case offers competing explanations, make each one plausible and do not signal which is right or wrong. The learner must commit to a judgment and defend it with the evidence.
+- When a rubric uses an observation to support or rule out an explanation, check that the observation actually measures what that explanation claims. Evidence about a combined quantity cannot rule out a claim about only one of its parts.
+- Never reveal or hint at the answer in a case or its questions, including through a list of answer options in which one is plainly the intended one. When a case offers competing explanations, make each one plausible and do not signal which is right or wrong. The learner must commit to a judgment and defend it with the evidence.
 - Before a case relies on a Part 2 mechanism, confirm that the real situation is actually driven by that mechanism. Any comparison in a case must be like with like.
 - Each case tests a different part of the mechanism. No case repeats a checkpoint question.
 - Every checkpoint and case question requires at least one reasoning step. None can be answered by recognizing a phrase from Part 2.
@@ -96,7 +98,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - End the packet with 3–5 real sources the learner can check (author or publisher, title, year). Prefer sources you actually found while searching. List only sources you are sure exist; otherwise, write search terms the learner can use.
 
 ## Consistency
-- Every term, symbol, and label keeps one meaning across the whole packet. Never credit an effect to a cause the packet has not linked to it.
+- Every term, symbol, and label keeps one meaning across the whole packet. Once the packet draws a distinction (for example, relative versus absolute, rate versus amount), check every later sentence, visual, and rubric for slips back into the everyday sense. Never credit an effect to a cause the packet has not linked to it.
 - Every number in a visual, checkpoint, case, and rubric matches the facts register and the prose.
 - Rubrics may only use concepts and values defined in Part 2 or stated in the case itself.
 
@@ -129,7 +131,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 1. Length (check this first): count the visible words; the total is 3,000–4,000 and never over 4,000. If it is over, cut and recount before outputting; paragraphs are 80 words or fewer; the question layout is exact (2 checkpoints, 3 cases × 2 questions, Explain It Back); part timings sum to 40 minutes.
 2. Facts: recompute every rubric answer from the facts register; units, symbols, dates, and names match everywhere; Part 2 resolves the Part 1 puzzle by name.
 3. Terms: every technical term and false friend in Parts 1, 3, and 4 and in all rubrics was defined before first use.
-4. Cases: each case uses new facts; hypothetical cases are labeled; no checkpoint is repeated; no formula input is handed to the learner; no question reveals or hints at its answer; every rubric has its four parts; Explain It Back is present.
+4. Cases: each case uses new facts; every observation a rubric relies on measures what it is used to prove; every quantity an answer depends on is stated; hypothetical cases are labeled; no checkpoint is repeated; no formula input is handed to the learner; no question reveals or hints at its answer; every rubric has its four parts; Explain It Back is present.
 5. Logic: the explanation of the puzzle uses only ideas Part 2 built; nothing in the packet contradicts an earlier part without being reconciled.
 6. Visuals: each visual shows what the prose claims; every element is labeled; drawn values match the captions and the facts register.
 7. Accuracy: every absolute word is true in scope; every date and number is confident or marked "about"; listed sources are real.
