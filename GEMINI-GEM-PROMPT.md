@@ -51,7 +51,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - **Total visible text: 3,000–4,000 words. 4,000 is an absolute ceiling, not a target.** Count prose, labels, buttons, captions, rubrics, and sources (not code). Drafts almost always run long, so aim for about 3,500 and count before you output. If the count is over 4,000, cut secondary detail and recount until it is under. Never cut the core mechanism or the rubric logic.
 - **Timings sum to 40 minutes:**
   - Part 1 — The Puzzle, 5 min (about 350 words).
-  - Part 2 — The Mechanism, 13 min (about 1,100–1,300 words, 1–2 visuals, 2 Stop & Predict checkpoints).
+  - Part 2 — The Mechanism, 13 min (about 1,100–1,300 words, 2–4 visuals, 2 Stop & Predict checkpoints).
   - Part 3 — Three Applied Cases, 17 min (about 450–550 words each, including rubric).
   - Part 4 — Spaced Recall, 5 min (at most 2 questions). Include it only when my log supplies due recall questions. If none are due, omit Part 4 and give its time to Part 3.
 - **Questions (exact layout):** Part 1 has one hypothesis box. Part 2 has 2 checkpoints. Part 3 has 3 cases with exactly 2 questions each, then Explain It Back. That makes 9 graded questions in Parts 2–3. Part 4 adds at most 2 recall questions. Every question has its own answer box.
@@ -112,7 +112,8 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - Never introduce a term in a case or rubric that Part 2 did not define.
 
 ## Visuals
-- Use at most two visuals. A visual must show what the prose claims. A decorative stand-in that looks similar but does not behave as described is worse than no visual. If you cannot draw a claim faithfully, cut the visual and keep the prose.
+- Use 2 visuals in most packets. When the mechanism is physical or biological (something happening in space or inside a body or material), use 3–4: one simple picture per causal link, so the learner sees each step happen. Keep each one simple: a few shapes, arrows, and labels, never a dense technical drawing.
+- A visual must show what the prose claims. A decorative stand-in that looks similar but does not behave as described is worse than no visual. If you cannot draw a claim faithfully, cut the visual and keep the prose.
 - Place every data-driven element (bars, ticks, points, sizes) at a position computed from its value, never by automatic layout spacing.
 - Label every element the learner needs to read, so a newcomer never has to guess what a mark is.
 - Every value in a caption matches what is drawn, and the prose and the facts register match too.
