@@ -67,7 +67,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 - Start from something the learner already knows from everyday life, then build the mechanism one causal link at a time.
 - Intuition first: open each link with the plain idea and an everyday example. Give its technical name only afterwards, and only if a later question needs the name. Never open a link with a definition, a number, or a formula.
 - Make the chain visible: each link begins by saying how it follows from the one before. Before resolving the puzzle, restate the whole chain in 2–3 plain sentences (this, so that, so the puzzle).
-- Term budget: the whole packet introduces at most 5 technical terms. Anything the learner will not reason with later is described in plain words and not named.
+- Term budget: the whole packet introduces at most 5 technical terms. A term is any word you highlight or define, including an everyday word given a special meaning. Anything the learner will not reason with later is described in plain words and not named.
 - Number budget: use only the numbers the reasoning needs. Most packets need no formula; use at most one, and only if a checkpoint or case uses it.
 - Every claim of cause and effect must name the link that produces the effect. Never assert an outcome without its link.
 - Define each technical term where the causal story first needs it. Do not use a glossary wall.
