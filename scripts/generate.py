@@ -263,9 +263,9 @@ def call_model(client, model, system_prompt, contents, search=False, max_tokens=
 
 
 def thinking_for(label):
-    """Writing and revision use THINKING_LEVEL; the review uses REVIEW_THINKING (default MEDIUM: faster, cheaper)."""
+    """Writing and revision use THINKING_LEVEL; the review uses REVIEW_THINKING (default HIGH)."""
     if label == "review":
-        return os.environ.get("REVIEW_THINKING", "MEDIUM").strip().lower()
+        return os.environ.get("REVIEW_THINKING", "HIGH").strip().lower()
     return os.environ.get("THINKING_LEVEL", "").strip().lower()
 
 
