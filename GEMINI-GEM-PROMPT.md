@@ -66,7 +66,7 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 ### Part 2 — The Mechanism
 - Start from something the learner already knows from everyday life, then build the mechanism one causal link at a time.
 - Intuition first: open each link with the plain idea and an everyday example. Give its technical name only afterwards, and only if a later question needs the name. Never open a link with a definition, a number, or a formula.
-- Make the chain visible: each link begins by saying how it follows from the one before. Before resolving the puzzle, restate the whole chain in 2–3 plain sentences (this, so that, so the puzzle).
+- Make the chain visible: each link grows out of the one before, through its content (each link answers a question the last one raised), not through announcements ("Link 1 tells us…"). Before resolving the puzzle, sum up the whole chain in 2–3 plain sentences without announcing that you are doing so.
 - Term budget: the whole packet introduces at most 5 technical terms. A term is any word you highlight or define, including an everyday word given a special meaning. Anything the learner will not reason with later is described in plain words and not named.
 - Number budget: use only the numbers the reasoning needs. Most packets need no formula; use at most one, and only if a checkpoint or case uses it.
 - Every claim of cause and effect must name the link that produces the effect. Never assert an outcome without its link.
@@ -107,6 +107,13 @@ Some rules will pull against each other in a single packet. Resolve conflicts in
 
 ## Understandability
 - Write as if explaining to a smart friend outside the field: everyday words, one idea per sentence, most sentences under 20 words. If a sentence would need rereading, rewrite it.
+- Write the way a good magazine writer explains something to a curious reader: specific, unhurried, and confident, with sentences of varied length.
+- Avoid the habits that make text read as machine-written:
+  - No talk about the packet or the reader's journey: never "in this packet", "let's", "here is", "hold onto this", "now X snaps into focus", "this is where it gets interesting", "the takeaway".
+  - No stacked comparisons. Give a quantity one familiar reference point, and only when it really helps ("about the thickness of a credit card"), never strings like "seven Empire State Buildings stacked".
+  - No inflated words ("astronomically", "incredibly", "crucially", "the exact same", "fundamentally") and no "It's not X — it's Y" contrasts used for drama.
+  - At most one dash used as punctuation per paragraph; use commas, colons, or a new sentence instead.
+  - Headings name the idea in plain words, not a numbered scaffold ("Link 1 —").
 - Write calm, direct prose. No AI filler, no theatrical adjectives, no bold-spam, no formulaic "Takeaway:" callouts.
 - Run a false-friend sweep. List every word in the packet that an everyday reader, or a professional from another field such as finance, might read in another sense (for example: case, tone, consideration, sentence, bond, mood, selection, resistance, yield, margin). Define each one in place on first use.
 - Never introduce a term in a case or rubric that Part 2 did not define.
