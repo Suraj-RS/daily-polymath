@@ -1,9 +1,13 @@
 name: Daily packet
 
 on:
-  # Cron times are UTC: 00:47 UTC = 6:17 a.m. IST, so the packet is ready well before the
-  # 8:30 a.m. email (off the top of the hour, when GitHub's scheduler is busiest and late).
+  # Cron times are UTC. GitHub often starts scheduled runs hours late or skips them, so
+  # there are four tries: 3:17, 4:17, 5:17 and 6:17 a.m. IST. The first one to run builds
+  # the packet; the later ones see it already exists and stop within a minute, at no cost.
   schedule:
+    - cron: "47 21 * * *"
+    - cron: "47 22 * * *"
+    - cron: "47 23 * * *"
     - cron: "47 0 * * *"
   workflow_dispatch:
     inputs:
