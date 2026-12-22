@@ -15,3 +15,8 @@ time_utc,run,kind,call,model,input_tokens,output_tokens,searches,usd,inr,note
 2026-12-20 21:01,50675217823,publish,review,gemini-4-neon,18098,11627,10,0.3687,35.58,estimate
 2026-12-21 06:06,50738467387,test,writing,gemini-4-neon,4436,31939,12,0.6604,63.73,estimate
 2026-12-21 06:06,50738467387,test,review,gemini-4-neon,17753,29883,14,0.6975,67.31,estimate
+2026-12-22 05:30,50978197050,publish,writing,gemini-4-neon,4778,26753,10,0.5556,53.62,estimate
+2026-12-22 05:30,50978197050,publish,writing,gemini-4-neon,20640,15998,0,0.3019,29.13,estimate
+2026-12-22 05:30,50978197050,publish,review,gemini-4-neon,15490,30551,24,0.8407,81.13,estimate
+2026-12-22 05:30,50978197050,publish,revision,gemini-4-neon,37896,22646,4,0.5094,49.15,estimate
+2026-12-22 05:30,50978197050,publish,review,gemini-4-neon,16251,29125,16,0.7096,68.48,estimate

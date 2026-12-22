@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 — Immune Imprinting &amp; Original Antigenic Sin</title>
+<style>
+:root{--bg:#faf9f6;--card:#ffffff;--ink:#1f2428;--muted:#5a626a;--line:#dedad2;--accent:#1f5fa8;--accent-soft:#eaf2fb;--warn:#b84a14;--ok:#256b3e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+.hbar{max-width:760px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+.hmeta{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hmeta strong{color:var(--ink)}
+.timerbox{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#timer{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:700;padding:4px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+#timer.done{background:#fdecea;color:#a61e1e}
+.tbtn{min-height:36px;min-width:44px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+.kicker{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 6px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px}
+.sub{color:var(--muted);font-size:16px;margin:0 0 22px}
+section{margin:30px 0 36px;padding-top:18px;border-top:1px solid var(--line)}
+.part-tag{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h2{font-size:23px;line-height:1.28;margin:0 0 14px}
+h3{font-size:19px;line-height:1.3;margin:22px 0 10px;color:#163b66}
+p{margin:0 0 14px}
+.term{font-weight:700;color:#163b66}
+figure{margin:20px 0;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{margin-top:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;color:var(--muted)}
+.box{margin:18px 0;padding:16px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px}
+.case-card{margin:22px 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.qblock{margin:14px 0 18px}
+.qlabel{display:block;font-weight:700;margin-bottom:8px}
+textarea{width:100%;min-height:96px;padding:12px;font-family:Georgia,serif;font-size:16px;line-height:1.5;color:var(--ink);background:#fcfcfa;border:1px solid #c9c3b8;border-radius:8px;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;margin-top:8px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--accent)}
+.btn.danger{background:var(--card);color:#a61e1e;border-color:#d6a5a5}
+.nudge{margin-top:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;color:var(--warn);display:none}
+.rubric{display:none;margin-top:12px;padding:14px;background:#f4f7fb;border:1px solid #cddced;border-radius:8px;font-size:16px}
+.rubric p{margin:0 0 8px}
+.rubric p:last-child{margin-bottom:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#status{margin-top:10px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;color:var(--ok);min-height:20px}
+.sources{font-size:15px;color:var(--muted);padding-left:20px}
+.sources li{margin-bottom:8px}
+@media(max-width:480px){
+  body{font-size:17px}
+  h1{font-size:25px}
+  .hmeta .hide-sm{display:none}
+  .tbtn{padding:4px 6px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="hmeta"><strong>Day 3</strong> · Immune Imprinting <span class="hide-sm">· 40 min</span></div>
+    <div class="timerbox">
+      <span id="timer" aria-live="polite">40:00</span>
+      <button type="button" class="tbtn" id="startBtn">Start</button>
+      <button type="button" class="tbtn" id="pauseBtn">Pause</button>
+      <button type="button" class="tbtn" id="resetBtn">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="kicker">Immunology &amp; Cellular Systems · 40 minutes</p>
+  <h1>Why Your First Flu Shapes Every Flu After</h1>
+  <p class="sub">How fast immune memory crowds out fresh defenses against mutated viruses.</p>
+
+  <section id="part1">
+    <p class="part-tag">Part 1 — The Puzzle · 5 min</p>
+    <h2>The Wrong Virus Won the Blood Test</h2>
+    <p>In the mid-1950s, virologists Fred Davenport and Albert Hennessy ran a flu vaccine trial at the University of Michigan, testing four single-strain shots across three age groups. In one arm of their trial, every volunteer received a shot made from FM1, an influenza strain (a genetically distinct version of a virus) first isolated in 1947. The obvious expectation seemed safe: inject a 1947 strain, and everyone's blood should fill with defense proteins aimed squarely at FM1.</p>
+    <p>The results published in 1956 defied that expectation. Volunteers split cleanly by birth year. Children born after 1943, who had grown up with FM1-like flu, made defense proteins matched closely to FM1. Young adult military recruits, raised in the 1930s, surged most strongly against PR8, a flu strain from 1934.</p>
+    <p>Adults over age 30, who had been children around the 1918 pandemic era, produced the strangest result of all. After receiving the 1947 FM1 shot, their blood poured out defense proteins oriented toward a vanished 1918-era swine flu branch, alongside or rivaling their response to FM1 itself. In 1960, their colleague Thomas Francis Jr. named this lifelong bias "original antigenic sin."</p>
+
+    <div class="box">
+      <div class="qblock">
+        <label class="qlabel" for="q0">Your Hypothesis: Why would a 1947 flu shot make a 35-year-old's body manufacture defense proteins aimed mainly at a vanished 1918 flu strain?</label>
+        <textarea id="q0" data-key="polymath_day3_q0" placeholder="Write your best guess before reading on..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section id="part2">
+    <p class="part-tag">Part 2 — The Mechanism · 13 min</p>
+    <h2>A Workshop of Veterans and Apprentices</h2>
+    <p>Picture your immune system as a workshop of machinists building custom clamps to jam an intruder's outer bolts. When a new intruder arrives, the shop can call veteran machinists who keep ready-made molds from an old job, or train rare apprentices to carve a fresh mold from scratch. That division of labor drives the entire phenomenon.</p>
+
+    <h3>Shared Shapes and Two Waiting Pools</h3>
+    <p>Viruses rarely mutate every surface feature at once. As influenza evolves over several years, it alters some outer knobs while keeping older regions largely intact. Each distinct molecular shape on a germ's surface that an immune cell can grip is called an <span class="term">antigen</span>.</p>
+    <p>Two pools of white blood cells wait inside your lymph nodes (immune hubs in your neck, armpits, and groin). The first pool holds untested cells, each carrying one randomly built surface grip. Because a given cell has never met its matching antigen, immunologists call it a <span class="term">naive B cell</span> (here, "naive" means unexposed, not gullible). For any single brand-new viral shape, only a tiny handful of naive B cells happen to fit.</p>
+    <p>After your first childhood flu, the few naive B cells that matched its antigens multiply into an expanded squad of long-lived veterans. These <span class="term">memory B cells</span> can patrol your body for decades. When a mutated cousin arrives twenty years later, its coat mixes newly mutated antigens (matching only rare naive B cells) with unchanged antigens that your childhood memory B cells already recognize.</p>
+
+    <figure>
+      <svg viewBox="0 0 400 235" role="img" aria-label="Childhood Strain A has blue shared antigens and green old unique antigens leaving blue and green memory B cells; Adult Cousin B keeps blue antigens and replaces green with orange mutations matched by one rare naive B cell">
+        <rect x="0" y="0" width="400" height="235" fill="#ffffff"/>
+        <line x1="198" y1="14" x2="198" y2="220" stroke="#dedad2" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="100" y="22" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2428">Childhood Strain A</text>
+        <circle cx="100" cy="92" r="28" fill="#eef3f8" stroke="#4a5568" stroke-width="2"/>
+        <polygon points="92,64 100,50 108,64" fill="#1f5fa8"/>
+        <polygon points="72,84 58,92 72,100" fill="#1f5fa8"/>
+        <rect x="128" y="86" width="12" height="12" fill="#2f855a"/>
+        <rect x="94" y="120" width="12" height="12" fill="#2f855a"/>
+        <text x="100" y="97" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2428">A</text>
+        <circle cx="46" cy="172" r="9" fill="#1f5fa8"/>
+        <circle cx="80" cy="172" r="9" fill="#1f5fa8"/>
+        <circle cx="120" cy="172" r="9" fill="#2f855a"/>
+        <circle cx="154" cy="172" r="9" fill="#2f855a"/>
+        <text x="100" y="208" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2428">Memory B cells</text>
+
+        <text x="300" y="22" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2428">Adult Cousin B</text>
+        <circle cx="300" cy="92" r="28" fill="#eef3f8" stroke="#4a5568" stroke-width="2"/>
+        <polygon points="292,64 300,50 308,64" fill="#1f5fa8"/>
+        <polygon points="272,84 258,92 272,100" fill="#1f5fa8"/>
+        <circle cx="334" cy="92" r="6.5" fill="#c85a17"/>
+        <circle cx="300" cy="126" r="6.5" fill="#c85a17"/>
+        <text x="300" y="97" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2428">B</text>
+        <circle cx="248" cy="172" r="9" fill="#1f5fa8"/>
+        <circle cx="282" cy="172" r="9" fill="#1f5fa8"/>
+        <circle cx="348" cy="172" r="9" fill="#c85a17" stroke="#7b341e" stroke-width="1.5"/>
+        <text x="265" y="208" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f5fa8">Veterans</text>
+        <text x="348" y="208" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#c85a17">1 Naive</text>
+      </svg>
+      <figcaption>Figure 1. Strain A displays shared antigens (blue triangles) and old unique antigens (green squares), leaving matching blue and green memory B cells. Cousin B replaces the green shapes with new mutations (orange circles) while keeping the blue ones; green veterans cannot grip B, blue veterans recognize the shared shapes in force, and only rare naive B cells match the orange shapes.</figcaption>
+    </figure>
+
+    <h3>Why Veterans Always Win the Start</h3>
+    <p>Once switched on, a B cell pumps Y-shaped tagging proteins into the blood. Each protein is an <span class="term">antibody</span>, built with the same grip as its parent cell so it can latch onto viral antigens and block or flag the virus for disposal. Yet veterans and apprentices run on very different clocks.</p>
+    <p>Memory B cells hold three edges over naive B cells. They outnumber matching naive cells roughly 10 to 100 times, so they bump into viral fragments first. They wake at a lower trigger threshold, meaning even a loose grip on a slightly altered antigen activates them. They also skip early preparation steps that untested cells must complete.</p>
+    <p>As a result, memory B cells pour out antibodies within 1 to 3 days and peak around days 3 to 5. Naive B cells lag for 4 to 7 days while rare apprentices locate their target, receive helper signals (chemical go-ahead messages from partner immune cells), and multiply, peaking around days 7 to 14. Against an identical returning virus, that head start saves your life; against a mutated cousin, it floods the blood with old clamps days before apprentices finish a new mold.</p>
+
+    <figure>
+      <svg viewBox="0 0 400 235" role="img" aria-label="Timeline comparing memory B cell antibody surge peaking days 3 to 5 with naive B cell response peaking days 7 to 14">
+        <rect x="0" y="0" width="400" height="235" fill="#ffffff"/>
+        <rect x="82.5" y="34" width="90" height="146" fill="#eaf2fb"/>
+        <text x="127.5" y="172" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f5fa8">Head start</text>
+        <line x1="60" y1="180" x2="375" y2="180" stroke="#4a5568" stroke-width="1.5"/>
+        <line x1="60" y1="34" x2="60" y2="180" stroke="#4a5568" stroke-width="1.5"/>
+        <text x="10" y="22" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2428">Antibody level</text>
+        <line x1="60" y1="180" x2="60" y2="186" stroke="#4a5568"/>
+        <line x1="150" y1="180" x2="150" y2="186" stroke="#4a5568"/>
+        <line x1="217.5" y1="180" x2="217.5" y2="186" stroke="#4a5568"/>
+        <line x1="285" y1="180" x2="285" y2="186" stroke="#4a5568"/>
+        <line x1="375" y1="180" x2="375" y2="186" stroke="#4a5568"/>
+        <text x="60" y="203" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4a5568">0</text>
+        <text x="150" y="203" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4a5568">4</text>
+        <text x="217.5" y="203" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4a5568">7</text>
+        <text x="285" y="203" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4a5568">10</text>
+        <text x="375" y="203" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4a5568">14</text>
+        <text x="218" y="224" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2428">Days after exposure</text>
+        <path d="M 60 178 C 82.5 176, 105 150, 127.5 92 C 142 54, 158 44, 172.5 46 C 217.5 52, 285 78, 375 96" fill="none" stroke="#1f5fa8" stroke-width="3.2"/>
+        <path d="M 60 178 L 150 178 C 180 176, 200 156, 217.5 126 C 245 84, 275 68, 307.5 68 C 335 68, 355 76, 375 84" fill="none" stroke="#c85a17" stroke-width="3.2" stroke-dasharray="7 5"/>
+        <text x="195" y="34" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f5fa8">Memory B cells</text>
+        <text x="242" y="142" font-family="sans-serif" font-size="14" font-weight="700" fill="#c85a17">Naive B cells</text>
+      </svg>
+      <figcaption>Figure 2. Unblocked naive timing (4–7 day lag, peak days 7–14) versus memory recall (1–3 day lag, peak days 3–5), plotted linearly from days 0 to 14.</figcaption>
+    </figure>
+
+    <div class="box">
+      <div class="qblock">
+        <label class="qlabel" for="q1">Checkpoint 1: A baby (never exposed to flu) and a 40-year-old (exposed to an earlier cousin in childhood) both catch the same slightly mutated flu today. Whose antibodies rise sooner, which viral shapes do the adult's early antibodies target, and why?</label>
+        <textarea id="q1" data-key="polymath_day3_q1" placeholder="Write your reasoning..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r1" data-input="q1">Reveal Rubric</button>
+        <div class="nudge" id="n1">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r1">
+          <p><strong>Key steps:</strong> (1) Compare pools: the baby has only naive B cells, while the adult holds childhood memory B cells. (2) Compare clocks: memory cells outnumber naive cells 10–100×, wake at a lower threshold, and secrete within 1–3 days versus 4–7 days. (3) Match shapes: those fast veterans recognize only the unchanged shared antigens from childhood, not the newly mutated shapes.</p>
+          <p><strong>Answer:</strong> The adult's antibodies rise sooner (days 1–3 vs. 4–7), and the early wave targets the old shared antigens because abundant, fast childhood memory B cells wake first and recognize those familiar shapes.</p>
+          <p><strong>Tempting wrong answer:</strong> The adult makes faster antibodies fitted to the new mutations because an adult immune system is more mature.</p>
+          <p><strong>Where it goes wrong:</strong> Speed comes from pre-existing memory B cells whose grips were built for the childhood strain, not for new mutations.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Masking the Target and Crowding Out Fresh Cells</h3>
+    <p>Why can't naive B cells simply finish their 10-day training and deliver tighter antibodies a week later? Because the veterans clear the workbench first. Within days, old antibodies swarm the shared antigens on the incoming virus, and their bulky Y-shaped arms physically overhang nearby new mutations too.</p>
+    <p>Immunologists say these early antibodies mask (physically cover) the viral surface while flagging viral particles for rapid cleanup. Meanwhile, fast-dividing memory B cells soak up scarce viral fragments and helper signals inside the lymph nodes. Starved of exposed antigens and go-ahead signals, rare naive B cells fail to expand. This lifelong tendency of your earliest encounter to steer later responses toward old shapes—crowding out fresh naive B cells—is called <span class="term">immune imprinting</span> (the modern name for original antigenic sin).</p>
+
+    <figure>
+      <svg viewBox="0 0 400 245" role="img" aria-label="Left panel shows old blue antibodies latching blue shared antigens on a close cousin and overhanging adjacent orange mutations so the naive B cell is blocked; right panel shows a distant variant with only orange shapes where old antibodies fail to grip and naive B cells match freely">
+        <rect x="0" y="0" width="400" height="245" fill="#ffffff"/>
+        <line x1="200" y1="14" x2="200" y2="234" stroke="#dedad2" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="100" y="22" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2428">Close Cousin</text>
+        <text x="100" y="44" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f5fa8">Old antibodies</text>
+        <circle cx="100" cy="102" r="24" fill="#eef3f8" stroke="#4a5568" stroke-width="2"/>
+        <polygon points="80,91 72,77 88,83" fill="#1f5fa8"/>
+        <polygon points="112,83 128,77 120,91" fill="#1f5fa8"/>
+        <polygon points="80,113 72,127 88,121" fill="#1f5fa8"/>
+        <polygon points="112,121 128,127 120,113" fill="#1f5fa8"/>
+        <circle cx="130" cy="102" r="5.5" fill="#c85a17"/>
+        <circle cx="100" cy="132" r="5.5" fill="#c85a17"/>
+        <path d="M 52 58 L 64 70 M 64 70 L 75 68 M 64 70 L 66 80" stroke="#1f5fa8" stroke-width="3" fill="none"/>
+        <path d="M 148 58 L 136 70 M 136 70 L 125 68 M 136 70 L 136 86" stroke="#1f5fa8" stroke-width="3" fill="none"/>
+        <path d="M 54 144 L 68 132 M 68 132 L 66 120 M 68 132 L 88 134" stroke="#1f5fa8" stroke-width="3" fill="none"/>
+        <path d="M 146 144 L 132 132 M 132 132 L 134 118 M 132 132 L 112 134" stroke="#1f5fa8" stroke-width="3" fill="none"/>
+        <line x1="100" y1="171" x2="100" y2="148" stroke="#a61e1e" stroke-width="2"/>
+        <line x1="93" y1="154" x2="107" y2="164" stroke="#a61e1e" stroke-width="2.5"/>
+        <line x1="107" y1="154" x2="93" y2="164" stroke="#a61e1e" stroke-width="2.5"/>
+        <circle cx="100" cy="182" r="9" fill="#c85a17" stroke="#7b341e" stroke-width="1.5"/>
+        <text x="100" y="210" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#c85a17">Naive B cell</text>
+        <text x="100" y="230" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#a61e1e">Target masked</text>
+
+        <text x="300" y="22" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2428">Distant Variant</text>
+        <text x="300" y="44" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a">No grip</text>
+        <circle cx="300" cy="102" r="24" fill="#eef3f8" stroke="#4a5568" stroke-width="2"/>
+        <circle cx="300" cy="72" r="5.5" fill="#c85a17"/>
+        <circle cx="270" cy="102" r="5.5" fill="#c85a17"/>
+        <circle cx="330" cy="102" r="5.5" fill="#c85a17"/>
+        <circle cx="300" cy="132" r="5.5" fill="#c85a17"/>
+        <path d="M 224 54 L 236 62 M 236 62 L 232 72 M 236 62 L 246 60" stroke="#9db8d6" stroke-width="2.5" fill="none"/>
+        <path d="M 376 54 L 364 62 M 364 62 L 368 72 M 364 62 L 354 60" stroke="#9db8d6" stroke-width="2.5" fill="none"/>
+        <circle cx="272" cy="182" r="9" fill="#c85a17"/>
+        <circle cx="328" cy="182" r="9" fill="#c85a17"/>
+        <line x1="277" y1="171" x2="291" y2="144" stroke="#256b3e" stroke-width="2.5"/>
+        <line x1="323" y1="171" x2="309" y2="144" stroke="#256b3e" stroke-width="2.5"/>
+        <text x="300" y="210" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#c85a17">Naive B cells</text>
+        <text x="300" y="230" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#256b3e">Fresh match wins</text>
+      </svg>
+      <figcaption>Figure 3. Left: old blue antibodies latch onto blue shared antigens and overhang adjacent orange mutations, masking the target and blocking the naive B cell. Right: a distant variant lacks blue shapes, so old antibodies drift away and naive B cells match freely.</figcaption>
+    </figure>
+
+    <h3>When Imprinting Breaks—and When It Helps</h3>
+    <p>Imprinting is not an unbreakable lock. In 2023, Ariën Schiepers, Gabriel Victora, and colleagues at Rockefeller University tracked old versus newly recruited antibodies in mice using a molecular tagging method. Repeat shots of the same strain stayed overwhelmingly dominated by original memory cells, yet once a booster's surface antigens diverged far enough, old memory cells lost their grip and naive B cells broke through.</p>
+    <p>Immunologists also actively debate how often imprinting harms versus helps. One camp stresses that imprinting leaves gaps when old antibodies grip a mutated virus too loosely to neutralize (block from infecting cells) the virus while still crowding out better naive cells. Another camp notes that shared antigens are often stable, vulnerable spots, so fast memory recall can blunt severe illness days before naive cells wake up. Because the same mechanism cuts both ways, most researchers now prefer the neutral term immune imprinting.</p>
+
+    <div class="box">
+      <div class="qblock">
+        <label class="qlabel" for="q2">Checkpoint 2: Two mouse groups were first exposed months ago to Virus X. Today, Group 1 gets Virus X1 (90% shared antigens with X) and Group 2 gets Virus X2 (20% shared antigens). Which group produces more fresh naive-cell antibodies against new antigens, and why?</label>
+        <textarea id="q2" data-key="polymath_day3_q2" placeholder="Write your reasoning..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r2" data-input="q2">Reveal Rubric</button>
+        <div class="nudge" id="n2">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r2">
+          <p><strong>Key steps:</strong> (1) Compare overlap: X1 shares 90% of its antigens with X, while X2 shares only 20%. (2) Trace X1: high overlap strongly wakes old memory B cells, whose rapid antibodies mask and clear X1, starving naive cells. (3) Trace X2: weak memory recall leaves X2's new antigens exposed for naive B cells to expand.</p>
+          <p><strong>Answer:</strong> Group 2 (Virus X2) produces more fresh naive-cell antibodies because larger antigenic divergence weakens memory recall and antibody masking.</p>
+          <p><strong>Tempting wrong answer:</strong> Group 1, because Virus X1 is closer to X and triggers a stronger overall boost.</p>
+          <p><strong>Where it goes wrong:</strong> Group 1's larger total surge comes from recalled old memory cells, which suppress rather than aid naive B cells.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Resolving the 1956 Puzzle</h3>
+    <p>A mutated cousin carries both old shared antigens and newly altered ones. Abundant memory B cells from your earliest encounter wake days faster than rare naive B cells and flood the blood with old antibodies. Those antibodies mask and clear the virus, starving naive B cells of the targets and go-ahead signals needed for a fresh response.</p>
+    <p>That chain solves Davenport and Hennessy's 1956 FM1 puzzle directly. Adults over 30 carried memory B cells imprinted by 1918-era swine flu, while young recruits carried memory B cells imprinted by 1934 PR8. Because 1947 FM1 still shared surface antigens with those older strains, it tripped each group's childhood memory cells first—flooding their blood with 1918 or 1934 antibodies and masking FM1 before naive cells could expand. Only children born after 1943 lacked an earlier flu imprint, leaving their naive B cells free to match FM1 directly.</p>
+  </section>
+
+  <section id="part3">
+    <p class="part-tag">Part 3 — Three Applied Cases · 22 min</p>
+    <h2>Putting the Mechanism to Work</h2>
+
+    <div class="case-card">
+      <h3>Case 1 (Diagnosis): The 1968 Bird Flu Divide</h3>
+      <p>Two severe bird flu viruses, H5N1 and H7N9, occasionally jump from poultry to people without spreading widely person to person. When Katelyn Gostic and colleagues analyzed over 1,400 human cases in a 2016 <em>Science</em> study, they found a stark age split: H5N1 severely sickened mostly younger people, whereas H7N9 severely sickened mostly older adults.</p>
+      <p>The dividing line was 1968. From 1918 to 1968, human seasonal flu belonged to surface-protein Group 1, which shares conserved (unchanged across related viruses) stem antigens with bird flu H5N1. In 1968, the Hong Kong flu pandemic replaced Group 1 with Group 2, which shares conserved stem antigens with H7N9. People imprinted in childhood with Group 1—virtually everyone born before 1968—had about 75% lower risk of severe illness and 80% lower risk of death from H5N1. People imprinted with Group 2—most of those born after 1968, especially during the 1968–1977 window before Group 1 seasonal flu returned to co-circulate—enjoyed the mirror-image shield against H7N9.</p>
+      <p>Notice one striking twist: adults born before 1968 did catch Group 2 seasonal flu later in life after 1968. Yet those later adult infections never gave them the same durable, broad protection against Group 2 bird flu (H7N9) that a first childhood imprint did. Why a child's earliest flu builds a far stronger group-wide memory pool than later adult exposures to the opposite group is still actively studied by immunologists.</p>
+
+      <div class="qblock">
+        <label class="qlabel" for="q3">Question 1A: Using immune imprinting, explain why people born before 1968 enjoyed a strong shield against severe H5N1 yet remained far more vulnerable to H7N9—even though neither bird flu circulated in their childhood, and even though they later caught Group 2 seasonal flu as adults.</label>
+        <textarea id="q3" data-key="polymath_day3_q3" placeholder="Trace childhood imprint, conserved antigens, recall speed, and adult exposure limits..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r3" data-input="q3">Reveal Rubric</button>
+        <div class="nudge" id="n3">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r3">
+          <p><strong>Key steps:</strong> (1) Childhood imprint: people born before 1968 met Group 1 seasonal flu first, leaving a deep, lifelong pool of memory B cells aimed at conserved Group 1 stem antigens. (2) Match to H5N1: H5N1 shares those conserved Group 1 antigens, so childhood memory cells wake within 1–3 days and blunt severe disease. (3) Contrast with H7N9: although pre-1968 adults later met Group 2 seasonal flu, later opposite-group adult exposures build a much weaker broad memory pool against conserved Group 2 antigens than childhood imprinting does, leaving them without a comparably fast shield against H7N9.</p>
+          <p><strong>Answer:</strong> Childhood Group 1 flu established lifelong memory B cells recognizing conserved Group 1 antigens on H5N1 for rapid 1–3 day defense, whereas later adult Group 2 flu did not establish an equally potent broad memory pool against conserved Group 2 antigens on H7N9.</p>
+          <p><strong>Tempting wrong answer:</strong> Older adults caught mild, unreported H5N1 earlier in life, or they were completely unexposed to Group 2 flu and had to start from zero against H7N9.</p>
+          <p><strong>Where it goes wrong:</strong> Neither bird flu circulated widely in humans, and pre-1968 adults did encounter Group 2 seasonal flu after 1968—the divide reflects how powerfully a first childhood imprint outperforms later opposite-group adult exposures.</p>
+        </div>
+      </div>
+
+      <div class="qblock">
+        <label class="qlabel" for="q4">Question 1B: In the 1956 FM1 puzzle, imprinting seemed to handicap the response to a new strain. Why did the same mechanism act as a lifesaving shield here?</label>
+        <textarea id="q4" data-key="polymath_day3_q4" placeholder="Compare what the recalled antibodies did to the virus..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r4" data-input="q4">Reveal Rubric</button>
+        <div class="nudge" id="n4">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r4">
+          <p><strong>Key steps:</strong> (1) Imprinting trades fresh specificity for speed (1–3 days vs. 7–14 days). (2) Here, the conserved Group 1 or Group 2 antigens are stable sites where recalled antibodies still neutralize or blunt the bird flu. (3) Imprinting hurts when old antibodies grip poorly while blocking naive cells, but helps when they disable a dangerous virus fast.</p>
+          <p><strong>Answer:</strong> Because the conserved Group 1 (or Group 2) antigens remained effective targets, rapid memory recall delivered working antibodies days before a slow naive response could stop a lethal infection.</p>
+          <p><strong>Tempting wrong answer:</strong> Bird flu was different enough to switch off imprinting and trigger fresh naive B cells.</p>
+          <p><strong>Where it goes wrong:</strong> If imprinting switched off, birth year around 1968 would not predict protection; protection came directly from recalling childhood memory cells.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <h3>Case 2 (Why a Better-Looking Choice Fails): The Two-Strain COVID-19 Booster</h3>
+      <p>By mid-2022, Omicron BA.4 and BA.5 had mutated dozens of spike sites, slipping past many antibodies built against the original 2020 SARS-CoV-2 strain. On August 31, 2022, U.S. regulators authorized two-strain boosters containing equal halves of the original 2020 spike and the Omicron BA.4/BA.5 spike. Keeping both halves looked like a safe hedge: reinforce old defenses while teaching new Omicron shapes.</p>
+      <p>Autumn blood tests from previously vaccinated adults delivered a surprise. Compared with adults given a booster of the 2020 strain alone, adults given the two-strain booster showed only modestly higher (or in some labs comparable) Omicron-blocking antibody levels, while antibodies against the vanished 2020 strain surged vigorously.</p>
+
+      <div class="qblock">
+        <label class="qlabel" for="q5">Question 2A: Using immune imprinting, explain why keeping half the dose as the 2020 strain undermined fresh Omicron-specific antibody production.</label>
+        <textarea id="q5" data-key="polymath_day3_q5" placeholder="Trace what the 2020 half triggered..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r5" data-input="q5">Reveal Rubric</button>
+        <div class="nudge" id="n5">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r5">
+          <p><strong>Key steps:</strong> (1) Vaccinated adults held abundant 2020 memory B cells. (2) The 2020 half directly woke those fast veterans (1–3 days) while halving the Omicron dose. (3) Surging 2020 antibodies also gripped shared patches on Omicron, masking nearby mutations and soaking up helper signals before naive B cells could expand.</p>
+          <p><strong>Answer:</strong> The 2020 half strongly recalled original 2020 memory B cells and diluted Omicron; the resulting flood of old antibodies also gripped shared regions on Omicron, masking the spike and crowding out naive B cells.</p>
+          <p><strong>Tempting wrong answer:</strong> The two strains chemically canceled each other out, or the immune system cannot learn two antigens at once.</p>
+          <p><strong>Where it goes wrong:</strong> Unexposed people respond to multiple antigens fine; the bottleneck is physical competition between fast existing memory cells and slow naive cells.</p>
+        </div>
+      </div>
+
+      <div class="qblock">
+        <label class="qlabel" for="q6">Question 2B: Suppose vaccine makers switch to a pure Omicron booster, dropping the 2020 strain completely. Why should that improve naive B cell recruitment—and what factor still limits naive recruitment?</label>
+        <textarea id="q6" data-key="polymath_day3_q6" placeholder="Consider both what is removed and what remains shared..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r6" data-input="q6">Reveal Rubric</button>
+        <div class="nudge" id="n6">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r6">
+          <p><strong>Key steps:</strong> (1) Removing the 2020 strain eliminates the direct original-strain trigger and doubles the Omicron dose, giving naive B cells more target. (2) Remaining limit: a pure Omicron spike still shares many unchanged surface antigens with the 2020 spike. (3) Those shared patches still wake existing memory B cells and cause partial masking unless divergence is large.</p>
+          <p><strong>Answer:</strong> Dropping the 2020 strain removes the direct old-strain trigger and doubles the Omicron antigen dose, improving naive recruitment; however, unchanged antigens still shared by Omicron will continue recalling old memory cells and causing partial masking.</p>
+          <p><strong>Tempting wrong answer:</strong> Removing the 2020 strain eliminates immune imprinting completely on the first shot.</p>
+          <p><strong>Where it goes wrong:</strong> Imprinting does not require the old virus in the vial—only shared antigens on the new variant that existing memory cells can still grip.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <h3>Case 3 (Triage): Two Groups, One Updated Flu Shot</h3>
+      <p><em>A hypothetical:</em> Two groups of healthy adults receive a single-strain vaccine against <strong>Flu Strain K</strong>, a newly mutated cousin of a flu from 15 years ago. Blood is drawn on Day 4 and Day 14.</p>
+      <p><strong>Group Alpha (ages 35–45):</strong> By Day 4, antibody levels shoot up sharply, but nearly all grip the 15-year-old flu tightly and bind Strain K's new antigens weakly. By Day 14, Strain K-specific antibodies remain low.<br>
+      <strong>Group Beta (ages 20–25):</strong> On Day 4, antibodies barely budge. By Day 14, antibodies climb steeply, tightly gripping Strain K's newly mutated antigens.</p>
+      <p>Three competing explanations are offered for Group Alpha's weaker Strain K-specific antibodies:<br>
+      <strong>Explanation 1 (Age decline):</strong> Group Alpha is older, so their immune systems are too sluggish to mount a vigorous response.<br>
+      <strong>Explanation 2 (Spoiled batch):</strong> Group Alpha received a heat-damaged batch whose antigens had degraded.<br>
+      <strong>Explanation 3 (Prior-exposure bias):</strong> Group Alpha carries memory B cells from the 15-year-old cousin, while Group Beta had no matching memory B cells.</p>
+
+      <div class="qblock">
+        <label class="qlabel" for="q7">Question 3A: Which explanation fits both groups' timelines, and what exact observation rules out each of the other two?</label>
+        <textarea id="q7" data-key="polymath_day3_q7" placeholder="Pick the surviving explanation and pair each rejected one with its contradicting observation..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r7" data-input="q7">Reveal Rubric</button>
+        <div class="nudge" id="n7">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r7">
+          <p><strong>Key steps:</strong> (1) Test Explanation 1: a sluggish immune system would not produce a sharp Day 4 surge; Group Alpha reacted faster and vigorously, just toward older antigens. (2) Test Explanation 2: degraded antigens could not provoke a strong, strain-family Day 4 antibody spike. (3) Match Explanation 3 to both timelines: fast 1–3 day memory recall plus naive masking explains Alpha, while the 4–7 day lag and Day 14 naive peak explains Beta.</p>
+          <p><strong>Answer:</strong> Explanation 3 (prior-exposure bias / immune imprinting) fits both groups. Group Alpha's sharp Day 4 antibody surge rules out both Explanation 1 (their response was fast and vigorous, not sluggish) and Explanation 2 (degraded antigens could not trigger a strong spike matched to the 15-year-old flu).</p>
+          <p><strong>Tempting wrong answer:</strong> Ruling out Explanations 1 and 2 by saying "35–45 isn't old enough for decline" or "both groups got the same vaccine."</p>
+          <p><strong>Where it goes wrong:</strong> Those rely on outside assumptions rather than the decisive data—the vigorous Day 4 surge directly disproves both sluggishness and spoiled antigens.</p>
+        </div>
+      </div>
+
+      <div class="qblock">
+        <label class="qlabel" for="q8">Question 3B: Two months later, Group Alpha receives a vaccine against an unrelated virus family sharing zero antigens with the 15-year-old flu. Predict Group Alpha's Day 4 and Day 14 antibody pattern and explain why.</label>
+        <textarea id="q8" data-key="polymath_day3_q8" placeholder="Predict Day 4 and Day 14, and explain the cellular cause..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r8" data-input="q8">Reveal Rubric</button>
+        <div class="nudge" id="n8">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r8">
+          <p><strong>Key steps:</strong> (1) Zero shared antigens means Group Alpha's flu memory B cells cannot grip the new vaccine. (2) Day 4: without memory recall, antibodies barely rise. (3) Day 14: with no old antibodies masking targets, naive B cells expand freely and peak by Day 14 with tight matches—mirroring Group Beta.</p>
+          <p><strong>Answer:</strong> Group Alpha will show little rise on Day 4 and a strong, tightly matched antibody peak by Day 14 (matching Group Beta's pattern), because zero shared antigens prevents old memory cells from waking and masking the target.</p>
+          <p><strong>Tempting wrong answer:</strong> Group Alpha will still show a fast Day 4 spike because their immune system is imprinted to react rapidly.</p>
+          <p><strong>Where it goes wrong:</strong> Imprinting is antigen-specific, not a general speed setting; memory B cells wake only when they physically grip a shared shape.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Explain It Back · 2 min</h3>
+      <div class="qblock">
+        <label class="qlabel" for="q9">In 2–3 plain sentences, explain immune imprinting to a friend with zero biology background. Then give one analogy from another field and state where it breaks.</label>
+        <textarea id="q9" data-key="polymath_day3_q9" placeholder="2–3 plain sentences + analogy + breaking point..."></textarea>
+        <button type="button" class="btn sec reveal-btn" data-target="r9" data-input="q9">Reveal Rubric</button>
+        <div class="nudge" id="n9">Write a quick guess first, or click again to reveal.</div>
+        <div class="rubric" id="r9">
+          <p><strong>Model answer:</strong> After your first viral infection, your immune system keeps large squads of fast memory cells tailored to its surface shapes. When a mutated cousin later arrives carrying some of those old shapes, the veterans wake days faster than fresh cells and flood the body with old antibodies. Those early antibodies coat and clear the virus, hiding its new shapes and starving fresh cells that could build a tighter fit.</p>
+          <p><strong>Analogy &amp; breaking point:</strong> Like firefighters spraying pre-mixed oil-fire foam onto a new chemical blaze before specialists mix a tailored retardant, burying the flames under imperfect foam. Where it breaks: firefighters can deliberately hold back next time, whereas B cells have no central commander—the outcome is purely physical competition over speed, numbers, and exposed antigen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>Save, Grade, and Check Sources</h2>
+    <p>Answers save automatically in this browser. Copy the bundle for AI reasoning feedback or download a Markdown file.</p>
+    <div class="actions">
+      <button type="button" class="btn" id="copyBtn">Copy for AI Grading</button>
+      <button type="button" class="btn sec" id="dlBtn">Download Answers (.md)</button>
+      <button type="button" class="btn danger" id="clearBtn">Clear Saved Answers</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <h3>Sources to Check</h3>
+    <ol class="sources">
+      <li>Davenport, F. M., &amp; Hennessy, A. V. "A Serologic Recapitulation of Past Experiences with Influenza A; Antibody Response to Monovalent Vaccine." <em>Journal of Experimental Medicine</em>, 1956.</li>
+      <li>Francis, T. Jr. "On the Doctrine of Original Antigenic Sin." <em>Proceedings of the American Philosophical Society</em>, 1960.</li>
+      <li>Gostic, K. M., et al. "Potent Protection Against H5N1 and H7N9 Influenza via Childhood Hemagglutinin Imprinting." <em>Science</em>, 2016.</li>
+      <li>Schiepers, A., et al. (Victora lab). "Molecular Fate-Mapping of Serum Antibody Responses to Repeat Immunization." <em>Nature</em>, 2023.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+(function(){
+  const TOTAL = 40 * 60;
+  let rem = TOTAL, iv = null;
+  const tEl = document.getElementById('timer');
+  const statusEl = document.getElementById('status');
+  const qs = Array.from(document.querySelectorAll('textarea[data-key]'));
+  const nudged = {};
+
+  function fmt(s){
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    return m + ':' + sec;
+  }
+  function drawTimer(){
+    tEl.textContent = rem > 0 ? fmt(rem) : '00:00 Done';
+    tEl.classList.toggle('done', rem <= 0);
+  }
+  document.getElementById('startBtn').addEventListener('click', function(){
+    if (iv || rem <= 0) return;
+    iv = setInterval(function(){
+      rem = Math.max(0, rem - 1);
+      drawTimer();
+      if (rem <= 0){ clearInterval(iv); iv = null; }
+    }, 1000);
+  });
+  document.getElementById('pauseBtn').addEventListener('click', function(){
+    if (iv){ clearInterval(iv); iv = null; }
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if (iv){ clearInterval(iv); iv = null; }
+    rem = TOTAL;
+    drawTimer();
+  });
+  drawTimer();
+
+  qs.forEach(function(ta){
+    try {
+      const saved = localStorage.getItem(ta.dataset.key);
+      if (saved !== null) ta.value = saved;
+    } catch (e) {}
+    ta.addEventListener('input', function(){
+      try { localStorage.setItem(ta.dataset.key, ta.value); } catch (e) {}
+    });
+  });
+
+  document.querySelectorAll('.reveal-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const rub = document.getElementById(btn.dataset.target);
+      const ta = document.getElementById(btn.dataset.input);
+      const nEl = document.getElementById('n' + btn.dataset.target.slice(1));
+      if (rub.style.display === 'block'){
+        rub.style.display = 'none';
+        btn.textContent = 'Reveal Rubric';
+        return;
+      }
+      if (!ta.value.trim() && !nudged[btn.dataset.target]){
+        nudged[btn.dataset.target] = true;
+        if (nEl) nEl.style.display = 'block';
+        return;
+      }
+      if (nEl) nEl.style.display = 'none';
+      rub.style.display = 'block';
+      btn.textContent = 'Hide Rubric';
+    });
+  });
+
+  function buildBundle(){
+    const lines = [
+      'Grade my reasoning, not only my answers. Say where my causal logic was sharp, where it skipped a link, and where it leaned on a surface intuition. Then ask me one stress-test question on my weakest link.',
+      '',
+      'Topic: Day 3 — Immunology & Cellular Systems: Immune Imprinting & Original Antigenic Sin',
+      ''
+    ];
+    qs.forEach(function(ta){
+      const label = document.querySelector('label[for="' + ta.id + '"]');
+      const rub = document.getElementById('r' + ta.id.slice(1));
+      lines.push('### ' + (label ? label.textContent.trim() : ta.id));
+      lines.push('My answer:');
+      lines.push(ta.value.trim() || '(no answer written)');
+      if (rub){
+        lines.push('Rubric:');
+        lines.push(rub.textContent.replace(/\s+/g, ' ').trim());
+      }
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function setStatus(msg, isErr){
+    statusEl.textContent = msg;
+    statusEl.style.color = isErr ? '#a61e1e' : '#256b3e';
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    const text = buildBundle();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        setStatus('Copied answers and rubrics to clipboard for AI grading.', false);
+      }, function(){
+        setStatus('Clipboard access failed. Try Download Answers (.md) instead.', true);
+      });
+    } else {
+      setStatus('Clipboard API unavailable in this browser. Use Download Answers (.md).', true);
+    }
+  });
+
+  document.getElementById('dlBtn').addEventListener('click', function(){
+    try {
+      const blob = new Blob([buildBundle()], {type: 'text/markdown;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'day3-immune-imprinting-answers.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus('Downloaded day3-immune-imprinting-answers.md.', false);
+    } catch (e) {
+      setStatus('Download failed in this browser.', true);
+    }
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    if (!confirm('Clear all saved answers for Day 3 and re-hide all rubrics?')) return;
+    let err = false;
+    qs.forEach(function(ta){
+      ta.value = '';
+      try { localStorage.removeItem(ta.dataset.key); } catch (e) { err = true; }
+    });
+    document.querySelectorAll('.rubric').forEach(function(r){ r.style.display = 'none'; });
+    document.querySelectorAll('.nudge').forEach(function(n){ n.style.display = 'none'; });
+    document.querySelectorAll('.reveal-btn').forEach(function(b){ b.textContent = 'Reveal Rubric'; });
+    Object.keys(nudged).forEach(function(k){ delete nudged[k]; });
+    setStatus(err ? 'Answers cleared on screen, but browser storage could not be cleared.' : 'Cleared all saved answers and re-hid rubrics.', err);
+  });
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,14 @@
       "topic": "Isostasy & Rebounding Land",
       "teaser": "Global oceans are rising, yet medieval harbors in northern Sweden now sit dry and miles inland while Virginia's coast sinks faster than the sea climbs.",
       "file": "packets/day-002.html"
+    },
+    {
+      "day": 3,
+      "date": "2026-12-22",
+      "domain": "Immunology & Cellular Systems",
+      "topic": "Immune Imprinting & Original Antigenic Sin",
+      "teaser": "Why did injecting adults with a 1947 flu strain make their blood surge with antibodies aimed at a vanished virus from 1918?",
+      "file": "packets/day-003.html"
     }
   ]
 }

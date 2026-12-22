@@ -133,8 +133,8 @@
     {
       "id": "immunology_cellular",
       "name": "Immunology & Cellular Systems",
-      "last_used": null,
-      "count": 0,
+      "last_used": "2026-12-22",
+      "count": 1,
       "seed_angles": [
         "self vs non-self clonal deletion",
         "cytokine storms & feedback loops",
@@ -278,6 +278,33 @@
           "reviewed": false,
           "question": "Two identical continental ice sheets vanish at the same time—one over cold, stiff mantle (high viscosity) and one over hotter, weaker mantle (10x lower viscosity). Ten thousand years later, which former ice center is rising faster, and what is happening to coastlines just outside the former ice margin?",
           "answer_key": "The high-viscosity region is rising faster 10,000 years later, because the low-viscosity region rebounded rapidly early on and already reached equilibrium, leaving little remaining depression to drive flow. Outside the former ice margin, the displaced mantle that formed the peripheral forebulge slowly drains back inward, causing the coast to sink (forebulge collapse)."
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "date": "2026-12-22",
+      "domain_id": "immunology_cellular",
+      "domain_name": "Immunology & Cellular Systems",
+      "topic": "Immune Imprinting & Original Antigenic Sin",
+      "core_mechanism": "Because memory B cells left over from your first encounter with a virus wake up faster and at lower thresholds than naive B cells, a mutated cousin triggers a flood of old antibodies against shared antigens that coat the virus and crowd out fresh, better-fitting defenses.",
+      "packet_file": "site/packets/day-003.html",
+      "model": "gemini-4-neon",
+      "status": "published",
+      "review_questions": [
+        {
+          "interval_days": 3,
+          "due_day": 6,
+          "reviewed": false,
+          "question": "Why doesn't a naive B cell simply finish its slower 7-to-14-day training and deliver tighter antibodies against a slightly mutated flu cousin after old memory B cells react on days 1 to 3?",
+          "answer_key": "Early antibodies secreted by recalled memory B cells coat and mask the shared and nearby viral antigens and help clear the virus while memory cells soak up helper signals, starving naive B cells of the exposed antigen and signals needed to expand."
+        },
+        {
+          "interval_days": 14,
+          "due_day": 17,
+          "reviewed": false,
+          "question": "Under what condition does immune imprinting act as a lifesaving shield rather than a handicap, and what condition allows naive B cells to break through imprinting after a booster?",
+          "answer_key": "Imprinting helps when the shared conserved antigens recognized by fast childhood memory cells remain effective neutralization targets on the new virus (as in 1968 Group 1/Group 2 bird flu protection). Naive B cells break through when a new variant's surface antigens diverge far enough from the original strain that old memory cells can no longer grip and mask it."
         }
       ]
     }
