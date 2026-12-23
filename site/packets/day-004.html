@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 · Radiative Cooling to Space</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #faf9f6;
+    color: #1f2328;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #f3f0e8;
+    border-bottom: 1px solid #d8d2c5;
+    padding: 8px 12px;
+  }
+  .bar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .bar-meta {
+    font-size: 13px;
+    line-height: 1.25;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-meta strong { color: #111; }
+  .timer-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .timer-readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 6px;
+    background: #fff;
+    border: 1px solid #cfc8b8;
+    border-radius: 4px;
+    min-width: 54px;
+    text-align: center;
+  }
+  .timer-readout.done {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+  button {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    cursor: pointer;
+    border: 1px solid #8a8272;
+    background: #fff;
+    color: #1f2328;
+    border-radius: 6px;
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  button:hover { background: #f2efe7; }
+  .timer-btn {
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 22px 16px 60px;
+  }
+  header.packet-head {
+    border-bottom: 2px solid #d8d2c5;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+  }
+  .kicker {
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #5c564a;
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 28px;
+    line-height: 1.2;
+    margin: 0 0 8px;
+  }
+  .subtitle {
+    margin: 0;
+    color: #4a453c;
+    font-size: 16px;
+  }
+  h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    margin: 34px 0 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e2ddd1;
+  }
+  h3 {
+    font-size: 18px;
+    line-height: 1.3;
+    margin: 22px 0 8px;
+  }
+  p { margin: 0 0 14px; }
+  .part-time {
+    font-size: 14px;
+    font-weight: 400;
+    color: #635d52;
+  }
+  .term {
+    font-weight: 700;
+    border-bottom: 1px dotted #7a7262;
+  }
+  .rule-box {
+    background: #f3f0e8;
+    border-left: 4px solid #3b6ea5;
+    padding: 12px 14px;
+    margin: 16px 0;
+    font-size: 16px;
+  }
+  figure {
+    margin: 20px 0;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e2ddd1;
+    border-radius: 6px;
+  }
+  figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  figcaption {
+    font-size: 14px;
+    color: #4a453c;
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+  .q-block {
+    background: #fff;
+    border: 1px solid #dcd6c8;
+    border-radius: 8px;
+    padding: 14px;
+    margin: 18px 0;
+  }
+  .q-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #3b6ea5;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 96px;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 10px;
+    border: 1px solid #bfb8a8;
+    border-radius: 6px;
+    background: #fcfbf8;
+    color: #1f2328;
+    resize: vertical;
+    margin: 8px 0 10px;
+  }
+  .nudge {
+    display: none;
+    font-size: 14px;
+    color: #8a4b08;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    padding: 8px 10px;
+    border-radius: 5px;
+    margin: 8px 0;
+  }
+  .rubric {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f5f7f9;
+    border-left: 4px solid #4b5563;
+    border-radius: 4px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .rubric p { margin: 0 0 8px; }
+  .rubric p:last-child { margin-bottom: 0; }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 15px;
+    background: #fff;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid #d8d2c5;
+    padding: 8px;
+    text-align: left;
+  }
+  table.data-table th { background: #f3f0e8; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 28px 0 12px;
+  }
+  .actions button.primary {
+    background: #234e70;
+    color: #fff;
+    border-color: #234e70;
+  }
+  .actions button.primary:hover { background: #1a3b55; }
+  .actions button.danger {
+    color: #8b1e1e;
+    border-color: #c58a8a;
+  }
+  .status-msg {
+    min-height: 22px;
+    font-size: 14px;
+    color: #2c4c34;
+    margin-bottom: 16px;
+  }
+  .sources {
+    font-size: 14px;
+    color: #4a453c;
+    border-top: 1px solid #e2ddd1;
+    padding-top: 14px;
+    margin-top: 26px;
+  }
+  .sources ol { padding-left: 20px; margin: 8px 0 0; }
+  .sources li { margin-bottom: 6px; }
+  @media (max-width: 520px) {
+    .bar-meta { font-size: 12px; }
+    .timer-btn { padding: 4px 6px; font-size: 12px; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sticky-bar">
+  <div class="bar-inner">
+    <div class="bar-meta"><strong>Day 4</strong> · Heat Transfer · 40 min</div>
+    <div class="timer-group">
+      <span id="timerDisplay" class="timer-readout">40:00</span>
+      <button type="button" id="startBtn" class="timer-btn">Start</button>
+      <button type="button" id="pauseBtn" class="timer-btn">Pause</button>
+      <button type="button" id="resetBtn" class="timer-btn">Reset</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <header class="packet-head">
+    <p class="kicker">Day 4 · Thermodynamics &amp; Heat Transfer</p>
+    <h1>Radiative Cooling to Space</h1>
+    <p class="subtitle">How an unpowered surface sitting in direct midday sunlight cools below the surrounding air.</p>
+  </header>
+
+  <section id="part1">
+    <h2>Part 1 — The Puzzle <span class="part-time">(5 min)</span></h2>
+
+    <p>In November 2014, electrical engineers Aaswath Raman, Shanhui Fan, and colleagues at Stanford University placed a flat, wafer-thin panel on a sunny California rooftop. The circular panel was 200 millimeters wide, roughly the size of a dinner plate, insulated underneath, and pointed straight up at the midday sky. It had no wires, no battery, no fan, no shade, and no cooling fluid.</p>
+
+    <p>Direct sunlight struck the panel at more than 850 watts per square meter, roughly the power of eight to nine old-fashioned 100-watt light bulbs shining onto a card table. Common sense says any unpowered object left in full sun warms above the surrounding air. Even in deep shade, an unpowered object should only cool down until it matches the air around it.</p>
+
+    <p>Sensors on the Stanford panel recorded something else. Sitting exposed under blazing midday sun, the panel cooled to 4.9 °C below the surrounding air temperature. At air temperature, it shed heat at a net rate of 40.1 watts per square meter, cooling continuously without drawing a single watt of electricity.</p>
+
+    <div class="q-block" data-qid="q-p1" data-title="Part 1 — Hypothesis">
+      <p class="q-label">Your Hypothesis</p>
+      <p class="q-text">How could an unpowered, unshaded panel sitting in direct sunlight become colder than the air touching it? Write your best explanation before reading on.</p>
+      <textarea id="q-p1" placeholder="Write your hypothesis here..."></textarea>
+    </div>
+  </section>
+
+  <section id="part2">
+    <h2>Part 2 — The Mechanism <span class="part-time">(13 min)</span></h2>
+
+    <h3>Every Warm Object Glows</h3>
+
+    <p>Hold your palm a few centimeters from a hot cast-iron skillet, and you feel warmth before you touch the metal or even when the room air is still. Every object above absolute zero (−273 °C) constantly gives off heat as invisible electromagnetic waves. Physicists call this flow <span class="term">thermal radiation</span>. Despite the word "radiation," it is ordinary heat energy like the glow of a toaster coil, with nothing nuclear about it.</p>
+
+    <p>Objects do not simply send heat into nothingness; they trade it with whatever sits in their line of sight. Put a 20 °C stone under a 20 °C porch roof, and the stone shines heat up at the roof while the roof shines the same amount back down. Because the two flows match, the stone stays at 20 °C. Heat only drains away when a surface faces something much colder than itself.</p>
+
+    <figure>
+      <svg viewBox="0 0 380 190" role="img" aria-label="Comparing heat exchange under a warm ceiling versus facing cold outer space">
+        <rect x="8" y="8" width="174" height="174" rx="6" fill="#faf9f6" stroke="#d8d2c5"/>
+        <text x="95" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Warm Ceiling</text>
+        <rect x="20" y="34" width="150" height="26" rx="4" fill="#e5e0d5" stroke="#8a8272"/>
+        <text x="95" y="52" text-anchor="middle" font-size="14" fill="#1f2328">Roof (20 °C)</text>
+        <rect x="20" y="130" width="150" height="26" rx="4" fill="#fde68a" stroke="#b45309"/>
+        <text x="95" y="148" text-anchor="middle" font-size="14" fill="#1f2328">Surface (20 °C)</text>
+        <line x1="65" y1="126" x2="65" y2="68" stroke="#c2410c" stroke-width="4"/>
+        <polygon points="65,62 59,72 71,72" fill="#c2410c"/>
+        <line x1="125" y1="64" x2="125" y2="122" stroke="#c2410c" stroke-width="4"/>
+        <polygon points="125,128 119,118 131,118" fill="#c2410c"/>
+        <text x="95" y="100" text-anchor="middle" font-size="14" fill="#4a453c">Even</text>
+        <text x="95" y="175" text-anchor="middle" font-size="14" fill="#4a453c">Stays at 20 °C</text>
+
+        <rect x="198" y="8" width="174" height="174" rx="6" fill="#faf9f6" stroke="#d8d2c5"/>
+        <text x="285" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Open Skylight</text>
+        <rect x="210" y="34" width="150" height="26" rx="4" fill="#1e293b"/>
+        <text x="285" y="52" text-anchor="middle" font-size="14" fill="#ffffff">Space (−270 °C)</text>
+        <rect x="210" y="130" width="150" height="26" rx="4" fill="#dbeafe" stroke="#1d4ed8"/>
+        <text x="285" y="148" text-anchor="middle" font-size="14" fill="#1f2328">Surface (20 °C)</text>
+        <line x1="255" y1="126" x2="255" y2="68" stroke="#1d4ed8" stroke-width="5"/>
+        <polygon points="255,61 248,73 262,73" fill="#1d4ed8"/>
+        <line x1="315" y1="64" x2="315" y2="122" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <polygon points="315,127 311,119 319,119" fill="#64748b"/>
+        <text x="285" y="100" text-anchor="middle" font-size="14" fill="#1d4ed8">Drain</text>
+        <text x="285" y="175" text-anchor="middle" font-size="14" fill="#1d4ed8">Cools below air</text>
+      </svg>
+      <figcaption>Figure 1. Heat moves as a two-way exchange. Under a warm ceiling, incoming and outgoing flows match. Facing −270 °C space, outward glow far exceeds return.</figcaption>
+    </figure>
+
+    <h3>A Skylight in the Air</h3>
+
+    <p>That raises an obvious objection: Earth is wrapped in a warm blanket of air, not bare space. Why doesn't the atmosphere act like a warm ceiling that sends all our heat right back? The answer depends on the size of the heat waves. Every light wave has a spacing between its crests called its <span class="term">wavelength</span>, measured in micrometers (one micrometer, written µm, is one-thousandth of a millimeter, about one-seventieth the width of a human hair).</p>
+
+    <p>Hotter objects emit shorter wavelengths. The Sun, at roughly 5,500 °C, packs almost all of its energy into short wavelengths between 0.3 and 2.5 µm (visible light plus ultraviolet and near-infrared). Everyday Earth objects at 0 to 30 °C are far cooler, so they glow in much longer infrared wavelengths, peaking around 9 to 10 µm.</p>
+
+    <p>A gas can be transparent (clear) to one wavelength while opaque (solid as a wall) to another. Water vapor and carbon dioxide in our air absorb most long infrared wavelengths and re-emit heat back toward the ground. Yet across one narrow band (range of wavelengths) from 8 to 13 µm, clear dry air absorbs very little. That clear gap is the <span class="term">atmospheric window</span>—an open skylight straight to deep outer space at roughly −270 °C. Clouds or thick humidity pull a shade across that skylight by absorbing and returning 8–13 µm heat.</p>
+
+    <figure>
+      <svg viewBox="0 0 380 185" role="img" aria-label="Wavelength axis from 0 to 16 micrometers showing sunlight band and the 8 to 13 micrometer atmospheric window">
+        <rect x="36" y="48" width="44" height="58" fill="#f59e0b"/>
+        <rect x="80" y="48" width="110" height="58" fill="#cbd5e1"/>
+        <rect x="190" y="48" width="100" height="58" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5,3"/>
+        <rect x="290" y="48" width="60" height="58" fill="#cbd5e1"/>
+
+        <text x="58" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Sun</text>
+        <text x="135" y="38" text-anchor="middle" font-size="14" fill="#475569">Closed</text>
+        <text x="240" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Open to Space</text>
+        <line x1="230" y1="106" x2="230" y2="30" stroke="#1d4ed8" stroke-width="2.5"/>
+        <polygon points="230,24 224,34 236,34" fill="#1d4ed8"/>
+
+        <text x="135" y="82" text-anchor="middle" font-size="14" fill="#334155">Air traps</text>
+        <text x="240" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">8–13 µm</text>
+        <text x="320" y="82" text-anchor="middle" font-size="14" fill="#334155">Traps</text>
+
+        <line x1="30" y1="120" x2="350" y2="120" stroke="#1f2328" stroke-width="1.5"/>
+        <line x1="30" y1="120" x2="30" y2="127" stroke="#1f2328" stroke-width="1.5"/>
+        <line x1="80" y1="120" x2="80" y2="127" stroke="#1f2328" stroke-width="1.5"/>
+        <line x1="190" y1="120" x2="190" y2="127" stroke="#1f2328" stroke-width="1.5"/>
+        <line x1="230" y1="120" x2="230" y2="127" stroke="#1d4ed8" stroke-width="2"/>
+        <line x1="290" y1="120" x2="290" y2="127" stroke="#1f2328" stroke-width="1.5"/>
+        <line x1="350" y1="120" x2="350" y2="127" stroke="#1f2328" stroke-width="1.5"/>
+
+        <text x="30" y="143" text-anchor="middle" font-size="14" fill="#1f2328">0</text>
+        <text x="80" y="143" text-anchor="middle" font-size="14" fill="#1f2328">2.5</text>
+        <text x="190" y="143" text-anchor="middle" font-size="14" fill="#1f2328">8</text>
+        <text x="230" y="143" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">10</text>
+        <text x="290" y="143" text-anchor="middle" font-size="14" fill="#1f2328">13</text>
+        <text x="350" y="143" text-anchor="middle" font-size="14" fill="#1f2328">16</text>
+
+        <text x="95" y="172" text-anchor="middle" font-size="14" fill="#4a453c">Wavelength (µm)</text>
+        <text x="268" y="172" text-anchor="middle" font-size="14" fill="#1d4ed8">20 °C glow peaks ~10 µm</text>
+      </svg>
+      <figcaption>Figure 2. Sunlight arrives in short waves (0.3–2.5 µm). Everyday objects glow near 10 µm, right inside the 8–13 µm atmospheric window to −270 °C space.</figcaption>
+    </figure>
+
+    <div class="q-block" data-qid="q-c1" data-title="Checkpoint 1 — Frosted Windshield">
+      <p class="q-label">Stop &amp; Predict · Checkpoint 1</p>
+      <p class="q-text">A car sits overnight in an open driveway. The local weather station records a calm, cloudless night with a lowest air temperature of 3 °C (above freezing). By morning, the sloped front windshield is coated in frost, while the vertical side windows facing a house's brick wall two meters away have no frost. Explain both observations.</p>
+      <textarea id="q-c1" placeholder="Write your prediction and reasoning..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-c1">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-c1">Write a brief attempt first — even a rough guess strengthens the model. Click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-c1">
+        <p><strong>Key steps:</strong> (1) Glass emits thermal radiation near 10 µm. (2) The sloped windshield faces the clear sky and sends heat through the 8–13 µm atmospheric window to −270 °C space faster than still 3 °C air replaces it, pulling glass below 0 °C. (3) The vertical side windows face a ~3 °C brick wall instead of space, so the wall radiates heat back and balances the trade.</p>
+        <p><strong>Answer:</strong> The windshield loses heat straight to cold space through the open skylight and drops below 0 °C; the side windows trade heat evenly with the warm brick wall and stay near air temperature.</p>
+        <p><strong>Tempting wrong answer:</strong> Cold air falls straight down like rain and settles on sloped glass while sliding off vertical glass.</p>
+        <p><strong>Where it goes wrong:</strong> Air at 3 °C cannot chill glass below 0 °C by touch, regardless of slope; frost forms only because the windshield sees cold space while the side windows see a warm wall.</p>
+      </div>
+    </div>
+
+    <h3>Two Jobs at Once</h3>
+
+    <p>Opening a skylight to space works effortlessly at night, when no sunlight arrives. Under midday sun, however, a surface faces a severe mismatch: roughly 850 to 1,000 W/m² of short-wave sunlight pours down, while an open skylight at room temperature can only drain roughly 65 to 100 W/m² of net long-wave heat to space. To cool below the air in daytime, a material must behave differently at two completely separate wavelengths.</p>
+
+    <p>First, it must bounce away nearly all short-wave sunlight (0.3–2.5 µm). Second, it must shine strongly in the 8–13 µm window. A material's ability to radiate heat at a given wavelength is its <span class="term">emissivity</span>, measured from 0 (cannot radiate at all) to 1 (radiates at the maximum rate possible for its temperature). Different materials have wildly different emissivities: ordinary white paint and glass have high 8–13 µm emissivity (near 0.90), while bare shiny metals have very low emissivity (0.03 to 0.20) and hold onto heat.</p>
+
+    <p>Because sunlight and thermal glow live in non-overlapping wavelength bands, one surface can reflect 97% of short-wave sun while keeping high emissivity in the 8–13 µm band. We can track the result with one simple balance rule, which holds when the bottom of the surface is insulated from the ground or building underneath:</p>
+
+    <div class="rule-box">
+      <strong>Net Cooling = Net Heat Radiated Out − (Sunlight Absorbed + Air Heat Gained)</strong><br>
+      All terms are in watts per square meter (W/m²). "Net" means outflow minus inflow: when Net Cooling is positive at the surrounding air temperature (where Air Heat Gained is 0), the surface drops <em>below</em> air temperature until heat leaking in from the warmer air balances the drain.
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 380 212" role="img" aria-label="Comparing absorbed sunlight and net sky heat loss for the 2014 Stanford panel versus ordinary white paint under 850 W/m2 sunlight">
+        <text x="10" y="22" font-size="14" font-weight="700" fill="#1f2328">Stanford Panel (97% sun bounced) → Net 40 W/m² cooling</text>
+        <text x="112" y="50" text-anchor="end" font-size="14" fill="#4a453c">Sun absorbed</text>
+        <rect x="120" y="35" width="39" height="20" fill="#ea580c"/>
+        <text x="166" y="50" font-size="14" fill="#c2410c">26 W/m² in</text>
+
+        <text x="112" y="78" text-anchor="end" font-size="14" fill="#4a453c">Net sky loss</text>
+        <rect x="120" y="63" width="99" height="20" fill="#2563eb"/>
+        <text x="226" y="78" font-size="14" fill="#1d4ed8">66 W/m² out</text>
+
+        <line x1="10" y1="98" x2="370" y2="98" stroke="#e2ddd1" stroke-width="1.5"/>
+
+        <text x="10" y="122" font-size="14" font-weight="700" fill="#1f2328">White Paint (85% sun bounced) → Net 62 W/m² heating</text>
+        <text x="112" y="150" text-anchor="end" font-size="14" fill="#4a453c">Sun absorbed</text>
+        <rect x="120" y="135" width="192" height="20" fill="#ea580c"/>
+        <text x="318" y="150" font-size="14" fill="#c2410c">128 in</text>
+
+        <text x="112" y="178" text-anchor="end" font-size="14" fill="#4a453c">Net sky loss</text>
+        <rect x="120" y="163" width="99" height="20" fill="#2563eb"/>
+        <text x="226" y="178" font-size="14" fill="#1d4ed8">66 W/m² out</text>
+
+        <text x="190" y="204" text-anchor="middle" font-size="14" fill="#5c564a">Bars scaled at 1.5 px per W/m² under 850 W/m² sun, at air temp</text>
+      </svg>
+      <figcaption>Figure 3. Under 850 W/m² midday sun, reflecting 85% of sunlight still lets 128 W/m² in, swamping ~66 W/m² of sky loss. Reflecting 97% trims solar gain to ~26 W/m², flipping the balance to ~40 W/m² net cooling.</figcaption>
+    </figure>
+
+    <h3>Resolving the Stanford Rooftop Puzzle</h3>
+
+    <p>Every warm surface constantly trades thermal radiation with whatever sits in its line of sight. Across the 8–13 µm atmospheric window, clear air opens a direct skylight to −270 °C outer space. Any surface that bounces away nearly all short-wave sunlight while emitting strongly through that skylight dumps more heat into space than it absorbs, pulling its temperature below the air around it.</p>
+
+    <p>That explains Raman and Fan's 2014 Stanford panel. Built from seven microscopic layers of silicon dioxide and hafnium dioxide over silver, the wafer bounced back 97% of the 850+ W/m² midday sunlight—letting only about 26 W/m² enter—while radiating strongly inside the 8–13 µm window. Because outward loss to space (~66 W/m²) beat absorbed sunlight by 40.1 W/m², the unpowered panel chilled 4.9 °C below California air in full sun.</p>
+
+    <div class="q-block" data-qid="q-c2" data-title="Checkpoint 2 — Open-Sided Frost Cloth">
+      <p class="q-label">Stop &amp; Predict · Checkpoint 2</p>
+      <p class="q-text">On a clear, calm spring night (forecast air low: 2 °C), a gardener props a thin, dry cotton sheet on stakes a few centimeters above a row of lettuce, leaving all four sides open so 2 °C air flows freely underneath. By dawn, uncovered lettuce beside it freezes while the covered lettuce stays frost-free. Since the cloth does not trap warm air, how did it save the plants?</p>
+      <textarea id="q-c2" placeholder="Write your prediction and reasoning..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-c2">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-c2">Write a brief attempt first — even a rough guess strengthens the model. Click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-c2">
+        <p><strong>Key steps:</strong> (1) Uncovered leaves radiate thermal energy through the 8–13 µm atmospheric window to −270 °C space and fall below 0 °C even in 2 °C air. (2) Cotton cloth is opaque to 8–13 µm infrared and sits near the 2 °C air temperature. (3) The sheet blocks the leaves' view of space and radiates 2 °C heat back down, keeping the leaves near 2 °C.</p>
+        <p><strong>Answer:</strong> The cloth shuts the skylight to cold space and trades 2 °C thermal radiation with the leaves, preventing them from dropping below the surrounding 2 °C air.</p>
+        <p><strong>Tempting wrong answer:</strong> Cotton insulates like a blanket, trapping a pocket of warmer ground air under the sheet.</p>
+        <p><strong>Where it goes wrong:</strong> All four sides are open so 2 °C air moves freely under the sheet; the cloth works by blocking radiative loss to space, not by sealing in warm air.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="part3">
+    <h2>Part 3 — Three Applied Cases <span class="part-time">(17 min)</span></h2>
+
+    <h3>Case 1: Winter Ice Pits in 18th-Century India</h3>
+    <p>In 1775, Sir Robert Barker reported to the Royal Society in London how winter ice-makers near Allahabad and Calcutta harvested ice from December to February, even though local thermometers rarely fell to 0 °C. Workers dug wide, shallow pits in open fields, laid a thick bed of dry straw or cane stalks on the bottom, and arranged hundreds of thin, shallow, porous clay pans filled with water at dusk. Before sunrise, workers collected sheets of ice and packed them into deep straw-lined storage pits for summer.</p>
+    <p>Barker recorded two puzzling field observations. First, some nights that felt sharply cold produced no ice at all, while calmer, clearer nights that felt warmer froze the pans solid. Second, pans set directly on bare earth instead of dry straw failed to freeze.</p>
+
+    <div class="q-block" data-qid="q-case1-1" data-title="Case 1, Q1 — Freezing Above 0 °C & Dry Straw">
+      <p class="q-label">Case 1 · Question 1</p>
+      <p class="q-text">Explain how the shallow water reached 0 °C and froze when surrounding air stayed warmer than 0 °C, and why the bed of dry straw beneath the pans was essential.</p>
+      <textarea id="q-case1-1" placeholder="Write your diagnosis..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-case1-1">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-case1-1">Write a brief attempt first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-case1-1">
+        <p><strong>Key steps:</strong> (1) Open fields gave the shallow water a full view of the clear night sky, allowing strong 8–13 µm thermal radiation straight to −270 °C space (aided slightly by evaporation through porous clay). (2) With no sunlight at night, outward radiation pulled the water below air temperature past 0 °C. (3) Bare soil stores warmth from the day and conducts heat upward into the pans; dry straw insulated the underside so our energy-balance rule held.</p>
+        <p><strong>Answer:</strong> Water radiated heat through the atmospheric window faster than still air warmed it, while dry straw blocked heat leaking up from the warmer earth beneath.</p>
+        <p><strong>Tempting wrong answer:</strong> The straw kept cold air trapped in the pit while the air itself briefly dipped below freezing before sunrise.</p>
+        <p><strong>Where it goes wrong:</strong> Air temperature stayed above 0 °C; without straw insulation, heat conducting up from the warm ground would erase the net radiative loss to space.</p>
+      </div>
+    </div>
+
+    <div class="q-block" data-qid="q-case1-2" data-title="Case 1, Q2 — Calm Clear vs. Colder Breezy/Overcast Nights">
+      <p class="q-label">Case 1 · Question 2</p>
+      <p class="q-text">Why did a slightly warmer, calm, clear night freeze the pans while a cooler night with clouds or wind failed?</p>
+      <textarea id="q-case1-2" placeholder="Explain both weather effects..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-case1-2">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-case1-2">Write a brief attempt first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-case1-2">
+        <p><strong>Key steps:</strong> (1) Clouds close the 8–13 µm atmospheric window, radiating heat back down so Net Heat Radiated Out collapses. (2) Wind blows warmer (above-freezing) air steadily across the water, raising Air Heat Gained and pulling the water back up toward air temperature. (3) Calm, clear air maximizes outward loss while minimizing heat returning from the air.</p>
+        <p><strong>Answer:</strong> Clouds shut the skylight to space, and wind continuously refills the pans with heat from the above-freezing air; calm, clear skies beat colder air that is windy or overcast.</p>
+        <p><strong>Tempting wrong answer:</strong> Wind creates wind chill, so breezy nights should actually freeze water faster, meaning only clouds caused the failure.</p>
+        <p><strong>Where it goes wrong:</strong> Wind only speeds cooling toward air temperature; once a surface is <em>colder</em> than the air, blowing warmer air over it heats the surface instead of cooling it.</p>
+      </div>
+    </div>
+
+    <h3>Case 2: The Shiny Aluminum Roof</h3>
+    <p><em>A hypothetical:</em> A logistics firm builds a flat-roofed warehouse in a sunny, dry desert town. To save money, the builder suggests leaving bare, polished aluminum roof panels unpainted: "Bare aluminum looks like a mirror—it bounces back 85% of sunlight, nearly matching white roof paint at 88%. Why pay extra for paint?"</p>
+    <p>Midday conditions: 1,000 W/m² of direct sunlight, 30 °C surrounding air, clear dry sky, insulated roof deck underneath. Under this sky, a surface at 30 °C with an 8–13 µm emissivity of 1.0 loses 100 W/m² of net thermal radiation to space (and net loss scales directly with its emissivity).</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Roof Surface</th>
+          <th>Sunlight Bounced Back</th>
+          <th>8–13 µm Emissivity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Bare polished aluminum</td><td>85%</td><td>0.10</td></tr>
+        <tr><td>Standard white roof paint</td><td>88%</td><td>0.90</td></tr>
+        <tr><td>Ultrawhite cooling coating</td><td>98%</td><td>0.95</td></tr>
+      </tbody>
+    </table>
+
+    <div class="q-block" data-qid="q-case2-1" data-title="Case 2, Q1 — Energy-Balance Calculation">
+      <p class="q-label">Case 2 · Question 1</p>
+      <p class="q-text">At the 30 °C air temperature (where Air Heat Gained is 0 W/m²), use the energy-balance rule to calculate Net Cooling (in W/m²) for all three roof surfaces. Which ones heat above 30 °C, which cools below 30 °C, and why does bare aluminum perform so much worse than white paint despite nearly matching its sunlight reflection?</p>
+      <textarea id="q-case2-1" placeholder="Show your calculations and explain the gap..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-case2-1">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-case2-1">Write a brief attempt first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-case2-1">
+        <p><strong>Key steps:</strong> Sunlight Absorbed = 1,000 × (1 − share bounced). Net Heat Radiated Out = 100 × emissivity. Net Cooling = Out − Absorbed.<br>
+        • Aluminum: Absorbed = 150 W/m²; Out = 10 W/m²; Net Cooling = 10 − 150 = −140 W/m² (heats strongly).<br>
+        • White paint: Absorbed = 120 W/m²; Out = 90 W/m²; Net Cooling = 90 − 120 = −30 W/m² (heats mildly).<br>
+        • Ultrawhite: Absorbed = 20 W/m²; Out = 95 W/m²; Net Cooling = 95 − 20 = +75 W/m² (cools below 30 °C).</p>
+        <p><strong>Answer:</strong> Aluminum (−140 W/m²) and white paint (−30 W/m²) both warm above 30 °C; only ultrawhite (+75 W/m²) cools below 30 °C. Aluminum gains nearly five times as much net heat as white paint mainly because its 0.10 emissivity blocks it from dumping heat through the atmospheric window.</p>
+        <p><strong>Tempting wrong answer:</strong> Aluminum is only 3 percentage points less reflective than white paint, so it should run just slightly warmer (by 30 W/m²).</p>
+        <p><strong>Where it goes wrong:</strong> Comparing only incoming sunlight ignores the outgoing lane; low emissivity traps absorbed solar heat inside the metal.</p>
+      </div>
+    </div>
+
+    <div class="q-block" data-qid="q-case2-2" data-title="Case 2, Q2 — After-Sunset Cooling">
+      <p class="q-label">Case 2 · Question 2</p>
+      <p class="q-text">After sunset (0 W/m² sunlight), the warehouse manager expects the bare aluminum roof to cool off faster than the white-painted roof because metal feels cold to the touch indoors. Why does the opposite happen under a clear night sky?</p>
+      <textarea id="q-case2-2" placeholder="Explain what happens at night..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-case2-2">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-case2-2">Write a brief attempt first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-case2-2">
+        <p><strong>Key steps:</strong> (1) With 0 W/m² sunlight, cooling depends purely on Net Heat Radiated Out through the 8–13 µm window. (2) White paint (emissivity 0.90) radiates 90 W/m² to space, whereas bare aluminum (emissivity 0.10) radiates only 10 W/m². (3) Metal feels cold indoors because it conducts heat quickly out of your fingers, not because it radiates heat well to the sky.</p>
+        <p><strong>Answer:</strong> White paint sheds nine times more thermal radiation through the atmospheric window at night than bare aluminum does, so the painted roof cools much faster.</p>
+        <p><strong>Tempting wrong answer:</strong> Metal is a better conductor of heat, so it dumps heat into the night sky faster than paint.</p>
+        <p><strong>Where it goes wrong:</strong> Conduction moves heat between touching solids, not across empty space; sky cooling depends on 8–13 µm emissivity, where bare metal is weak.</p>
+      </div>
+    </div>
+
+    <h3>Case 3: The Failing Coastal Cooling Panels</h3>
+    <p><em>A hypothetical:</em> An engineering team installs radiative cooling panels (97% sunlight bounced back, 0.95 emissivity in the 8–13 µm window) on the flat roof of a coastal clinic in a humid tropical port. In dry inland desert tests, the same panels stayed 4.5 °C below surrounding air at noon. At the coastal clinic, on a bright, cloudless afternoon (32 °C air, 900 W/m² sunlight, light breeze), the panels read 33.5 °C—warmer than the air.</p>
+    <p>Three technicians propose competing explanations:<br>
+    <strong>Explanation A (Salt &amp; Dust Fouling):</strong> Sea spray and dust dulled the panels, lowering sunlight reflection so they absorb too much solar energy.<br>
+    <strong>Explanation B (Humid Air Closing the Window):</strong> Heavy coastal water vapor absorbs and re-emits 8–13 µm infrared light, closing the atmospheric window.<br>
+    <strong>Explanation C (Damaged Roof Insulation):</strong> Heat from the warm clinic roof is leaking upward into the underside of the panels.</p>
+    <p>The team gathers three observations:<br>
+    1. Cleaning half the panels with distilled water makes no change: both cleaned and uncleaned panels measure 96.8% sunlight reflection and sit at 33.5 °C.<br>
+    2. That same cloudless, calm, humid night (27 °C air, 0 W/m² sunlight), the panels drop only 0.4 °C below air temperature (to 26.6 °C), compared with an 8 °C drop in dry desert night tests.<br>
+    3. Lifting one panel onto a thick dry foam block on an open bench away from the roof leaves its temperatures virtually unchanged (33.4 °C at noon, 26.6 °C at night).</p>
+
+    <div class="q-block" data-qid="q-case3-1" data-title="Case 3, Q1 — Triage the Three Explanations">
+      <p class="q-label">Case 3 · Question 1</p>
+      <p class="q-text">Which single explanation fits all three observations, and which specific evidence rules out each of the other two?</p>
+      <textarea id="q-case3-1" placeholder="Evaluate A, B, and C using the observations..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-case3-1">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-case3-1">Write a brief attempt first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-case3-1">
+        <p><strong>Key steps:</strong> (1) Observation 1 rules out A: reflection is still 96.8% and cleaning does nothing (Observation 2 also rules out A, since cooling fails even with zero sunlight at night). (2) Observation 3 rules out C: isolating the panel on dry foam away from the roof yields the same midday warming and tiny night drop. (3) Explanation B fits all three: thick water vapor closes the 8–13 µm skylight, starving net infrared loss so the ~29 W/m² of absorbed sunlight heats the panels by day and night cooling shrinks to 0.4 °C.</p>
+        <p><strong>Answer:</strong> Explanation B (humid air closing the atmospheric window). Observation 1 (and 2) rules out A; Observation 3 rules out C.</p>
+        <p><strong>Tempting wrong answer:</strong> Explanation A, because a spotless 96.8% panel still absorbs ~29 W/m² of sun, which explains why it rose above 32 °C.</p>
+        <p><strong>Where it goes wrong:</strong> A 97% panel absorbs ~27–29 W/m² in the dry desert too yet cools 4.5 °C below air there; and A cannot explain why nighttime cooling (with zero sun) collapsed from 8 °C to 0.4 °C.</p>
+      </div>
+    </div>
+
+    <div class="q-block" data-qid="q-case3-2" data-title="Case 3, Q2 — Adding a Shade Canopy">
+      <p class="q-label">Case 3 · Question 2</p>
+      <p class="q-text">To fix the midday problem, the clinic director proposes building an open-sided metal canopy two meters above the panels to block the 900 W/m² sunlight while letting 32 °C air flow underneath. Would the shaded panels cool below the 32 °C air temperature? Explain why or why not.</p>
+      <textarea id="q-case3-2" placeholder="Predict the canopy's effect..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-case3-2">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-case3-2">Write a brief attempt first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-case3-2">
+        <p><strong>Key steps:</strong> (1) Blocking sunlight removes the ~29 W/m² solar load, which lowers the panels from 33.5 °C toward air temperature. (2) However, the solid canopy completely blocks the panels' line of sight to outer space. (3) Instead of seeing cold space, the panels trade infrared radiation with the sun-warmed underside of the canopy (at or above 32 °C), eliminating net radiative cooling.</p>
+        <p><strong>Answer:</strong> No. The panels will cool down toward 32 °C (or stay slightly above if the canopy underside is hot), but they cannot drop below 32 °C because the canopy shuts the skylight to space.</p>
+        <p><strong>Tempting wrong answer:</strong> Yes—removing 900 W/m² of sunlight lets the panels act like they do at night and cool below air temperature.</p>
+        <p><strong>Where it goes wrong:</strong> A roof canopy does not recreate a clear night sky; it replaces −270 °C space with a warm ceiling directly overhead.</p>
+      </div>
+    </div>
+
+    <div class="q-block" data-qid="q-eib" data-title="Explain It Back">
+      <p class="q-label">Explain It Back (2 min)</p>
+      <p class="q-text">In 2–3 plain sentences, explain how an unpowered surface in direct sunlight can cool below the surrounding air temperature. Then give one analogy from another field and name the exact point where your analogy breaks.</p>
+      <textarea id="q-eib" placeholder="Explain the mechanism in your own words, then give an analogy and where it breaks..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-eib">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-eib">Write a brief attempt first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-eib">
+        <p><strong>Model answer:</strong> Every warm surface glows with invisible long-wave infrared heat, and clear dry air contains an 8–13 µm window that opens directly onto −270 °C outer space. Because sunlight arrives in much shorter wavelengths (0.3–2.5 µm), a surface can bounce away almost all incoming sunlight while radiating strongly through that open window. When heat dumped to space exceeds absorbed sunlight, the surface pulls its own temperature below the surrounding air.</p>
+        <p><strong>Sample analogy &amp; breaking point:</strong> A business operating in two separate currencies—refusing almost all inflows in dollars (sunlight) while paying out rapidly through an open wire transfer in euros (8–13 µm infrared)—shrinks its cash balance below its neighbors' level. <em>Where it breaks:</em> cash transfers do not automatically reverse as your balance drops, whereas a cooling surface draws increasing heat back in from warmer surrounding air until inflows and outflows balance.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="part4">
+    <h2>Part 4 — Spaced Recall <span class="part-time">(5 min)</span></h2>
+    <p>Answer from memory without looking back at earlier packets.</p>
+
+    <div class="q-block" data-qid="q-r1" data-title="Spaced Recall — Day 1 (Stress Concentration & Metal Fatigue)">
+      <p class="q-label">From Day 1 · Stress Concentration, Metal Fatigue &amp; Why Cracks Grow</p>
+      <p class="q-text">Why can drilling a round hole directly through the tip of a growing crack in a metal panel actually slow or stop the crack, even though you removed more load-bearing material?</p>
+      <textarea id="q-r1" placeholder="Write your answer from memory..."></textarea>
+      <button type="button" class="reveal-btn" data-target="q-r1">Reveal Rubric</button>
+      <div class="nudge" id="nudge-q-r1">Write a brief attempt from memory first — click again to reveal anyway.</div>
+      <div class="rubric" id="rubric-q-r1">
+        <p><strong>Answer key:</strong> Local tip stress scales with 1 + 2*sqrt(a/rho). A sharp crack tip has a microscopic radius of curvature (rho -> 0), causing extreme stress concentration. Drilling a smooth circular hole replaces that tiny rho with a much larger drill radius, blunting the tip and sharply dropping peak local stress below the crack-growth threshold.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="copyBtn" class="primary">Copy for AI Grading</button>
+    <button type="button" id="downloadBtn">Download Answers (.md)</button>
+    <button type="button" id="clearBtn" class="danger">Clear Saved Answers</button>
+  </div>
+  <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
+
+  <footer class="sources">
+    <strong>Sources to Check</strong>
+    <ol>
+      <li>Aaswath P. Raman, Marc Abou Anoma, Linxiao Zhu, Eden Rephaeli, &amp; Shanhui Fan, "Passive radiative cooling below ambient air temperature under direct sunlight," <em>Nature</em> 515, 540–544 (2014).</li>
+      <li>Xiangyu Li, Joseph Peoples, Peiyan Yao, &amp; Xiulin Ruan, "Ultrawhite BaSO<sub>4</sub> Paints and Films for Remarkable Daytime Subambient Radiative Cooling," <em>ACS Applied Materials &amp; Interfaces</em> 13, 21733–21739 (2021).</li>
+      <li>Sir Robert Barker, "The Process of Making Ice in the East Indies," <em>Philosophical Transactions of the Royal Society</em> 65, 252–257 (1775).</li>
+      <li>U.S. Environmental Protection Agency (EPA), <em>Reducing Urban Heat Islands: Compendium of Strategies — Cool Roofs</em> (2008), and Cool Roof Rating Council (CRRC) technical guidelines on solar reflectance and thermal emittance.</li>
+    </ol>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var DAY_PREFIX = "dpt_day4_";
+  var TOPIC = "Day 4: Radiative Cooling to Space (Thermodynamics & Heat Transfer)";
+  var TOTAL_SECONDS = 40 * 60;
+  var remaining = TOTAL_SECONDS;
+  var timerId = null;
+  var nudged = {};
+
+  var timerDisplay = document.getElementById("timerDisplay");
+  var startBtn = document.getElementById("startBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var copyBtn = document.getElementById("copyBtn");
+  var downloadBtn = document.getElementById("downloadBtn");
+  var clearBtn = document.getElementById("clearBtn");
+  var statusMsg = document.getElementById("statusMsg");
+
+  function setStatus(msg, isError) {
+    statusMsg.textContent = msg;
+    statusMsg.style.color = isError ? "#991b1b" : "#2c4c34";
+  }
+
+  function renderTimer() {
+    var m = Math.floor(remaining / 60);
+    var s = remaining % 60;
+    timerDisplay.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    if (remaining <= 0) {
+      timerDisplay.classList.add("done");
+      timerDisplay.textContent = "00:00";
+    } else {
+      timerDisplay.classList.remove("done");
+    }
+  }
+
+  startBtn.addEventListener("click", function () {
+    if (timerId !== null || remaining <= 0) return;
+    timerId = setInterval(function () {
+      remaining -= 1;
+      renderTimer();
+      if (remaining <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        setStatus("40-minute timer stopped at 00:00.", false);
+      }
+    }, 1000);
+  });
+
+  pauseBtn.addEventListener("click", function () {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  });
+
+  resetBtn.addEventListener("click", function () {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    remaining = TOTAL_SECONDS;
+    renderTimer();
+  });
+
+  var areas = document.querySelectorAll("textarea[id]");
+  for (var i = 0; i < areas.length; i++) {
+    (function (ta) {
+      var key = DAY_PREFIX + ta.id;
+      try {
+        var saved = localStorage.getItem(key);
+        if (saved !== null) ta.value = saved;
+      } catch (e) {}
+      ta.addEventListener("input", function () {
+        try {
+          localStorage.setItem(key, ta.value);
+        } catch (e) {}
+      });
+    })(areas[i]);
+  }
+
+  var revealBtns = document.querySelectorAll(".reveal-btn");
+  for (var j = 0; j < revealBtns.length; j++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-target");
+        var ta = document.getElementById(id);
+        var rubric = document.getElementById("rubric-" + id);
+        var nudge = document.getElementById("nudge-" + id);
+        if (!rubric) return;
+
+        if (rubric.style.display === "block") {
+          rubric.style.display = "none";
+          btn.textContent = "Reveal Rubric";
+          return;
+        }
+        var empty = !ta || ta.value.trim().length === 0;
+        if (empty && !nudged[id]) {
+          nudged[id] = true;
+          if (nudge) nudge.style.display = "block";
+          return;
+        }
+        if (nudge) nudge.style.display = "none";
+        rubric.style.display = "block";
+        btn.textContent = "Hide Rubric";
+      });
+    })(revealBtns[j]);
+  }
+
+  function buildExport(includeGradingHeader) {
+    var lines = [];
+    if (includeGradingHeader) {
+      lines.push("Grade my reasoning, not only my answers. Say where my causal logic was sharp, where it skipped a link, and where it leaned on a surface intuition. Then ask me one stress-test question on my weakest link.");
+      lines.push("");
+    }
+    lines.push("# " + TOPIC);
+    lines.push("");
+    var blocks = document.querySelectorAll(".q-block");
+    for (var k = 0; k < blocks.length; k++) {
+      var b = blocks[k];
+      var qid = b.getAttribute("data-qid");
+      var title = b.getAttribute("data-title") || qid;
+      var qTextEl = b.querySelector(".q-text");
+      var ta = document.getElementById(qid);
+      var rub = document.getElementById("rubric-" + qid);
+      lines.push("## " + title);
+      lines.push("**Question:** " + (qTextEl ? qTextEl.textContent.trim() : ""));
+      lines.push("**My Answer:** " + (ta && ta.value.trim() ? ta.value.trim() : "(no answer)"));
+      if (rub) {
+        lines.push("**Rubric:** " + rub.textContent.replace(/\s+/g, " ").trim());
+      }
+      lines.push("");
+    }
+    return lines.join("\n");
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = buildExport(true);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        setStatus("Copied answers and rubrics for AI grading.", false);
+      }, function () {
+        setStatus("Copy failed — clipboard permission was blocked. Try Download Answers instead.", true);
+      });
+    } else {
+      try {
+        var tmp = document.createElement("textarea");
+        tmp.value = text;
+        document.body.appendChild(tmp);
+        tmp.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(tmp);
+        if (ok) {
+          setStatus("Copied answers and rubrics for AI grading.", false);
+        } else {
+          setStatus("Copy failed — use Download Answers (.md) instead.", true);
+        }
+      } catch (e) {
+        setStatus("Copy failed — use Download Answers (.md) instead.", true);
+      }
+    }
+  });
+
+  downloadBtn.addEventListener("click", function () {
+    try {
+      var text = buildExport(false);
+      var blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "day4-radiative-cooling-answers.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus("Downloaded day4-radiative-cooling-answers.md.", false);
+    } catch (e) {
+      setStatus("Download failed in this browser.", true);
+    }
+  });
+
+  clearBtn.addEventListener("click", function () {
+    if (!window.confirm("Clear all saved answers for Day 4 and hide all rubrics?")) return;
+    var failed = false;
+    for (var i = 0; i < areas.length; i++) {
+      areas[i].value = "";
+      try {
+        localStorage.removeItem(DAY_PREFIX + areas[i].id);
+      } catch (e) {
+        failed = true;
+      }
+    }
+    nudged = {};
+    for (var j = 0; j < revealBtns.length; j++) {
+      var id = revealBtns[j].getAttribute("data-target");
+      var rub = document.getElementById("rubric-" + id);
+      var nudge = document.getElementById("nudge-" + id);
+      if (rub) rub.style.display = "none";
+      if (nudge) nudge.style.display = "none";
+      revealBtns[j].textContent = "Reveal Rubric";
+    }
+    if (failed) {
+      setStatus("Answers cleared on screen, but browser storage could not be cleared.", true);
+    } else {
+      setStatus("Cleared all saved Day 4 answers and re-hid rubrics.", false);
+    }
+  });
+
+  renderTimer();
+})();
+</script>
+</body>
+</html>

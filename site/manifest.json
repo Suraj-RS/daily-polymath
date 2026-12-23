@@ -23,6 +23,14 @@
       "topic": "Immune Imprinting & Original Antigenic Sin",
       "teaser": "Why did injecting adults with a 1947 flu strain make their blood surge with antibodies aimed at a vanished virus from 1918?",
       "file": "packets/day-003.html"
+    },
+    {
+      "day": 4,
+      "date": "2026-12-23",
+      "domain": "Thermodynamics & Heat Transfer",
+      "topic": "Radiative Cooling to Space",
+      "teaser": "How a flat, unpowered panel sitting in blazing California midday sun cooled nearly five degrees below the surrounding air.",
+      "file": "packets/day-004.html"
     }
   ]
 }

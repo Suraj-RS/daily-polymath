@@ -109,8 +109,8 @@
     {
       "id": "thermodynamics_energy",
       "name": "Thermodynamics & Heat Transfer",
-      "last_used": null,
-      "count": 0,
+      "last_used": "2026-12-23",
+      "count": 1,
       "seed_angles": [
         "Carnot efficiency & why heat pumps beat heaters",
         "phase-change latent heat",
@@ -243,7 +243,8 @@
           "due_day": 4,
           "reviewed": false,
           "question": "Why can drilling a round hole directly through the tip of a growing crack in a metal panel actually slow or stop the crack, even though you removed more load-bearing material?",
-          "answer_key": "Local tip stress scales with 1 + 2*sqrt(a/rho). A sharp crack tip has a microscopic radius of curvature (rho -> 0), causing extreme stress concentration. Drilling a smooth circular hole replaces that tiny rho with a much larger drill radius, blunting the tip and sharply dropping peak local stress below the crack-growth threshold."
+          "answer_key": "Local tip stress scales with 1 + 2*sqrt(a/rho). A sharp crack tip has a microscopic radius of curvature (rho -> 0), causing extreme stress concentration. Drilling a smooth circular hole replaces that tiny rho with a much larger drill radius, blunting the tip and sharply dropping peak local stress below the crack-growth threshold.",
+          "served_on_day": 4
         },
         {
           "interval_days": 14,
@@ -305,6 +306,33 @@
           "reviewed": false,
           "question": "Under what condition does immune imprinting act as a lifesaving shield rather than a handicap, and what condition allows naive B cells to break through imprinting after a booster?",
           "answer_key": "Imprinting helps when the shared conserved antigens recognized by fast childhood memory cells remain effective neutralization targets on the new virus (as in 1968 Group 1/Group 2 bird flu protection). Naive B cells break through when a new variant's surface antigens diverge far enough from the original strain that old memory cells can no longer grip and mask it."
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "date": "2026-12-23",
+      "domain_id": "thermodynamics_energy",
+      "domain_name": "Thermodynamics & Heat Transfer",
+      "topic": "Radiative Cooling to Space",
+      "core_mechanism": "A surface cools below surrounding air temperature when it reflects almost all incoming short-wave sunlight (0.3–2.5 µm) while strongly emitting long-wave thermal radiation through the 8–13 µm atmospheric window directly to −270 °C outer space.",
+      "packet_file": "site/packets/day-004.html",
+      "model": "gemini-4-neon",
+      "status": "published",
+      "review_questions": [
+        {
+          "interval_days": 3,
+          "due_day": 7,
+          "reviewed": false,
+          "question": "Why can an unpowered surface facing a clear sky drop below the surrounding air temperature, and why does that cooling collapse on a humid or overcast day?",
+          "answer_key": "Warm objects emit thermal radiation near 10 µm, right inside the 8–13 µm atmospheric window where clear dry air is transparent, giving a direct line of sight to −270 °C outer space so heat drains faster than air replaces it. Clouds and heavy water vapor absorb and re-emit 8–13 µm infrared radiation back down, shutting that skylight and eliminating net radiative heat loss."
+        },
+        {
+          "interval_days": 14,
+          "due_day": 18,
+          "reviewed": false,
+          "question": "A bare polished-aluminum roof reflects nearly as much sunlight as a white-painted roof, yet heats up far more under midday sun and cools much more slowly at night. What surface property explains both differences?",
+          "answer_key": "Low thermal emissivity in the 8–13 µm atmospheric window (around 0.05–0.20 for bare metal versus ~0.90 for white paint). Even though bare aluminum bounces back most short-wave sunlight, its low emissivity prevents it from radiating absorbed heat out to space during the day and slows its outward heat loss after sunset."
         }
       ]
     }
