@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 5: Radiocarbon Calibration &amp; the Hallstatt Plateau</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --ink: #1f2328;
+    --muted: #5a626a;
+    --border: #ddd8ce;
+    --card: #ffffff;
+    --accent: #7a3b2e;
+    --accent-soft: #f5ebe6;
+    --teal: #1f5c63;
+    --teal-soft: #e9f2f3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.62;
+  }
+  header.sticky {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 249, 246, 0.96);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+  }
+  .header-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .meta-compact {
+    min-width: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .meta-top {
+    color: var(--accent);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meta-topic {
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  #timer-display {
+    font-weight: 700;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    min-width: 48px;
+    text-align: center;
+    color: var(--ink);
+  }
+  #timer-display.done { color: var(--accent); }
+  .t-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .t-btn:active { background: var(--accent-soft); }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+  h1 {
+    font-size: 28px;
+    line-height: 1.22;
+    margin: 6px 0 8px;
+    color: var(--ink);
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0 0 22px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  section { margin-bottom: 34px; }
+  .part-tag {
+    display: inline-block;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  h2 {
+    font-size: 22px;
+    line-height: 1.3;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 18px;
+    line-height: 1.35;
+    margin: 22px 0 8px;
+    color: var(--teal);
+  }
+  p { margin: 0 0 13px; }
+  .term {
+    background: var(--accent-soft);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  figure {
+    margin: 18px 0 20px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .q-box, .case-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+  .q-box { border-left: 4px solid var(--teal); }
+  .case-card { border-left: 4px solid var(--accent); }
+  .q-label {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  .case-card .q-label { color: var(--accent); }
+  .q-prompt { font-weight: 700; margin-bottom: 10px; }
+  textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 10px 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: #fcfbf9;
+    border: 1px solid #c9c3b8;
+    border-radius: 6px;
+    resize: vertical;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--teal);
+    background: var(--teal);
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sec {
+    background: var(--card);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-danger {
+    background: var(--card);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .nudge {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fff6e5;
+    border: 1px solid #e6c98a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: #5c430d;
+  }
+  .rubric {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: var(--teal-soft);
+    border: 1px solid #c3dce0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .rubric p { margin: 0 0 8px; }
+  .rubric p:last-child { margin-bottom: 0; }
+  .facts-list {
+    margin: 8px 0 12px;
+    padding-left: 20px;
+  }
+  .facts-list li { margin-bottom: 6px; }
+  .actions-panel {
+    margin-top: 28px;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  #status-msg {
+    margin-top: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: var(--teal);
+    min-height: 20px;
+  }
+  .sources {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    padding-left: 18px;
+  }
+  .sources li { margin-bottom: 6px; }
+  @media (max-width: 480px) {
+    .meta-topic { display: none; }
+    h1 { font-size: 24px; }
+    .t-btn { padding: 0 6px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky">
+  <div class="header-inner">
+    <div class="meta-compact">
+      <div class="meta-top">Day 5 · History &amp; Archaeology · 40m</div>
+      <div class="meta-topic">Radiocarbon Calibration &amp; the Hallstatt Plateau</div>
+    </div>
+    <div class="timer-bar" aria-label="Study timer">
+      <span id="timer-display">40:00</span>
+      <button type="button" class="t-btn" id="btn-start">Start</button>
+      <button type="button" class="t-btn" id="btn-pause">Pause</button>
+      <button type="button" class="t-btn" id="btn-reset">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1>Radiocarbon Calibration &amp; the Hallstatt Plateau</h1>
+  <p class="subtitle">Day 5 · History &amp; Archaeology · Target time: 40 minutes</p>
+
+  <!-- PART 1 -->
+  <section id="part-1">
+    <div class="part-tag">Part 1 · The Puzzle · 5 min</div>
+    <h2>The Four-Century Freeze</h2>
+
+    <p>When archaeologists dig Iron Age settlements across Europe—from salt-mining graves at Hallstatt in Austria to timber lake dwellings in Scotland—they rely on radiocarbon labs to put calendar dates on charred grain, wood, and bone. Pottery styles and layered soils show that these sites span roughly 350 to 400 years, between about 750 BCE and 400 BCE. Yet for decades, labs kept returning almost the same raw radiocarbon age for nearly all of them: about 2,450 to 2,500 radiocarbon years before 1950.</p>
+
+    <p>Naturally, archaeologists hoped better instruments would fix the blur. Modern accelerator laboratories shrank measurement error ranges from plus or minus 100 years down to plus or minus 15 years. Even with those sharper machines, a roof beam cut around 720 BCE and a hearth burned around 450 BCE still landed on nearly the same radiocarbon measurement.</p>
+
+    <p>Closer tests produced an even stranger result. In a 2018 study of a Scottish oak stake whose annual growth rings had been counted individually, a ring that grew in 509 BCE gave a radiocarbon age of about 2,416 years before 1950. A younger ring from the very same tree, grown 26 years later in 483 BCE, tested at about 2,500 years—looking 84 radiocarbon years older than wood that formed before it.</p>
+
+    <p>Radioactive decay inside buried wood cannot slow down, pause, or run backward; heat, burial depth, and soil chemistry leave its pace untouched. Why, then, do nearly four centuries of European history collapse onto a single radiocarbon age—and how can a younger piece of wood test older than an older piece from the same trunk?</p>
+
+    <div class="q-box">
+      <div class="q-label">Your Hypothesis</div>
+      <p class="q-prompt" data-q="q0">Before reading further, propose a physical reason why trees cut centuries apart between 750 BCE and 400 BCE could end up with the same leftover radioactive carbon today—even though radioactive decay never pauses.</p>
+      <textarea id="q0" data-key="polymath_d5_q0" placeholder="Write your hypothesis in 2–4 sentences..."></textarea>
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section id="part-2">
+    <div class="part-tag">Part 2 · The Mechanism · 13 min</div>
+    <h2>A Clock Built on a Shifting Sky</h2>
+
+    <p>Picture judging when a hiker left camp by checking how much water remains in a canteen that leaks at a steady pace. If every hiker fills up to the exact same brim before stepping onto the trail, the remaining water acts as a clean stopwatch. Less water means more hours walked. Radiocarbon dating works like that sealed canteen, except the tap at the starting line does not hold steady from century to century.</p>
+
+    <h3>A clock with a moving fill line</h3>
+
+    <p>High in the upper atmosphere, fast particles from deep space—cosmic rays—strike nitrogen atoms and turn a tiny fraction of them into a heavy, unstable form of carbon called <span class="term">carbon-14</span>. In living air, roughly one carbon atom in a trillion is carbon-14. Plants breathe it in as carbon dioxide, animals eat the plants, and every land plant and land-feeding animal stays topped up to the air's current level (ocean and some freshwater organisms absorb older dissolved carbon from water and follow separate calibration curves). The moment an organism dies, it stops taking in new carbon; the canteen lid snaps shut.</p>
+
+    <p>Once sealed, the unstable carbon-14 atoms slowly transform back into ordinary nitrogen—a process called radioactive decay, which is atomic change rather than biological rotting. That leak obeys a fixed clock called a <span class="term">half-life</span>: the unchanging span it takes for half of any sample's radioactive atoms to decay. For carbon-14, the half-life is about 5,730 years (meaning roughly 1% decays every 83 years, and about 2.4% decays every 200 years). After about 50,000 years, too little remains to measure reliably.</p>
+
+    <p>Willard Libby developed this method in 1949 by assuming the air's starting fill of carbon-14 had always matched its pre-nuclear level. By convention, laboratories anchor raw radiocarbon ages to the year 1950 CE—calling 1950 "Present" (abbreviated BP), because atmospheric nuclear tests afterward nearly doubled carbon-14 by 1965. That assumption soon broke down: two giant magnetic shields deflect incoming cosmic rays, namely Earth's own magnetic field and the Sun's magnetic wind. When either shield weakens, more cosmic rays hit the upper air, more carbon-14 forms, and the global starting fill rises; when the shields strengthen, fewer cosmic rays arrive, and the starting fill falls.</p>
+
+    <h3>When extra carbon-14 makes the past look young</h3>
+
+    <p>A laboratory measures only how much carbon-14 sits in a dead sample today. To compute a raw radiocarbon age, the lab compares that leftover fraction against the 1950 starting level. If the air held more carbon-14 when an organism lived than it did in 1950, that organism started with an overfilled canteen. After thousands of years of steady leaking, it still holds more carbon-14 than a 1950-level canteen of the same age would—so the raw clock reads less elapsed decay and assigns an age that is too young.</p>
+
+    <figure>
+      <svg viewBox="0 0 400 225" role="img" aria-label="Comparison of two sealed canteens from 3200 BCE: one starting at 100 percent and one starting at 109 percent">
+        <rect x="0" y="0" width="400" height="225" fill="#ffffff"/>
+        <text x="200" y="22" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#1f2328">Same True Age (3200 BCE), Different Starting Fill</text>
+        <!-- Y-axis -->
+        <line x1="56" y1="45" x2="56" y2="180" stroke="#5a626a" stroke-width="1.5"/>
+        <polyline points="51,180 61,185 51,190 56,193 56,200" fill="none" stroke="#5a626a" stroke-width="1.5"/>
+        <text x="50" y="88" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">100%</text>
+        <text x="50" y="160" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">54%</text>
+        <text x="50" y="203" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">0%</text>
+        <!-- 100% dashed reference -->
+        <line x1="56" y1="84" x2="380" y2="84" stroke="#b8b2a6" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- Left Canteen: 100% -> 53.6% -->
+        <rect x="92" y="84" width="76" height="96" fill="#f5f3ee" stroke="#5a626a" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <rect x="92" y="158.2" width="76" height="21.8" fill="#1f5c63" opacity="0.82"/>
+        <line x1="130" y1="90" x2="130" y2="151" stroke="#7a3b2e" stroke-width="2"/>
+        <polygon points="125,147 135,147 130,156" fill="#7a3b2e"/>
+        <text x="130" y="76" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2328">Start: 100%</text>
+        <text x="130" y="174" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#ffffff">53.6%</text>
+        <text x="130" y="216" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2328">Reads 5,150 yr</text>
+        <!-- Right Canteen: 109% -> 58.5% -->
+        <rect x="252" y="69.6" width="76" height="110.4" fill="#f5f3ee" stroke="#7a3b2e" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <rect x="252" y="150.4" width="76" height="29.6" fill="#7a3b2e" opacity="0.85"/>
+        <line x1="290" y1="76" x2="290" y2="143" stroke="#7a3b2e" stroke-width="2"/>
+        <polygon points="285,139 295,139 290,148" fill="#7a3b2e"/>
+        <text x="290" y="62" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#7a3b2e">Start: 109%</text>
+        <text x="290" y="170" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#ffffff">58.5%</text>
+        <text x="290" y="216" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#7a3b2e">Reads ~4,450 yr</text>
+      </svg>
+      <figcaption>Both samples decayed for 5,150 calendar years (losing 46.4% of their starting carbon-14). Starting 9% fuller leaves 58.5% of the 1950 baseline instead of 53.6%, making the sample read roughly 700 years too young. Axis broken below 40%.</figcaption>
+    </figure>
+
+    <p>How could scientists reconstruct past fill levels without a time machine? They turned to long-lived trees—first bristlecone pines in California's White Mountains, then European oaks. Each annual growth ring locks in the carbon-14 level of the single year it grew. By counting overlapping ring patterns year by year back to about 13,900 years before 1950 and radiocarbon-dating those rings, researchers built a lookup chart called a <span class="term">calibration curve</span>. Here, calibration does not mean adjusting a faulty machine; it means converting a raw radiocarbon age into true calendar years using independently dated records such as tree rings (today compiled in the international IntCal20 curve).</p>
+
+    <div class="q-box">
+      <div class="q-label">Stop &amp; Predict · Checkpoint 1</div>
+      <p class="q-prompt" data-q="cp1">Suppose Earth's magnetic field grew unusually strong for 500 years, blocking more cosmic rays than in 1950. Would raw (uncalibrated) radiocarbon dates on grain harvested during that era come out too old or too young compared with their true calendar ages? Trace each step using the canteen model.</p>
+      <textarea id="cp1" data-key="polymath_d5_cp1" placeholder="Trace magnetic shield → starting fill → leftover carbon-14 → raw date..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="cp1">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-cp1">Write a short prediction first—even two rough sentences help lock in the causal chain. Click Reveal Rubric again to open it now.</div>
+      <div class="rubric" id="rubric-cp1">
+        <p><strong>Key steps:</strong> A stronger magnetic field deflects more cosmic rays → less carbon-14 forms in the upper air → the starting fill drops below the 1950 level → grain starts with a lower canteen level → after decaying until today, it has less carbon-14 left than a 1950-baseline clock expects → the lab reads that extra deficit as extra decay time.</p>
+        <p><strong>Answer:</strong> Too old.</p>
+        <p><strong>Tempting wrong answer:</strong> Too young, because weaker cosmic rays slow down decay.</p>
+        <p><strong>Where it goes wrong:</strong> Cosmic rays control how much carbon-14 is produced in the air, not how fast buried carbon-14 decays. Decay stays constant; starting with less carbon-14 mimics extra time spent leaking.</p>
+      </div>
+    </div>
+
+    <h3>When a falling sky cancels out time</h3>
+
+    <p>A steady shift in the starting fill pushes dates earlier or later, yet something far stranger happens while the air's fill line is actively falling. Suppose atmospheric carbon-14 drops by about 3% over 200 calendar years. During those same 200 years, radioactive decay removes about 2.4% of the carbon-14 inside an older, already-dead tree.</p>
+
+    <p>Compare two trees cut 200 years apart during that decline. The older tree started fuller and leaked for 200 extra years. The younger tree started emptier by roughly the same amount and leaked for 200 fewer years. When a lab measures both trunks today, the two effects cancel out: both finish with almost the same leftover carbon-14.</p>
+
+    <figure>
+      <svg viewBox="0 0 400 220" role="img" aria-label="Two trees cut 200 years apart at 750 BCE starting at 103 percent and 550 BCE starting at 100 percent, finishing at nearly the same carbon-14 level">
+        <rect x="0" y="0" width="400" height="220" fill="#ffffff"/>
+        <text x="200" y="21" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#1f2328">Falling Sky Cancels Decay (750 vs. 550 BCE)</text>
+        <!-- Y-axis (65%=178, 105%=50 -> 3.2px per 1%) -->
+        <line x1="56" y1="42" x2="56" y2="178" stroke="#5a626a" stroke-width="1.5"/>
+        <polyline points="51,178 61,183 51,188 56,191 56,198" fill="none" stroke="#5a626a" stroke-width="1.5"/>
+        <text x="50" y="70" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">100%</text>
+        <text x="50" y="153" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">74%</text>
+        <text x="50" y="201" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">0%</text>
+        <!-- 100% dashed reference -->
+        <line x1="56" y1="66" x2="380" y2="66" stroke="#b8b2a6" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- 750 BCE: 103% (y=56.4) -> 74.3% (y=148.2) -->
+        <rect x="92" y="56.4" width="76" height="121.6" fill="#f5f3ee" stroke="#1f5c63" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <rect x="92" y="148.2" width="76" height="29.8" fill="#1f5c63" opacity="0.85"/>
+        <line x1="130" y1="63" x2="130" y2="141" stroke="#1f5c63" stroke-width="2"/>
+        <polygon points="125,137 135,137 130,146" fill="#1f5c63"/>
+        <text x="130" y="48" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f5c63">750 BCE: 103%</text>
+        <text x="130" y="168" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#ffffff">74.3%</text>
+        <text x="130" y="213" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2328">Reads ~2,455 yr</text>
+        <!-- 550 BCE: 100% (y=66.0) -> 73.9% (y=149.5) -->
+        <rect x="252" y="66.0" width="76" height="112.0" fill="#f5f3ee" stroke="#7a3b2e" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <rect x="252" y="149.5" width="76" height="28.5" fill="#7a3b2e" opacity="0.85"/>
+        <line x1="290" y1="73" x2="290" y2="142" stroke="#7a3b2e" stroke-width="2"/>
+        <polygon points="285,138 295,138 290,147" fill="#7a3b2e"/>
+        <text x="290" y="58" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#7a3b2e">550 BCE: 100%</text>
+        <text x="290" y="169" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#ffffff">73.9%</text>
+        <text x="290" y="213" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#7a3b2e">Reads ~2,500 yr</text>
+        <!-- Horizontal match line -->
+        <line x1="168" y1="149" x2="252" y2="149" stroke="#5a626a" stroke-width="1.5" stroke-dasharray="3,2"/>
+      </svg>
+      <figcaption>Between 750 BCE and 550 BCE, atmospheric carbon-14 fell from 103% to 100% of the 1950 level (~3% drop) while 200 years of decay removed about 2.4%. The younger tree ends up with slightly less carbon-14 left today, reading slightly older. Axis broken below 65%.</figcaption>
+    </figure>
+
+    <p>On a calibration graph—plotting raw radiocarbon age on the vertical axis against true calendar years on the horizontal axis—that cancellation flattens the line into a horizontal shelf called a <span class="term">calibration plateau</span>. Any single radiocarbon reading that hits a plateau slices across the whole shelf, producing a wide calendar range spanning centuries. Notice the difference between measurement precision (how small the lab's vertical plus-or-minus error band is) and calendar accuracy: even a razor-thin vertical band stretches wide horizontally when it strikes a flat shelf. Whenever the drop in atmospheric carbon-14 briefly outpaces decay, the curve even tilts upward—so a younger ring tests older than an earlier ring.</p>
+
+    <div class="q-box">
+      <div class="q-label">Stop &amp; Predict · Checkpoint 2</div>
+      <p class="q-prompt" data-q="cp2">Between about 850 BCE and 750 BCE, solar activity dropped sharply and atmospheric carbon-14 climbed quickly—the opposite of the falling trend from 750 BCE to 550 BCE shown above. Would a single radiocarbon sample from 800 BCE yield a narrower or wider calendar range after calibration than a sample from 600 BCE? Explain why.</p>
+      <textarea id="cp2" data-key="polymath_d5_cp2" placeholder="Compare what rising vs. falling atmospheric carbon-14 does to the curve slope..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="cp2">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-cp2">Commit to "narrower" or "wider" and state the causal link first. Click Reveal Rubric again to open it now.</div>
+      <div class="rubric" id="rubric-cp2">
+        <p><strong>Key steps:</strong> Rising atmospheric carbon-14 means each later decade's plants start with more carbon-14 and also have less time to decay before 1950 → both effects increase remaining carbon-14 rapidly → raw radiocarbon ages drop steeply across that century → a fixed lab error band intersects only a short stretch of calendar years.</p>
+        <p><strong>Answer:</strong> Narrower (far more precise in calendar years).</p>
+        <p><strong>Tempting wrong answer:</strong> Wider, because any rapid atmospheric shift distorts the clock.</p>
+        <p><strong>Where it goes wrong:</strong> Treats rising and falling atmospheric carbon-14 as symmetric. Only a falling starting fill cancels decay to flatten the curve; a rising fill reinforces decay and steepens the curve, sharpening calendar precision.</p>
+      </div>
+    </div>
+
+    <p>By contrast, when atmospheric carbon-14 rises rapidly, the two effects reinforce each other. A younger plant starts fuller and leaks less, so raw radiocarbon ages plunge steeply across a short span of calendar years. On a steep cliff, a single measurement maps cleanly onto a narrow calendar window.</p>
+
+    <figure>
+      <svg viewBox="0 0 400 250" role="img" aria-label="Calibration curve from 900 BCE to 300 BCE showing steep drop before 750 BCE and flat Hallstatt Plateau from 750 to 415 BCE">
+        <rect x="0" y="0" width="400" height="250" fill="#ffffff"/>
+        <text x="210" y="18" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2328">Calibration Curve: Steep Cliff vs. Hallstatt Plateau</text>
+        <!-- Axes -->
+        <line x1="65" y1="32" x2="65" y2="200" stroke="#5a626a" stroke-width="1.5"/>
+        <line x1="65" y1="200" x2="380" y2="200" stroke="#5a626a" stroke-width="1.5"/>
+        <!-- Y ticks (2800=32, 2600=80, 2400=128, 2200=176) -->
+        <text x="58" y="37" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">2800</text>
+        <text x="58" y="85" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">2600</text>
+        <text x="58" y="133" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">2400</text>
+        <text x="58" y="181" text-anchor="end" font-family="sans-serif" font-size="14" fill="#5a626a">2200</text>
+        <text x="16" y="118" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a" transform="rotate(-90 16 118)">14C yr (pre-1950)</text>
+        <!-- X ticks (900=65, 750=142.5, 600=220, 450=297.5, 300=375) -->
+        <text x="65" y="218" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a">900</text>
+        <text x="142.5" y="218" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a">750</text>
+        <text x="220" y="218" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a">600</text>
+        <text x="297.5" y="218" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a">450</text>
+        <text x="375" y="218" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a">300</text>
+        <text x="220" y="240" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5a626a">Calendar Year (BCE)</text>
+        <!-- Band A (Steep cliff: 2640 +- 25 -> y=64.4 to 76.4; curve enters x=103.8, exits x=119.3) -->
+        <rect x="65" y="64.4" width="54.3" height="12" fill="#1f5c63" opacity="0.25"/>
+        <rect x="103.8" y="64.4" width="15.5" height="135.6" fill="#1f5c63" opacity="0.18"/>
+        <text x="130" y="68" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f5c63">2640±25 (~30 yr)</text>
+        <!-- Band B (Plateau: 2460 +- 25 -> y=107.6 to 119.6; curve enters x=142.5, exits x=315.6) -->
+        <rect x="65" y="107.6" width="250.6" height="12" fill="#7a3b2e" opacity="0.24"/>
+        <rect x="142.5" y="107.6" width="173.1" height="92.4" fill="#7a3b2e" opacity="0.15"/>
+        <text x="229" y="158" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#7a3b2e">2460±25</text>
+        <text x="229" y="176" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#7a3b2e">~335 yr span</text>
+        <!-- Calibration Curve aligned exactly to intersections -->
+        <polyline points="65,41.6 90.8,52.4 103.8,64.4 119.3,76.4 142.5,107.6 168.3,112.4 194.2,105.2 220.0,112.4 245.8,108.8 267.0,123.2 280.5,105.2 297.5,114.8 315.6,119.6 349.2,167.6 375.0,182.0" fill="none" stroke="#1f2328" stroke-width="2.5"/>
+        <text x="235" y="94" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#1f2328">Hallstatt Plateau</text>
+      </svg>
+      <figcaption>Identical ±25-year lab bands produce very different calendar ranges. On the steep drop (~825–795 BCE), 2,640 ± 25 spans roughly 30 calendar years; on the flat plateau (~750–415 BCE), 2,460 ± 25 stretches across roughly 335 years.</figcaption>
+    </figure>
+
+    <p>Archaeologists can still pin down dates inside a plateau by using <span class="term">wiggle matching</span>. Instead of testing a single point, they measure a series of samples separated by known calendar gaps—such as every twentieth ring in a wooden beam—and slide that rigid sequence along the calibration curve until its small ups and downs lock onto the curve's matching wiggles.</p>
+
+    <h3>Resolving the Four-Century Freeze</h3>
+
+    <p>Changes in solar activity and Earth's magnetic field make the sky's starting level of carbon-14 drift up and down over time. Because raw radiocarbon ages judge leftover carbon-14 against the fixed 1950 level, a shifted starting fill biases raw dates, while a falling starting fill cancels out decay to flatten whole eras onto one reading.</p>
+
+    <p>That exact cancellation created the Hallstatt Plateau puzzle from Part 1. Around 800 to 750 BCE, a deep lull in solar activity weakened the Sun's magnetic shield and drove atmospheric carbon-14 sharply upward. Over the following centuries, roughly 750 to 400 BCE, solar activity recovered and atmospheric carbon-14 fell back down at nearly the same pace that carbon-14 decays—dropping about 3% over two centuries while decay removed about 2.4%. European Iron Age beams cut centuries apart therefore ended up at roughly 2,450 to 2,500 radiocarbon years before 1950, making tighter single-sample error bands useless on that flat shelf. During brief steep drops inside the plateau, such as between 509 BCE and 483 BCE in the Scottish oak, atmospheric carbon-14 fell faster than decay—leaving the younger 483 BCE ring with less carbon-14 and an older raw radiocarbon age than the 509 BCE ring inside the same trunk.</p>
+  </section>
+
+  <!-- PART 3 -->
+  <section id="part-3">
+    <div class="part-tag">Part 3 · Three Applied Cases · 17 min</div>
+    <h2>Putting the Model to Work</h2>
+
+    <!-- CASE 1: DIAGNOSIS (REAL) -->
+    <div class="case-card">
+      <div class="q-label">Case 1 · Diagnosis (Real Historical Case)</div>
+      <h3>Did Ireland's Tomb Builders Copy Egypt's Pyramids?</h3>
+
+      <p>In the 1960s, archaeologist Michael J. O'Kelly excavated Newgrange, an enormous stone passage tomb in Ireland's Boyne Valley. Charcoal from its construction returned an uncalibrated radiocarbon age of roughly 4,450 radiocarbon years before 1950—about 2500 BCE on a raw clock. Meanwhile, Egypt's Great Pyramids of Giza were dated through written king lists and astronomical records to roughly 2580 to 2500 BCE. That match seemed to confirm the dominant theory of the time: monumental stone architecture had originated in Egypt and the Near East and spread westward to Europe.</p>
+
+      <p>In the late 1960s, Hans Suess calibrated radiocarbon against Charles Ferguson's 7,100-year California bristlecone pine ring sequence, and archaeologist Colin Renfrew applied the new curve to European prehistory in 1973. Geophysical records confirmed that Earth's magnetic field was weaker around 3200 BCE than in 1950. After calibration, Newgrange jumped roughly 700 years older to about 3200 BCE, while Egypt's historical pyramid dates stayed right where they were.</p>
+
+      <p class="q-prompt" data-q="c1q1">1. Using the causal chain from Part 2, explain why Earth's weaker magnetic field around 3200 BCE made Newgrange's raw radiocarbon age come out roughly 700 years too young.</p>
+      <textarea id="c1q1" data-key="polymath_d5_c1q1" placeholder="Trace magnetic field → cosmic rays → starting fill → raw date..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="c1q1">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-c1q1">Write your step-by-step diagnosis first. Click Reveal Rubric again to open it.</div>
+      <div class="rubric" id="rubric-c1q1">
+        <p><strong>Key steps:</strong> A weaker magnetic field around 3200 BCE shielded Earth less effectively → more cosmic rays struck atmospheric nitrogen → atmospheric carbon-14 rose well above the 1950 level (~9% higher) → trees burned at Newgrange started with extra carbon-14 → after 5,150 years of steady decay, they still held more carbon-14 than a 1950-level sample of the same age → measuring against the 1950 baseline read that surplus as ~700 fewer years of decay.</p>
+        <p><strong>Answer:</strong> Higher atmospheric carbon-14 in 3200 BCE gave Newgrange's charcoal an overfilled starting canteen, leaving extra carbon-14 today that made raw radiocarbon dating underestimate its age by roughly 700 years.</p>
+        <p><strong>Tempting wrong answer:</strong> A weaker magnetic field let radiation penetrate the soil and add fresh carbon-14 to the buried charcoal.</p>
+        <p><strong>Where it goes wrong:</strong> Cosmic rays create carbon-14 in the upper atmosphere while the tree is alive; they do not recharge sealed charcoal underground.</p>
+      </div>
+
+      <p class="q-prompt" style="margin-top:16px;" data-q="c1q2">2. Why did tree-ring calibration shift Newgrange back by about 700 years while leaving Egypt's Great Pyramid dates largely unchanged—and what did that do to the claim that Europe copied Egyptian stone tombs?</p>
+      <textarea id="c1q2" data-key="polymath_d5_c1q2" placeholder="Compare how the two regions were dated, then state the historical consequence..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="c1q2">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-c1q2">Notice how Egypt's dates were established compared with Ireland's. Click Reveal Rubric again to open it.</div>
+      <div class="rubric" id="rubric-c1q2">
+        <p><strong>Key steps:</strong> Prehistoric Ireland had no written calendar, so Newgrange's 2500 BCE date came from raw radiocarbon and carried the full ~700-year bias → Egypt's Great Pyramids were anchored to written king lists and astronomical records, which do not depend on atmospheric carbon-14 → calibration pushed Newgrange back to ~3200 BCE while Egypt stayed at ~2580–2500 BCE → Newgrange turned out to be roughly 600 years older than Giza.</p>
+        <p><strong>Answer:</strong> Egypt's calendar dates were independent of radiocarbon, so only prehistoric Europe shifted backward. That overturned the diffusion claim: Irish farmers built Newgrange centuries before the Great Pyramids existed, so they could not have copied them.</p>
+        <p><strong>Tempting wrong answer:</strong> Atmospheric carbon-14 was higher over Ireland than over Egypt, so only Europe needed calibration.</p>
+        <p><strong>Where it goes wrong:</strong> Atmospheric carbon-14 mixes rapidly across the Northern Hemisphere. The asymmetry (which Renfrew called a "chronological fault line") came from comparing raw radiocarbon dates in Europe against historical calendar dates in Egypt.</p>
+      </div>
+    </div>
+
+    <!-- CASE 2: WHY A BETTER-LOOKING CHOICE FAILS (HYPOTHETICAL) -->
+    <div class="case-card">
+      <div class="q-label">Case 2 · Why a Better-Looking Choice Fails (Hypothetical)</div>
+      <h3>Buying Precision on the Plateau</h3>
+
+      <p>A hypothetical: Imagine an excavation team uncovers a charred oak roof beam from an Iron Age hillfort in central Europe. Surrounding pottery places the fort somewhere between 750 BCE and 400 BCE. The beam preserves 150 clear annual growth rings right out to the bark, meaning the outermost ring records the exact year the tree was felled. With $2,500 left in its lab budget, the team must pick one of two dating plans:</p>
+
+      <ul class="facts-list">
+        <li><strong>Plan A:</strong> Spend all $2,500 on one ultra-high-precision lab measurement of the outermost bark ring, shrinking the lab error band from ±30 to ±8 radiocarbon years.</li>
+        <li><strong>Plan B:</strong> Spend $2,500 on five standard measurements (±25 radiocarbon years each) taken from rings spaced exactly 30 growth years apart across the beam (rings 30, 60, 90, 120, and the outermost ring 150).</li>
+      </ul>
+
+      <p class="q-prompt" data-q="c2q1">1. Suppose Plan A returns 2,460 ± 8 radiocarbon years before 1950. Why does paying for an error band nearly four times tighter still fail to pin down the tree's felling date to a single century?</p>
+      <textarea id="c2q1" data-key="polymath_d5_c2q1" placeholder="Think about what a narrow vertical band does when it hits a horizontal shelf..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="c2q1">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-c2q1">Picture the 2,460 ± 8 band on the calibration curve before revealing. Click again to open.</div>
+      <div class="rubric" id="rubric-c2q1">
+        <p><strong>Key steps:</strong> The beam falls between 750 BCE and 400 BCE, squarely on the Hallstatt calibration plateau → across that plateau, the calibration curve stays nearly flat around 2,450–2,500 radiocarbon years → a single measurement of 2,460 ± 8 narrows the vertical band (measurement precision), yet that thin horizontal strip still intersects the flat, wiggly curve at multiple points spanning roughly three centuries.</p>
+        <p><strong>Answer:</strong> Tightening lab precision shrinks only the vertical uncertainty. On a flat calibration plateau, almost every calendar century between 750 BCE and 400 BCE shares that same radiocarbon value, so a single reading cannot separate them.</p>
+        <p><strong>Tempting wrong answer:</strong> ±8 years is still too wide because counting error compounds across 2,500 years.</p>
+        <p><strong>Where it goes wrong:</strong> Blames the laboratory machine rather than the shape of the calibration curve. Even a theoretically zero-error measurement of 2,460 radiocarbon years crosses the Hallstatt Plateau multiple times across centuries.</p>
+      </div>
+
+      <p class="q-prompt" style="margin-top:16px;" data-q="c2q2">2. How does Plan B narrow the beam's felling date even though each individual test is three times less precise than Plan A?</p>
+      <textarea id="c2q2" data-key="polymath_d5_c2q2" placeholder="Explain how fixed 30-year gaps turn the curve's shape into a lock-and-key..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="c2q2">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-c2q2">Think about the 150-year rigid spacing across the beam's rings. Click again to open.</div>
+      <div class="rubric" id="rubric-c2q2">
+        <p><strong>Key steps:</strong> The five samples have known, rigid 30-year calendar gaps spanning 120 years between ring 30 and ring 150 → Plan B uses wiggle matching, sliding that rigid five-point pattern along the calibration curve → the pattern can only fit where the curve's local wiggles (or the steep drop entering or leaving the plateau) match all five measurements simultaneously → locking the inner rings locks the outermost bark ring too.</p>
+        <p><strong>Answer:</strong> Plan B uses wiggle matching. Even if each individual measurement is ±25 years, five rigidly spaced points spanning 120 calendar years match only a narrow position along the curve's wiggles—and if the oldest rings extend before 750 BCE onto the steep cliff, they anchor the entire beam tightly.</p>
+        <p><strong>Tempting wrong answer:</strong> Taking five measurements averages out random lab error so the mean becomes five times more precise.</p>
+        <p><strong>Where it goes wrong:</strong> You cannot average rings from 120 different calendar years into one date, and even a tiny average error on a flat plateau stays broad. The power comes from matching a rigid multi-point sequence against the curve's changing shape.</p>
+      </div>
+    </div>
+
+    <!-- CASE 3: TRIAGE (HYPOTHETICAL) -->
+    <div class="case-card">
+      <div class="q-label">Case 3 · Triage (Hypothetical)</div>
+      <h3>The Inverted Iron Age Hearth</h3>
+
+      <p>A hypothetical: Imagine archaeologists excavating three stacked living floors (Bottom, Middle, and Top) in an Iron Age lakeside village built over wet peat. The lab dates one organic sample from each floor:</p>
+
+      <ul class="facts-list">
+        <li><strong>Bottom floor:</strong> 2,440 ± 20 radiocarbon years before 1950</li>
+        <li><strong>Middle floor:</strong> 2,495 ± 20 radiocarbon years before 1950</li>
+        <li><strong>Top floor:</strong> 2,425 ± 20 radiocarbon years before 1950</li>
+      </ul>
+
+      <p>Three team members propose competing reasons why the Middle floor tested 55 radiocarbon years older than the Bottom floor beneath it:</p>
+
+      <ul class="facts-list">
+        <li><strong>Explanation 1 (Layer mixing):</strong> Later disturbance shifted an older object upward from a deeper layer into the Middle floor.</li>
+        <li><strong>Explanation 2 (Reused old material):</strong> Builders burned or incorporated wood or bone that had stopped exchanging carbon with the air centuries before the Middle floor was used.</li>
+        <li><strong>Explanation 3 (Plateau reversal):</strong> The village stood during the Hallstatt Plateau, and a short atmospheric carbon-14 shift made younger material test older than the floor beneath it.</li>
+      </ul>
+
+      <p>Checking their excavation notes, the team verifies three field observations: <strong>Fact A:</strong> All three dated samples were charred barley grains swept from cooking hearths. <strong>Fact B:</strong> The three floors are separated by intact, continuous clay plaster layers, and pottery fragments shift in steady chronological sequence from Bottom to Middle to Top. <strong>Fact C:</strong> All three readings cluster between 2,425 and 2,495 radiocarbon years before 1950.</p>
+
+      <p class="q-prompt" data-q="c3q1">1. Which two explanations do the field facts rule out, and which specific observation eliminates each one?</p>
+      <textarea id="c3q1" data-key="polymath_d5_c3q1" placeholder="Match each eliminated explanation to the fact that contradicts it..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="c3q1">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-c3q1">Check each explanation against Facts A, B, and C before revealing. Click again to open.</div>
+      <div class="rubric" id="rubric-c3q1">
+        <p><strong>Key steps:</strong> Explanation 1 requires post-depositional disturbance moving an older object upward across layers, which Fact B contradicts (intact, continuous clay plaster layers seal each floor, and pottery shifts in steady chronological order) → Explanation 2 requires centuries-old structural timber or bone, which Fact A contradicts (all samples are charred barley grains from cooking hearths—an annual crop grown and burned within a year or two) → Explanation 3 remains consistent with Facts A, B, and C (all readings sit inside the Hallstatt Plateau band).</p>
+        <p><strong>Answer:</strong> Fact B rules out Explanation 1 (layer mixing), and Fact A rules out Explanation 2 (reused old material). Only Explanation 3 (plateau reversal) survives the evidence.</p>
+        <p><strong>Tempting wrong answer:</strong> Fact C rules out Explanations 1 and 2 because the numbers are close to 2,450.</p>
+        <p><strong>Where it goes wrong:</strong> Falling near 2,450 fits Explanation 3, yet does not rule out mixing or reused wood during that same era. An observation rules out an explanation only when that explanation cannot account for it.</p>
+      </div>
+
+      <p class="q-prompt" style="margin-top:16px;" data-q="c3q2">2. For Explanation 3 to make the younger Middle floor measure 55 radiocarbon years older than the Bottom floor beneath it, what had to happen to atmospheric carbon-14 between those two occupations? Explain using the balance between atmospheric change and radioactive decay.</p>
+      <textarea id="c3q2" data-key="polymath_d5_c3q2" placeholder="State the direction and pace of atmospheric carbon-14 relative to decay..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="c3q2">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-c3q2">Compare how much the sky's fill line changed against how much the Bottom floor's grain decayed. Click again to open.</div>
+      <div class="rubric" id="rubric-c3q2">
+        <p><strong>Key steps:</strong> For the younger Middle floor barley to hold less carbon-14 today than the older Bottom floor barley, its starting canteen had to be lower → not just slightly lower, because the Bottom floor's barley also had extra decades to decay → atmospheric carbon-14 had to drop faster than radioactive decay removes it (~1% per 83 years) → the starting deficit exceeded the decay advantage, pushing the younger grain 55 radiocarbon years older.</p>
+        <p><strong>Answer:</strong> Atmospheric carbon-14 had to fall faster than radioactive decay between the two occupations, so the Middle floor barley started with so much less carbon-14 than the Bottom floor barley that it still ends up lower today despite having less time to decay.</p>
+        <p><strong>Tempting wrong answer:</strong> Atmospheric carbon-14 spiked sharply during the Middle floor occupation, giving it a bigger radiocarbon age.</p>
+        <p><strong>Where it goes wrong:</strong> Reverses the sign. More carbon-14 in the air makes a sample start fuller and read younger, not older. An older reading requires a falling starting fill.</p>
+      </div>
+    </div>
+
+    <!-- EXPLAIN IT BACK -->
+    <div class="q-box">
+      <div class="q-label">Explain It Back · 2 min</div>
+      <p class="q-prompt" data-q="eib">In 2–3 plain sentences, explain why raw radiocarbon ages drift from calendar years and why whole centuries can collapse onto one reading. Then invent one analogy from another field and state where your analogy breaks down.</p>
+      <textarea id="eib" data-key="polymath_d5_eib" placeholder="2–3 plain sentences on the mechanism, then your own analogy + its breaking point..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="eib">Reveal Rubric</button>
+      </div>
+      <div class="nudge" id="nudge-eib">Draft your own 2–3 sentence explanation and analogy first. Click again to open.</div>
+      <div class="rubric" id="rubric-eib">
+        <p><strong>Model explanation:</strong> Living organisms absorb carbon-14 from the air and begin losing it at a fixed half-life after death, yet solar activity and Earth's magnetic field make the air's starting level rise and fall over centuries. Because raw radiocarbon ages assume every sample started at the 1950 level, eras with fuller air read too young and eras with emptier air read too old. When the air's starting level drops at roughly the same pace as decay, younger samples start lower by the amount older samples have already lost, collapsing centuries onto one measurement.</p>
+        <p><strong>Sample analogy &amp; breaking point:</strong> Estimating when a phone was unplugged from its remaining battery percentage when each factory model shipped with a slightly different starting charge; if battery capacity fell each model year as fast as batteries drain, older and newer phones would show the same percent. <em>Where it breaks:</em> a phone drains roughly linearly to zero in hours, whereas carbon-14 decays fractionally by half-life and never quite reaches zero.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 4 -->
+  <section id="part-4">
+    <div class="part-tag">Part 4 · Spaced Recall · 5 min</div>
+    <h2>Memory Check from Day 2</h2>
+
+    <div class="q-box">
+      <div class="q-label">Day 2 Recall · Isostasy &amp; Rebounding Land</div>
+      <p class="q-prompt" data-q="r1">Why does removing a 1-kilometer layer of rock from a broad mountain range by erosion lower the mountain surface by far less than 1 kilometer—and roughly what fraction of the eroded thickness does the ground rebound?</p>
+      <textarea id="r1" data-key="polymath_d5_r1" placeholder="Answer from memory without looking up notes..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn reveal-btn" data-target="r1">Reveal Answer Key</button>
+      </div>
+      <div class="nudge" id="nudge-r1">Try recalling the buoyancy mechanism and fraction from memory first. Click again to reveal.</div>
+      <div class="rubric" id="rubric-r1">
+        <p><strong>Answer key:</strong> Because continental crust (~2,800 kg/m³) floats buoyantly on denser mantle rock (~3,300 kg/m³), unloading lightens the crustal raft and lets mantle flow inward to lift the root back up by ρ<sub>crust</sub> / ρ<sub>mantle</sub> (~85% of the removed thickness), so net elevation drops by only ~15%.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section id="sources">
+    <div class="part-tag">Sources to Verify</div>
+    <h2>Further Reading</h2>
+    <ol class="sources">
+      <li>J. R. Arnold and W. F. Libby, "Age Determinations by Radiocarbon Content: Checks with Samples of Known Age," <em>Science</em> 110 (1949): 678–680.</li>
+      <li>Colin Renfrew, <em>Before Civilization: The Radiocarbon Revolution and Prehistoric Europe</em> (Jonathan Cape, 1973).</li>
+      <li>Piotr Jacobsson et al., "Refining the Hallstatt Plateau: Short-Term <sup>14</sup>C Variability and Small Scale Offsets in 50 Consecutive Single Tree-Rings from Southwest Scotland Dendro-Dated to 510–460 BC," <em>Radiocarbon</em> 60(1) (2018): 219–237.</li>
+      <li>Paula J. Reimer et al., "The IntCal20 Northern Hemisphere Radiocarbon Age Calibration Curve (0–55 cal kBP)," <em>Radiocarbon</em> 62(4) (2020): 725–757.</li>
+    </ol>
+  </section>
+
+  <!-- ACTIONS -->
+  <div class="actions-panel">
+    <div class="btn-row">
+      <button type="button" class="btn" id="btn-copy">Copy for AI Grading</button>
+      <button type="button" class="btn btn-sec" id="btn-download">Download Answers (.md)</button>
+      <button type="button" class="btn btn-danger" id="btn-clear">Clear Saved Answers</button>
+    </div>
+    <div id="status-msg" role="status" aria-live="polite"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var TOTAL_SEC = 40 * 60;
+  var remaining = TOTAL_SEC;
+  var timerId = null;
+  var display = document.getElementById("timer-display");
+  var statusEl = document.getElementById("status-msg");
+  var nudged = {};
+
+  function renderTimer() {
+    var m = Math.floor(remaining / 60);
+    var s = remaining % 60;
+    var text = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    if (remaining <= 0) {
+      display.textContent = "00:00 Done";
+      display.classList.add("done");
+    } else {
+      display.textContent = text;
+      display.classList.remove("done");
+    }
+  }
+
+  document.getElementById("btn-start").addEventListener("click", function () {
+    if (timerId || remaining <= 0) return;
+    timerId = setInterval(function () {
+      remaining = Math.max(0, remaining - 1);
+      renderTimer();
+      if (remaining <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }, 1000);
+  });
+
+  document.getElementById("btn-pause").addEventListener("click", function () {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    remaining = TOTAL_SEC;
+    renderTimer();
+  });
+
+  renderTimer();
+
+  var areas = document.querySelectorAll("textarea[data-key]");
+  areas.forEach(function (ta) {
+    try {
+      var saved = localStorage.getItem(ta.dataset.key);
+      if (saved !== null) ta.value = saved;
+    } catch (e) {}
+    ta.addEventListener("input", function () {
+      try {
+        localStorage.setItem(ta.dataset.key, ta.value);
+      } catch (e) {}
+    });
+  });
+
+  var revealBtns = document.querySelectorAll(".reveal-btn");
+  revealBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.dataset.target;
+      var ta = document.getElementById(id);
+      var rubric = document.getElementById("rubric-" + id);
+      var nudge = document.getElementById("nudge-" + id);
+      if (!rubric) return;
+      var empty = !ta || ta.value.trim() === "";
+      if (empty && !nudged[id] && rubric.style.display !== "block") {
+        nudged[id] = true;
+        if (nudge) nudge.style.display = "block";
+        return;
+      }
+      if (nudge) nudge.style.display = "none";
+      rubric.style.display = "block";
+    });
+  });
+
+  function buildExport(forGrading) {
+    var lines = [];
+    if (forGrading) {
+      lines.push("Grade my reasoning, not only my answers. Say where my causal logic was sharp, where it skipped a link, and where it leaned on a surface intuition. Then ask me one stress-test question on my weakest link.");
+      lines.push("");
+    }
+    lines.push("# Day 5: Radiocarbon Calibration & the Hallstatt Plateau (History & Archaeology)");
+    lines.push("");
+    var prompts = document.querySelectorAll("[data-q]");
+    prompts.forEach(function (p) {
+      var id = p.dataset.q;
+      var ta = document.getElementById(id);
+      var rubric = document.getElementById("rubric-" + id);
+      lines.push("## " + p.textContent.trim());
+      lines.push("**My answer:**");
+      lines.push(ta && ta.value.trim() ? ta.value.trim() : "(no answer written)");
+      if (rubric) {
+        lines.push("");
+        lines.push("**Rubric:**");
+        lines.push(rubric.innerText.trim());
+      }
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  document.getElementById("btn-copy").addEventListener("click", function () {
+    var text = buildExport(true);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        statusEl.textContent = "Copied grading block to clipboard.";
+      }).catch(function () {
+        statusEl.textContent = "Clipboard copy failed. Use Download Answers (.md) instead.";
+      });
+    } else {
+      statusEl.textContent = "Clipboard API unavailable in this browser. Use Download Answers (.md) instead.";
+    }
+  });
+
+  document.getElementById("btn-download").addEventListener("click", function () {
+    try {
+      var blob = new Blob([buildExport(false)], { type: "text/markdown;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "day-5-radiocarbon-calibration-answers.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      statusEl.textContent = "Downloaded day-5-radiocarbon-calibration-answers.md.";
+    } catch (e) {
+      statusEl.textContent = "Download failed in this browser.";
+    }
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", function () {
+    if (!window.confirm("Clear all saved answers for Day 5 and re-hide all rubrics?")) {
+      statusEl.textContent = "Clear cancelled; answers kept.";
+      return;
+    }
+    var storageOk = true;
+    areas.forEach(function (ta) {
+      ta.value = "";
+      try {
+        localStorage.removeItem(ta.dataset.key);
+      } catch (e) {
+        storageOk = false;
+      }
+    });
+    document.querySelectorAll(".rubric").forEach(function (r) { r.style.display = "none"; });
+    document.querySelectorAll(".nudge").forEach(function (n) { n.style.display = "none"; });
+    nudged = {};
+    statusEl.textContent = storageOk ? "Cleared all Day 5 answers and hid all rubrics." : "Cleared boxes and hid rubrics, though browser storage could not be accessed.";
+  });
+})();
+</script>
+</body>
+</html>

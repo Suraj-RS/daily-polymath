@@ -205,8 +205,8 @@
     {
       "id": "history_archaeology",
       "name": "History & Archaeology",
-      "last_used": null,
-      "count": 0,
+      "last_used": "2026-12-24",
+      "count": 1,
       "seed_angles": [
         "radiocarbon dating & calibration",
         "survivorship bias in the archaeological record",
@@ -271,7 +271,8 @@
           "due_day": 5,
           "reviewed": false,
           "question": "Why does removing a 1-kilometer layer of rock from a broad mountain range by erosion lower the mountain surface by far less than 1 kilometer—and roughly what fraction of the eroded thickness does the ground rebound?",
-          "answer_key": "Because continental crust (~2,800 kg/m3) floats buoyantly on denser mantle rock (~3,300 kg/m3), unloading lightens the crustal raft and lets mantle flow inward to lift the root back up by rho_crust / rho_mantle (~85% of the removed thickness), so net elevation drops by only ~15%."
+          "answer_key": "Because continental crust (~2,800 kg/m3) floats buoyantly on denser mantle rock (~3,300 kg/m3), unloading lightens the crustal raft and lets mantle flow inward to lift the root back up by rho_crust / rho_mantle (~85% of the removed thickness), so net elevation drops by only ~15%.",
+          "served_on_day": 5
         },
         {
           "interval_days": 14,
@@ -333,6 +334,33 @@
           "reviewed": false,
           "question": "A bare polished-aluminum roof reflects nearly as much sunlight as a white-painted roof, yet heats up far more under midday sun and cools much more slowly at night. What surface property explains both differences?",
           "answer_key": "Low thermal emissivity in the 8–13 µm atmospheric window (around 0.05–0.20 for bare metal versus ~0.90 for white paint). Even though bare aluminum bounces back most short-wave sunlight, its low emissivity prevents it from radiating absorbed heat out to space during the day and slows its outward heat loss after sunset."
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "date": "2026-12-24",
+      "domain_id": "history_archaeology",
+      "domain_name": "History & Archaeology",
+      "topic": "Radiocarbon Calibration & the Hallstatt Plateau",
+      "core_mechanism": "Because solar activity and Earth's magnetic field make the atmosphere's starting level of carbon-14 rise and fall over centuries, raw radiocarbon dates drift from calendar years—and when atmospheric carbon-14 falls at roughly the same pace as radioactive decay, whole eras flatten onto the same measurement.",
+      "packet_file": "site/packets/day-005.html",
+      "model": "gemini-4-neon",
+      "status": "published",
+      "review_questions": [
+        {
+          "interval_days": 3,
+          "due_day": 8,
+          "reviewed": false,
+          "question": "If Earth's magnetic field weakens for several centuries—raising atmospheric carbon-14 above 1950 levels—do raw (uncalibrated) radiocarbon dates from that era read too old or too young, and why?",
+          "answer_key": "Too young. A weaker magnetic shield lets more cosmic rays produce carbon-14 in the upper air, so living organisms start with a fuller supply. After decaying until today, they retain more carbon-14 than a 1950-baseline clock expects, which the lab reads as less elapsed decay time."
+        },
+        {
+          "interval_days": 14,
+          "due_day": 19,
+          "reviewed": false,
+          "question": "How can two trees cut 200 to 300 years apart during the Hallstatt Plateau (750–400 BCE) end up with nearly the same radiocarbon age today, and how do archaeologists recover precise dates inside a plateau?",
+          "answer_key": "Atmospheric carbon-14 fell over those centuries at roughly the same pace that radioactive decay removes it (~1% per 83 years), so younger trees started with less carbon-14 by roughly the amount older trees had already lost—leaving both with the same remaining fraction today. Archaeologists break through a plateau using wiggle matching: dating a sequence of samples with known calendar gaps (such as counted tree rings) and fitting their pattern to the calibration curve's wiggles."
         }
       ]
     }

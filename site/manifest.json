@@ -31,6 +31,14 @@
       "topic": "Radiative Cooling to Space",
       "teaser": "How a flat, unpowered panel sitting in blazing California midday sun cooled nearly five degrees below the surrounding air.",
       "file": "packets/day-004.html"
+    },
+    {
+      "day": 5,
+      "date": "2026-12-24",
+      "domain": "History & Archaeology",
+      "topic": "Radiocarbon Calibration & the Hallstatt Plateau",
+      "teaser": "Why do nearly four centuries of European Iron Age sites return almost the same radiocarbon age—and why does buying a sharper lab machine fail to separate them?",
+      "file": "packets/day-005.html"
     }
   ]
 }
